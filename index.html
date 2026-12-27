@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#111018" />
+  <title>ARCHIVA — Sistema de Registros</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap');
+    :root{--bg:#0d0c12;--panel:#15141d;--panel2:#1b1924;--line:#302d3b;--text:#f4f0fa;--muted:#a49daf;--purple:#a982dc;--purple2:#7955a8;--green:#77c99b;--red:#df858d;--gold:#d7bd83;--radius:18px}
+    *{box-sizing:border-box}
+    body{margin:0;background:radial-gradient(ellipse at 15% 0%,#292039 0,transparent 34%),radial-gradient(ellipse at 100% 20%,#211b2b 0,transparent 30%),var(--bg);color:var(--text);font-family:"DM Sans",sans-serif;min-height:100vh}
+    button,input{font:inherit}
+    button{cursor:pointer}
+    .hidden{display:none!important}
+    .shell{min-height:100vh;display:grid;grid-template-columns:260px 1fr}
+    .sidebar{background:rgba(15,14,21,.88);border-right:1px solid var(--line);padding:26px 18px;display:flex;flex-direction:column;gap:28px}
+    .brand{display:flex;align-items:center;gap:12px;padding:0 8px}
+    .brand img{width:45px;height:45px;object-fit:contain;border-radius:12px}
+    .brand-name{font:800 20px Manrope,sans-serif;letter-spacing:2px}
+    .brand-sub{font-size:10px;color:var(--muted);letter-spacing:2px;margin-top:3px}
+    .nav-label{font-size:10px;color:#797385;letter-spacing:1.8px;font-weight:700;padding:0 12px;margin-bottom:8px}
+    .nav{display:grid;gap:5px}
+    .nav button{border:1px solid transparent;background:transparent;color:#bdb6c8;text-align:left;padding:12px 13px;border-radius:12px;display:flex;align-items:center;gap:12px;transition:.2s}
+    .nav button:hover,.nav button.active{background:#211d2c;border-color:#3a3049;color:#fff}
+    .nav button.active{box-shadow:inset 3px 0 var(--purple)}
+    .nav-icon{width:20px;text-align:center;color:var(--purple);font-size:16px}
+    .side-bottom{margin-top:auto}
+    .user-mini{border:1px solid var(--line);background:#17151f;padding:13px;border-radius:14px;display:flex;gap:10px;align-items:center;min-width:0}
+    .avatar{width:36px;height:36px;border-radius:50%;background:#30263e;display:grid;place-items:center;color:#e4d3f8;font-weight:700;overflow:hidden;flex:none}
+    .avatar img{width:100%;height:100%;object-fit:cover}
+    .user-mini strong{display:block;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .user-mini small{color:var(--muted);font-size:11px}
+    .main{padding:30px clamp(18px,4vw,56px);max-width:1600px;width:100%;margin:0 auto}
+    .topbar{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-bottom:28px}
+    .eyebrow{font-size:10px;color:var(--purple);font-weight:700;letter-spacing:2px;text-transform:uppercase}
+    h1{font:800 clamp(24px,3vw,34px) Manrope,sans-serif;margin:7px 0 0;letter-spacing:-.8px}
+    .top-actions{display:flex;align-items:center;gap:10px}
+    .icon-btn,.btn{border:1px solid var(--line);background:#1a1822;color:var(--text);border-radius:11px;padding:10px 14px}
+    .btn.primary{background:linear-gradient(135deg,#9870c9,#75509f);border-color:#a17bcf;color:white;font-weight:700}
+    .btn:disabled{opacity:.5;cursor:not-allowed}
+    .welcome{border:1px solid #40334f;border-radius:22px;padding:28px;position:relative;overflow:hidden;background:linear-gradient(110deg,rgba(42,32,57,.96),rgba(24,21,32,.95)),url("Backbanner.jpg") center/cover}
+    .welcome:after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(90deg,transparent 0 5px,rgba(255,255,255,.018) 5px 6px);pointer-events:none}
+    .welcome-inner{position:relative;z-index:1;max-width:700px}
+    .welcome h2{font:800 clamp(22px,3vw,30px) Manrope;margin:10px 0}
+    .welcome p{color:#c3bacd;line-height:1.65;margin:0;max-width:590px}
+    .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:18px 0 26px}
+    .stat,.card{background:rgba(22,20,29,.92);border:1px solid var(--line);border-radius:var(--radius);padding:19px}
+    .stat small{color:var(--muted);font-size:12px}
+    .stat strong{display:block;font:800 25px Manrope;margin-top:8px}
+    .section-head{display:flex;justify-content:space-between;align-items:center;margin:24px 0 12px}
+    .section-head h3{font:700 16px Manrope;margin:0}
+    .section-head span{font-size:11px;color:var(--muted)}
+    .grid-two{display:grid;grid-template-columns:1.25fr .75fr;gap:15px}
+    .empty{padding:28px 14px;text-align:center;color:var(--muted);font-size:13px;border:1px dashed #393443;border-radius:13px}
+    .empty b{display:block;color:#ded6e8;margin-bottom:5px}
+    .searchbox{display:flex;gap:9px;margin-top:22px;max-width:650px}
+    .searchbox input,.field input,.field select,.field textarea{width:100%;border:1px solid #393443;background:#100f16;color:var(--text);border-radius:11px;padding:13px 14px;outline:none}
+    input:focus,textarea:focus,select:focus{border-color:var(--purple)!important;box-shadow:0 0 0 3px #a982dc20}
+    .field{display:grid;gap:7px;margin:14px 0}
+    .field label{font-size:12px;color:#c9c1d2;font-weight:600}
+    .hint{font-size:11px;color:var(--muted);line-height:1.5}
+    .auth-wrap{min-height:100vh;display:grid;place-items:center;padding:22px}
+    .auth-card{width:min(100%,440px);background:rgba(20,18,27,.96);border:1px solid #393044;border-radius:24px;padding:34px;box-shadow:0 25px 90px #0008}
+    .auth-brand{text-align:center;margin-bottom:26px}
+    .auth-brand img{width:76px;height:76px;object-fit:contain;margin-bottom:10px}
+    .auth-brand h1{font-size:23px;letter-spacing:3px;margin:0}
+    .auth-brand p{color:var(--muted);font-size:12px;letter-spacing:1.6px;margin:7px 0}
+    .auth-tabs{display:grid;grid-template-columns:1fr 1fr;background:#100f16;border:1px solid var(--line);padding:4px;border-radius:12px;margin-bottom:20px}
+    .auth-tabs button{background:transparent;color:var(--muted);border:0;border-radius:9px;padding:10px}
+    .auth-tabs button.active{background:#2b2337;color:white}
+    .message{border-radius:11px;padding:11px 13px;font-size:12px;line-height:1.5;margin:12px 0;display:none}
+    .message.show{display:block}.message.error{background:#3a2027;color:#f1b8be;border:1px solid #65333e}.message.info{background:#282238;color:#d9c7ef;border:1px solid #49385f}.message.success{background:#1e352b;color:#b9e8ca;border:1px solid #315d43}
+    .footer-note{text-align:center;color:#746e7c;font-size:10px;margin-top:20px}
+    .page{display:none}.page.active{display:block}
+    .profile-banner{height:170px;border-radius:18px;background:linear-gradient(120deg,#30223f,#17141f),url("Backbanner.jpg") center/cover;border:1px solid var(--line);margin-bottom:-42px}
+    .profile-head{display:flex;align-items:end;gap:15px;padding:0 22px 18px;position:relative}
+    .profile-head .avatar{width:82px;height:82px;border:4px solid #17151f;font-size:23px}
+    .profile-head h2{font:800 22px Manrope;margin:0 0 4px}
+    .profile-head p{margin:0;color:var(--muted);font-size:12px}
+    .mobile-menu{display:none}
+    @media(max-width:850px){.shell{grid-template-columns:1fr}.sidebar{position:fixed;z-index:5;left:-280px;top:0;bottom:0;width:260px;transition:.25s;box-shadow:15px 0 50px #0008}.sidebar.open{left:0}.mobile-menu{display:inline-grid}.grid-two{grid-template-columns:1fr}.main{padding:22px 16px}.stats{gap:8px}.stat{padding:14px}.stat strong{font-size:21px}}
+    @media(max-width:480px){.topbar{align-items:flex-start}.top-actions .btn{padding:9px}.welcome{padding:22px}.stats{grid-template-columns:1fr 1fr}.stats .stat:last-child{grid-column:span 2}.auth-card{padding:25px 20px}}
+  </style>
+</head>
+<body>
+  <div id="authView" class="auth-wrap">
+    <section class="auth-card">
+      <div class="auth-brand">
+        <img src="Logo.png" alt="ARCHIVA" onerror="this.style.display='none'">
+        <h1>ARCHIVA</h1>
+        <p>SISTEMA DE REGISTROS</p>
+      </div>
+      <div class="auth-tabs">
+        <button id="loginTab" class="active" type="button">Entrar</button>
+        <button id="registerTab" type="button">Criar conta</button>
+      </div>
+      <div id="authMessage" class="message"></div>
+      <form id="loginForm">
+        <div class="field"><label for="loginEmail">E-mail</label><input id="loginEmail" type="email" autocomplete="username" placeholder="seu@email.com" required></div>
+        <div class="field"><label for="loginPassword">Senha</label><input id="loginPassword" type="password" autocomplete="current-password" placeholder="Sua senha" required></div>
+        <button class="btn primary" style="width:100%;padding:13px" type="submit">Acessar ARCHIVA</button>
+        <button id="forgotPassword" class="btn" style="width:100%;margin-top:9px;background:transparent" type="button">Esqueci minha senha</button>
+      </form>
+      <form id="registerForm" class="hidden">
+        <div class="field"><label for="registerNick">Nick desejado</label><input id="registerNick" maxlength="24" placeholder="Como você será identificado" required></div>
+        <div class="field"><label for="registerEmail">E-mail</label><input id="registerEmail" type="email" autocomplete="email" placeholder="seu@email.com" required></div>
+        <div class="field"><label for="registerPassword">Senha</label><input id="registerPassword" type="password" minlength="6" autocomplete="new-password" placeholder="Mínimo de 6 caracteres" required></div>
+        <div class="field"><label for="registerConfirm">Confirmar senha</label><input id="registerConfirm" type="password" minlength="6" autocomplete="new-password" placeholder="Repita sua senha" required></div>
+        <p class="hint">Novas contas precisam ser analisadas antes de receber acesso à ARCHIVA.</p>
+        <button class="btn primary" style="width:100%;padding:13px" type="submit">Enviar cadastro</button>
+      </form>
+      <div class="footer-note">Acesso restrito • ARCHIVA</div>
+    </section>
+  </div>
+
+  <div id="appView" class="shell hidden">
+    <aside id="sidebar" class="sidebar">
+      <div class="brand"><img src="Logo.png" alt="" onerror="this.style.display='none'"><div><div class="brand-name">ARCHIVA</div><div class="brand-sub">SISTEMA DE REGISTROS</div></div></div>
+      <div>
+        <div class="nav-label">MENU PRINCIPAL</div>
+        <nav class="nav">
+          <button class="active" data-page="home"><span class="nav-icon">⌂</span>Início</button>
+          <button data-page="profile"><span class="nav-icon">◉</span>Meu perfil</button>
+          <button data-page="requests"><span class="nav-icon">▤</span>Requerimentos</button>
+          <button data-page="announcements"><span class="nav-icon">▧</span>Comunicados oficiais</button>
+        </nav>
+      </div>
+      <div class="side-bottom">
+        <div class="user-mini"><div class="avatar" id="sideAvatar">?</div><div style="min-width:0"><strong id="sideNick">Carregando...</strong><small id="sideRole">Usuário</small></div></div>
+        <button id="logoutBtn" class="btn" style="width:100%;margin-top:10px">Sair da conta</button>
+      </div>
+    </aside>
+    <main class="main">
+      <header class="topbar">
+        <div style="display:flex;align-items:center;gap:12px">
+          <button id="mobileMenu" class="icon-btn mobile-menu" aria-label="Abrir menu">☰</button>
+          <div><div class="eyebrow">ARQUIVO INSTITUCIONAL</div><h1 id="pageTitle">Início</h1></div>
+        </div>
+        <div class="top-actions"><span id="topNick" class="hint"></span></div>
+      </header>
+
+      <section id="page-home" class="page active">
+        <div class="welcome"><div class="welcome-inner">
+          <div class="eyebrow">BEM-VINDO À ARCHIVA</div>
+          <h2>Informação organizada. Histórico preservado.</h2>
+          <p>Consulte registros, acompanhe movimentações e encontre perfis de usuários e figuras públicas em um só lugar.</p>
+          <div class="searchbox"><input id="globalSearch" placeholder="Pesquise por uma figura pública ou usuário..." aria-label="Pesquisar"><button id="searchBtn" class="btn primary">Pesquisar</button></div>
+        </div></div>
+        <div class="stats">
+          <div class="stat"><small>Minha conta</small><strong id="homeNick">—</strong></div>
+          <div class="stat"><small>Minha função</small><strong id="homeRole">—</strong></div>
+          <div class="stat"><small>Situação</small><strong style="color:var(--green)">Ativa</strong></div>
+        </div>
+        <div class="grid-two">
+          <div><div class="section-head"><h3>Movimentações recentes</h3><span>Atualizações do sistema</span></div><div class="card"><div class="empty"><b>Nenhuma movimentação por enquanto</b>As movimentações aprovadas aparecerão aqui.</div></div></div>
+          <div><div class="section-head"><h3>Comunicados oficiais</h3><span>Institucional</span></div><div class="card"><div class="empty"><b>Nenhum comunicado publicado</b>Os comunicados oficiais aparecerão aqui.</div></div></div>
+        </div>
+      </section>
+
+      <section id="page-profile" class="page">
+        <div class="card" style="padding:0;overflow:hidden">
+          <div class="profile-banner"></div>
+          <div class="profile-head"><div class="avatar" id="profileAvatar">?</div><div><h2 id="profileNick">Meu perfil</h2><p id="profileRole">Membro</p></div></div>
+          <div style="padding:0 22px 22px"><div class="section-head"><h3>Informações da conta</h3></div><p class="hint">Esta é a área inicial do seu perfil. As opções de edição serão adicionadas na próxima etapa.</p><div class="field"><label>Biografia</label><textarea id="profileBio" rows="3" disabled placeholder="Sua biografia aparecerá aqui."></textarea></div><div class="field"><label>E-mail vinculado</label><input id="profileEmail" disabled></div></div>
+        </div>
+      </section>
+      <section id="page-requests" class="page"><div class="card"><div class="eyebrow">MÓDULO</div><h2 style="font:700 21px Manrope">Requerimentos</h2><p class="hint">O módulo de cadastro, histórico, promoção, advertência, rebaixamento e banimento será implementado nesta área.</p><div class="empty">Módulo em preparação</div></div></section>
+      <section id="page-announcements" class="page"><div class="card"><div class="eyebrow">INSTITUCIONAL</div><h2 style="font:700 21px Manrope">Comunicados oficiais</h2><p class="hint">Os comunicados publicados pela Administração aparecerão aqui.</p><div class="empty">Nenhum comunicado disponível</div></div></section>
+    </main>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js";
+    import { getAuth, signInWithEmailAndPassword, createUserWithEmailAndPassword, sendPasswordResetEmail, onAuthStateChanged, signOut, deleteUser } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js";
+    import { getFirestore, doc, getDoc, setDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyCsMRJvnOiHyX2vg8HVcGIEplGFnoxNO_w",
+      authDomain: "archiva-szsa.firebaseapp.com",
+      projectId: "archiva-szsa",
+      storageBucket: "archiva-szsa.firebasestorage.app",
+      messagingSenderId: "665155501834",
+      appId: "1:665155501834:web:cf224bdce95d0714c144f3"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+    const $ = (id) => document.getElementById(id);
+    let currentProfile = null;
+
+    const roleNames = { founder:"Fundador", admin:"Administrador", si:"Setor de Inteligência", member:"Membro" };
+
+    function showMessage(message, type="info") {
+      const el = $("authMessage");
+      el.textContent = message;
+      el.className = `message show ${type}`;
+    }
+    function clearMessage(){ $("authMessage").className = "message"; $("authMessage").textContent = ""; }
+    function setBusy(form, busy) {
+      const button = form.querySelector('button[type="submit"]');
+      button.disabled = busy;
+      button.textContent = busy ? "Aguarde..." : (form.id === "loginForm" ? "Acessar ARCHIVA" : "Enviar cadastro");
+    }
+    function switchAuth(mode) {
+      clearMessage();
+      const login = mode === "login";
+      $("loginForm").classList.toggle("hidden", !login);
+      $("registerForm").classList.toggle("hidden", login);
+      $("loginTab").classList.toggle("active", login);
+      $("registerTab").classList.toggle("active", !login);
+    }
+    $("loginTab").addEventListener("click",()=>switchAuth("login"));
+    $("registerTab").addEventListener("click",()=>switchAuth("register"));
+
+    $("loginForm").addEventListener("submit", async (event) => {
+      event.preventDefault(); clearMessage(); setBusy(event.currentTarget,true);
+      try {
+        await signInWithEmailAndPassword(auth,$("loginEmail").value.trim(),$("loginPassword").value);
+      } catch (error) {
+        console.error(error);
+        const messages = {
+          "auth/invalid-credential":"E-mail ou senha incorretos.",
+          "auth/user-not-found":"Não existe uma conta com esse e-mail.",
+          "auth/wrong-password":"Senha incorreta.",
+          "auth/too-many-requests":"Muitas tentativas. Aguarde um pouco e tente novamente."
+        };
+        showMessage(messages[error.code] || "Não foi possível entrar. Verifique os dados e tente novamente.","error");
+      } finally { setBusy(event.currentTarget,false); }
+    });
+
+    $("registerForm").addEventListener("submit", async (event) => {
+      event.preventDefault(); clearMessage();
+      const nick = $("registerNick").value.trim();
+      const email = $("registerEmail").value.trim();
+      const password = $("registerPassword").value;
+      const confirm = $("registerConfirm").value;
+      if (nick.length < 3) return showMessage("O nick precisa ter pelo menos 3 caracteres.","error");
+      if (password !== confirm) return showMessage("As senhas não coincidem.","error");
+      setBusy(event.currentTarget,true);
+      let createdUser = null;
+      try {
+        const credential = await createUserWithEmailAndPassword(auth,email,password);
+        createdUser = credential.user;
+        const normalizedNick = nick.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9._-]/g,"");
+        if (!normalizedNick) throw new Error("invalid-nick");
+        await setDoc(doc(db,"profiles",createdUser.uid),{
+          nick, normalizedNick, email, role:"member", status:"pending", approved:false,
+          bio:"", birthDate:"", profileImage:"Backprofile.jpg", coverImage:"Backbanner.jpg",
+          createdAt:serverTimestamp()
+        });
+        showMessage("Cadastro enviado! Sua conta ficará aguardando aprovação administrativa.","success");
+        await signOut(auth);
+        switchAuth("login");
+        showMessage("Cadastro enviado! Sua conta ficará aguardando aprovação administrativa.","success");
+      } catch (error) {
+        console.error(error);
+        if (createdUser) {
+          try { await deleteUser(createdUser); } catch (cleanupError) { console.error("Não foi possível remover a conta criada após falha no perfil:",cleanupError); }
+        }
+        const messages = {
+          "auth/email-already-in-use":"Este e-mail já está cadastrado.",
+          "auth/weak-password":"A senha precisa ter pelo menos 6 caracteres.",
+          "auth/invalid-email":"Informe um e-mail válido.",
+          "permission-denied":"O cadastro ainda não foi liberado nas regras do Firestore. Sua conta de autenticação foi cancelada; precisamos ajustar as regras antes de abrir os cadastros."
+        };
+        showMessage(messages[error.code] || (error.message==="invalid-nick"?"Use um nick com letras, números, ponto, hífen ou sublinhado.":"Não foi possível concluir o cadastro. Confira os dados ou tente novamente."),"error");
+      } finally { setBusy(event.currentTarget,false); }
+    });
+
+    $("forgotPassword").addEventListener("click", async()=>{
+      const email = $("loginEmail").value.trim();
+      if(!email) return showMessage("Digite seu e-mail no campo acima para receber o link de redefinição.","info");
+      try { await sendPasswordResetEmail(auth,email); showMessage("Enviamos um link de redefinição para seu e-mail, se houver uma conta correspondente.","success"); }
+      catch(error){ showMessage("Não foi possível solicitar a redefinição. Confira o e-mail e tente novamente.","error"); }
+    });
+
+    function renderProfile(profile,user) {
+      const nick = profile.nick || user.email || "Usuário";
+      const role = roleNames[profile.role] || "Membro";
+      $("sideNick").textContent = nick; $("topNick").textContent = nick;
+      $("sideRole").textContent = role; $("homeNick").textContent = nick; $("homeRole").textContent = role;
+      $("profileNick").textContent = nick; $("profileRole").textContent = role;
+      $("profileEmail").value = profile.email || user.email || "";
+      $("profileBio").value = profile.bio || "";
+      const initials = nick.slice(0,1).toUpperCase();
+      $("sideAvatar").textContent = initials; $("profileAvatar").textContent = initials;
+      if(profile.profileImage && profile.profileImage !== "Backprofile.jpg") {
+        $("profileAvatar").innerHTML = `<img src="${escapeAttr(profile.profileImage)}" alt="">`;
+        $("sideAvatar").innerHTML = `<img src="${escapeAttr(profile.profileImage)}" alt="">`;
+      }
+    }
+    function escapeAttr(value){return String(value).replace(/[&"'<>]/g,c=>({"&":"&amp;","\"":"&quot;","'":"&#39;","<":"&lt;",">":"&gt;"}[c]));}
+
+    onAuthStateChanged(auth, async(user)=>{
+      if(!user){ currentProfile=null; $("appView").classList.add("hidden"); $("authView").classList.remove("hidden"); return; }
+      try {
+        const snapshot = await getDoc(doc(db,"profiles",user.uid));
+        if(!snapshot.exists()){
+          await signOut(auth);
+          showMessage("Sua conta ainda não possui um perfil ARCHIVA. Entre em contato com a administração.","error");
+          return;
+        }
+        const profile = snapshot.data();
+        if(profile.approved !== true || profile.status !== "active"){
+          await signOut(auth);
+          showMessage(profile.status==="banned"?"Esta conta está suspensa.":"Seu cadastro ainda aguarda aprovação administrativa.","info");
+          return;
+        }
+        currentProfile=profile;
+        renderProfile(profile,user);
+        $("authView").classList.add("hidden"); $("appView").classList.remove("hidden");
+      } catch(error) {
+        console.error(error);
+        await signOut(auth);
+        showMessage("Não foi possível consultar seu perfil no Firestore. Confira as regras de segurança e tente novamente.","error");
+      }
+    });
+
+    document.querySelectorAll(".nav button[data-page]").forEach(button=>{
+      button.addEventListener("click",()=>{
+        const page=button.dataset.page;
+        document.querySelectorAll(".nav button").forEach(b=>b.classList.toggle("active",b===button));
+        document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
+        $("page-"+page).classList.add("active");
+        $("pageTitle").textContent=({home:"Início",profile:"Meu perfil",requests:"Requerimentos",announcements:"Comunicados oficiais"})[page];
+        $("sidebar").classList.remove("open");
+      });
+    });
+    $("mobileMenu").addEventListener("click",()=>$("sidebar").classList.toggle("open"));
+    $("logoutBtn").addEventListener("click",()=>signOut(auth));
+    $("searchBtn").addEventListener("click",()=>showMessage("A pesquisa de usuários e figuras públicas será ativada quando os módulos de perfis forem implementados.","info"));
+    $("globalSearch").addEventListener("keydown",e=>{if(e.key==="Enter")$("searchBtn").click();});
+  </script>
+</body>
+</html>
