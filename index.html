@@ -27,12 +27,14 @@ body.dark{
 html,body{margin:0;padding:0;background:var(--bg);color:var(--ink);font:14px 'DM Sans',sans-serif;overflow-x:hidden;transition:background .2s,color .2s}
 button,input,textarea,select{font:inherit;color:inherit}button{cursor:pointer}img{max-width:100%}
 .hide{display:none!important}.muted{color:var(--muted)}.small{font-size:12px}.grow{flex:1}
-.ico{width:18px;height:18px;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;fill:none;flex-shrink:0}
+.ico{width:18px;height:18px;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;fill:none;flex-shrink:0;display:block}
 .ico-sm{width:15px;height:15px}
 
 .nick-chip{display:inline-flex;align-items:center;gap:4px;background:var(--violet-soft);color:var(--pink);border:1px solid rgba(240,78,168,0.28);border-radius:999px;padding:2px 9px;font-size:12px;font-weight:700;line-height:1.25;vertical-align:middle}
 button.nick-chip{cursor:pointer}
 button.nick-chip:hover{background:var(--pink);color:#fff;border-color:var(--pink)}
+.fig-link{border:0;background:transparent;padding:0;color:var(--ink);font-weight:800;text-decoration:underline;text-decoration-color:rgba(230,57,155,0.45);text-underline-offset:3px}
+.fig-link:hover{color:var(--pink)}
 
 /* Auth */
 .auth-wrap{min-height:100vh;background:var(--auth-bg);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:28px 18px;text-align:center}
@@ -46,22 +48,22 @@ button.nick-chip:hover{background:var(--pink);color:#fff;border-color:var(--pink
 .auth-input-wrap{position:relative;display:flex;align-items:center}
 .auth-input{width:100%;border:1.5px solid var(--auth-border);background:var(--panel);color:var(--ink);border-radius:999px;padding:12px 16px;font-size:14px;outline:none}
 .auth-input:focus{border-color:var(--pink);box-shadow:0 0 0 3px rgba(230,57,155,0.16)}
-.auth-eye{position:absolute;right:12px;border:0;background:transparent;color:var(--muted);display:grid;place-items:center;padding:4px}
+.auth-eye{position:absolute;right:12px;border:0;background:transparent;color:var(--muted);display:inline-flex;align-items:center;justify-content:center;padding:4px;line-height:0}
 .auth-actions{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:18px;flex-wrap:wrap}
 .auth-btn{border:0;background:linear-gradient(135deg,#6d28d9,#9333ea);color:#fff;font-weight:800;padding:11px 28px;border-radius:999px;font-size:14px;box-shadow:0 8px 18px rgba(109,40,217,0.3)}
 .auth-link{border:0;background:transparent;color:var(--ink);text-decoration:underline;font-weight:600;font-size:14px}
 .auth-foot{max-width:380px;margin:18px auto 0;font-size:13px;color:var(--muted);font-weight:600;line-height:1.45}
 .auth-msg{margin-top:12px;font-size:13px;font-weight:700;text-align:center;word-break:break-word}
 .auth-msg.err{color:var(--red)}.auth-msg.ok{color:var(--green)}
-.auth-theme{position:fixed;top:14px;right:14px;width:40px;height:40px;border-radius:12px;border:1px solid var(--line);background:var(--panel);color:var(--ink);display:grid;place-items:center;box-shadow:var(--shadow)}
+.auth-theme{position:fixed;top:14px;right:14px;width:40px;height:40px;border-radius:12px;border:1px solid var(--line);background:var(--panel);color:var(--ink);display:inline-flex;align-items:center;justify-content:center;line-height:0;box-shadow:var(--shadow)}
 
 /* Topbar */
 .top{position:sticky;top:0;z-index:30;height:62px;background:var(--panel);border-bottom:1px solid var(--line);display:flex;align-items:center;gap:8px;padding:0 14px}
-.brand-btn{border:0;background:transparent;display:flex;align-items:center;gap:7px;padding:0;flex-shrink:0}
+.brand-btn{border:0;background:transparent;display:inline-flex;align-items:center;gap:7px;padding:0;flex-shrink:0}
 .brand-btn img{width:36px;height:36px;object-fit:contain;border-radius:10px}
 .brand-name{font:700 17px 'Space Grotesk',sans-serif;letter-spacing:1.2px}
 .top-actions{display:flex;align-items:center;gap:4px;flex-shrink:0}
-.ib{width:36px;height:36px;border:0;border-radius:10px;background:transparent;color:var(--ink);display:grid;place-items:center;position:relative;flex-shrink:0;padding:0;line-height:1}
+.ib{width:36px;height:36px;border:0;border-radius:10px;background:transparent;color:var(--ink);display:inline-flex;align-items:center;justify-content:center;position:relative;flex-shrink:0;padding:0;line-height:0}
 .ib:hover{background:var(--panel2)}.notif-dot{position:absolute;top:6px;right:7px;width:7px;height:7px;border-radius:50%;background:var(--pink)}
 
 .search-box{flex:1;max-width:440px;position:relative;min-width:0}
@@ -70,16 +72,28 @@ button.nick-chip:hover{background:var(--pink);color:#fff;border-color:var(--pink
 .search-chip{display:inline-flex;align-items:center;gap:4px;background:var(--pink);color:#fff;font-size:11px;font-weight:800;padding:3px 8px;border-radius:999px;white-space:nowrap;max-width:118px;overflow:hidden;text-overflow:ellipsis}
 .search-chip button{border:0;background:transparent;color:#fff;padding:0;font-weight:800;line-height:1}
 .search-bar input{border:0;background:transparent;outline:none;width:100%;min-width:0;font-size:12.5px;padding:0;color:var(--ink)}
-.search-drop{position:absolute;top:42px;left:0;right:0;background:var(--panel);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);padding:10px;z-index:50;max-height:340px;overflow-y:auto}
+.search-drop{position:absolute;top:42px;left:0;right:0;background:var(--panel);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);padding:10px;z-index:55;max-height:340px;overflow-y:auto}
 .search-choice{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .search-choice button{border:1px solid var(--line);background:var(--panel2);border-radius:12px;padding:10px;font-weight:700;font-size:12px;display:flex;align-items:center;justify-content:center;gap:6px}
 .search-choice button:hover{border-color:var(--pink);color:var(--pink)}
 .search-item{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:10px;cursor:pointer}
 .search-item:hover{background:var(--panel2)}.search-item img{width:28px;height:28px;border-radius:50%;object-fit:cover;flex-shrink:0}
 
-.top-user{display:flex;align-items:center;gap:7px;border:0;background:transparent;padding:4px 6px;border-radius:12px;text-align:left;flex-shrink:0}
-.top-user:hover{background:var(--panel2)}.top-user img{width:32px;height:32px;border-radius:50%;object-fit:cover;border:1.5px solid var(--pink)}
-.top-user-meta{line-height:1.15}.top-user-nick{font-weight:800;font-size:12.5px;display:block}.top-user-role{font-size:10.5px;color:var(--pink);font-weight:700;display:block}
+.user-menu-wrap{position:relative;flex-shrink:0}
+.top-user{display:inline-flex;align-items:center;gap:8px;border:1px solid transparent;background:transparent;padding:4px 8px;border-radius:14px;text-align:left;flex-shrink:0}
+.top-user:hover,.top-user.open{background:var(--panel2);border-color:var(--line)}
+.top-user img{width:34px;height:34px;border-radius:50%;object-fit:cover;border:1.5px solid var(--pink);flex-shrink:0}
+.top-user-meta{line-height:1.15;display:flex;flex-direction:column}
+.top-user-head{display:inline-flex;align-items:center;gap:4px}
+.top-user-nick{font-weight:800;font-size:12.5px}
+.top-user-role{font-size:10.5px;color:var(--pink);font-weight:700}
+.top-user-chev{transition:transform .18s ease;color:var(--muted)}
+.top-user.open .top-user-chev{transform:rotate(180deg);color:var(--pink)}
+.user-dropdown{position:absolute;top:calc(100% + 6px);right:0;min-width:196px;background:var(--panel);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);padding:6px;z-index:70}
+.user-drop-item{width:100%;border:0;background:transparent;color:var(--ink);padding:9px 12px;border-radius:11px;display:flex;align-items:center;gap:9px;font-weight:700;font-size:13px;text-align:left}
+.user-drop-item:hover{background:var(--panel2);color:var(--pink)}
+.user-drop-item.danger{color:var(--red)}
+.user-drop-item.danger:hover{background:var(--red-soft);color:var(--red)}
 
 /* Drawer */
 .drawer-back{position:fixed;inset:0;background:rgba(0,0,0,0.45);z-index:60}
@@ -108,7 +122,7 @@ main{max-width:1040px;margin:0 auto;padding:18px 16px 96px}
 .btn.alt{background:var(--panel2);color:var(--ink);border:1px solid var(--line)}.btn.alt:hover{border-color:var(--pink)}
 .btn.green{background:var(--green-soft);color:var(--green);border:1px solid rgba(35,155,116,0.22)}
 .btn.red{background:var(--red-soft);color:var(--red);border:1px solid rgba(214,69,104,0.22)}.btn.sm{padding:7px 13px;font-size:12px}
-.icon-btn{border:1px solid var(--line);background:var(--panel2);color:var(--ink);width:32px;height:32px;border-radius:9px;display:inline-grid;place-items:center}
+.icon-btn{border:1px solid var(--line);background:var(--panel2);color:var(--ink);width:32px;height:32px;border-radius:9px;display:inline-flex;align-items:center;justify-content:center;line-height:0}
 .icon-btn:hover{border-color:var(--pink);color:var(--pink)}
 
 .field{margin-bottom:13px;position:relative}.field label{display:block;font-weight:700;font-size:12.5px;margin-bottom:5px}
@@ -130,7 +144,7 @@ main{max-width:1040px;margin:0 auto;padding:18px 16px 96px}
 .stat-card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:14px;box-shadow:var(--shadow)}
 .stat-top{display:flex;align-items:center;gap:8px;font-weight:700;font-size:12px;margin-bottom:8px}
 .stat-top span{overflow-wrap:anywhere;line-height:1.2}
-.stat-ico{width:30px;height:30px;border-radius:9px;background:var(--violet-soft);color:var(--pink);display:grid;place-items:center;flex-shrink:0}
+.stat-ico{width:30px;height:30px;border-radius:9px;background:var(--violet-soft);color:var(--pink);display:inline-flex;align-items:center;justify-content:center;flex-shrink:0}
 .stat-num{font:800 28px 'Space Grotesk',sans-serif;line-height:1}.stat-sub{font-size:11px;color:var(--muted);margin-top:6px;line-height:1.3;overflow-wrap:anywhere}
 
 /* Profile & Figure */
@@ -146,13 +160,19 @@ main{max-width:1040px;margin:0 auto;padding:18px 16px 96px}
 .seal-label{font-size:10.5px;font-weight:700;color:var(--muted);line-height:1.2}
 .emblem-empty{background:var(--panel2);border:1px dashed var(--line);border-radius:14px;padding:18px;text-align:center;color:var(--muted);font-size:13px}
 
-/* Requests & SI */
+/* Requests & SI & History */
 .banner-card{padding:12px}
 .req-header-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px}
 .req-tab-btn{border:1px solid var(--line);background:var(--panel2);color:var(--ink);border-radius:999px;padding:10px 8px;font-weight:700;font-size:12px;display:flex;align-items:center;justify-content:center;gap:6px;white-space:nowrap}
 .req-tab-btn.active{background:var(--pink);border-color:var(--pink);color:#fff}
 .entry-card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:15px;margin-bottom:12px;box-shadow:var(--shadow)}
 .entry-head{display:flex;align-items:center;gap:10px;margin-bottom:12px}.entry-head img{width:38px;height:38px;border-radius:50%;object-fit:cover}
+.hist-author-strip{display:flex;align-items:center;gap:10px;background:var(--panel2);border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin-bottom:10px}
+.hist-author-strip img{width:42px;height:42px;border-radius:50%;object-fit:cover;border:2px solid var(--pink);flex-shrink:0}
+.hist-author-meta{display:flex;flex-direction:column;gap:3px;min-width:0}
+.hist-author-role{font-size:11px;font-weight:700;color:var(--muted)}
+.hist-reason-box{background:var(--panel2);border-left:3.5px solid var(--pink);border-radius:12px;padding:11px 14px;margin-top:8px;overflow-wrap:anywhere;word-break:break-word}
+.hist-reason-label{font-size:11.5px;font-weight:800;color:var(--pink);text-transform:uppercase;letter-spacing:.4px;margin-bottom:4px}
 .entry-author-box{display:flex;align-items:flex-start;gap:12px;background:var(--panel2);border:1px solid var(--line);border-radius:14px;padding:12px;margin-top:10px;overflow:hidden}
 .entry-author-box > div:last-child{flex:1;min-width:0;overflow-wrap:anywhere;word-break:break-word}
 .entry-author-mini{display:flex;flex-direction:column;align-items:center;text-align:center;min-width:86px;max-width:112px;flex-shrink:0;gap:4px}
@@ -184,7 +204,7 @@ table.data th,table.data td{padding:9px 10px;border-bottom:1px solid var(--line)
 /* Mobile Push-style Notification Banner */
 .push-banner{position:fixed;top:12px;left:50%;transform:translateX(-50%) translateY(-140%);width:min(440px,calc(100% - 24px));z-index:120;background:var(--panel);border:1.5px solid var(--pink);border-radius:20px;padding:12px 14px;box-shadow:0 16px 38px rgba(0,0,0,0.28);display:flex;align-items:center;gap:12px;transition:transform .32s cubic-bezier(.22,1,.36,1);cursor:pointer;backdrop-filter:blur(12px)}
 .push-banner.show{transform:translateX(-50%) translateY(0)}
-.push-icon{width:38px;height:38px;border-radius:12px;background:var(--violet-soft);color:var(--pink);display:grid;place-items:center;flex-shrink:0}
+.push-icon{width:38px;height:38px;border-radius:12px;background:var(--violet-soft);color:var(--pink);display:inline-flex;align-items:center;justify-content:center;flex-shrink:0}
 .push-body{flex:1;min-width:0}
 .push-title{font-weight:800;font-size:12.5px;display:flex;align-items:center;justify-content:space-between;gap:8px}
 .push-title span:last-child{font-size:10.5px;color:var(--muted);font-weight:600}
@@ -201,9 +221,9 @@ table.data th,table.data td{padding:9px 10px;border-bottom:1px solid var(--line)
 @media(max-width:600px){
   .brand-name{display:none}.top-user-meta{display:none}
   .top{gap:4px;padding:0 8px}
-  .top-actions{gap:2px}
+  .top-actions{gap:1px}
   .ib{width:32px;height:32px}
-  .top-user{padding:2px}.top-user img{width:28px;height:28px}
+  .top-user{padding:2px 4px;gap:3px}.top-user img{width:30px;height:30px}
   .search-box{position:static;flex:1 1 auto}
   .top .search-drop{left:10px;right:10px;top:66px}
   .search-bar{padding:4px 7px;gap:4px;height:34px}
@@ -308,10 +328,21 @@ table.data th,table.data td{padding:9px 10px;border-bottom:1px solid var(--line)
       <button class="ib" id="themeBtn" title="Tema claro/escuro"></button>
       <button class="ib" id="notifBtn" title="Notificações"><span id="notifIconSlot"></span><span id="notifDot" class="notif-dot hide"></span></button>
     </div>
-    <button class="top-user" id="topUserBtn">
-      <img id="topAvatar" src="Backprofile.jpg" alt="">
-      <div class="top-user-meta"><span class="top-user-nick" id="topNick">Usuário</span><span class="top-user-role" id="topRole">Membro</span></div>
-    </button>
+    <div class="user-menu-wrap" id="userMenuWrap">
+      <button class="top-user" id="topUserBtn" type="button" aria-expanded="false">
+        <img id="topAvatar" src="Backprofile.jpg" alt="">
+        <div class="top-user-meta">
+          <span class="top-user-head"><span class="top-user-nick" id="topNick">Usuário</span><span class="top-user-chev" id="topUserChev"></span></span>
+          <span class="top-user-role" id="topRole">Membro</span>
+        </div>
+        <span class="top-user-chev" id="topUserChevMob" style="display:none"></span>
+      </button>
+      <div class="user-dropdown hide" id="userDropdown">
+        <button class="user-drop-item" id="dropProfile" type="button"></button>
+        <button class="user-drop-item" id="dropSettings" type="button"></button>
+        <button class="user-drop-item danger" id="dropLogout" type="button"></button>
+      </div>
+    </div>
   </header>
 
   <div id="drawerBack" class="drawer-back hide"></div>
@@ -414,7 +445,7 @@ let previousPage = sessionStorage.getItem('archiva-prev-page') || 'home';
 let currentReqType = sessionStorage.getItem('archiva-req-type') || 'Cadastro';
 let siTab = sessionStorage.getItem('archiva-si-tab') || 'Promoção';
 let reqMenuOpen = false;
-let topSearchMode = null, homeSearchMode = null;
+let searchModes = { top: null, home: null };
 let viewingUser = sessionStorage.getItem('archiva-view-user') || null;
 let viewingFigure = sessionStorage.getItem('archiva-view-fig') || null;
 let clientNet = { ip:'desconhecido', org:'desconhecido', vpn:false, device:navigator.userAgent.slice(0,90) };
@@ -454,10 +485,20 @@ function findUserByNick(nick){
   const clean = String(nick).replace(/\s*\[\d+\]\s*$/,'').trim().toLowerCase();
   return allUsers.find(u=>(u.nick||'').toLowerCase()===clean || displayNick(u).toLowerCase()===String(nick).trim().toLowerCase()) || null;
 }
+function findFigureByName(name){
+  if(!name) return null;
+  const clean = String(name).trim().toLowerCase();
+  return allFigures.find(f=>f.approved!==false && (f.name||'').trim().toLowerCase()===clean) || null;
+}
 function nickChipHTML(nick, extraClass=''){
   const u = findUserByNick(nick);
-  if(!u) return `<span class="nick-chip ${extraClass}">${safe(nick)}</span>`;
+  if(!u) return `<b>${safe(nick)}</b>`;
   return `<button type="button" class="nick-chip ${extraClass}" data-open-user="${u.id}">${safe(nick)}</button>`;
+}
+function figureHTML(name){
+  const f = findFigureByName(name);
+  if(!f) return `<b>${safe(name)}</b>`;
+  return `<button type="button" class="fig-link" data-open-figure="${f.id}">${safe(name)}</button>`;
 }
 
 function playNotifChime(){
@@ -616,6 +657,12 @@ function updateHeaderUser(){
   $('notifDot').classList.toggle('hide', !unread);
 }
 
+function closeUserDropdown(){
+  $('userDropdown').classList.add('hide');
+  $('topUserBtn').classList.remove('open');
+  $('topUserBtn').setAttribute('aria-expanded','false');
+}
+
 function renderDrawer(){
   const r = rankOf(me);
   let html = `
@@ -630,20 +677,18 @@ function renderDrawer(){
   $('drawerNav').querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{ closeDrawer(); go(b.dataset.go); });
   $('drawerNav').querySelectorAll('[data-req]').forEach(b=>b.onclick=()=>{ closeDrawer(); currentReqType=b.dataset.req; sessionStorage.setItem('archiva-req-type',currentReqType); go('req'); });
 }
-function openDrawer(){ renderDrawer(); $('drawer').classList.add('open'); $('drawerBack').classList.remove('hide'); }
+function openDrawer(){ closeUserDropdown(); renderDrawer(); $('drawer').classList.add('open'); $('drawerBack').classList.remove('hide'); }
 function closeDrawer(){ $('drawer').classList.remove('open'); $('drawerBack').classList.add('hide'); }
 
-function bindSearch(inputEl,dropEl,chipSlotEl,isTop=false){
+function bindSearch(prefix, inputEl, dropEl, chipSlotEl, isTop=false){
   const isMobile = () => window.innerWidth <= 600;
-  const getMode = () => isTop ? topSearchMode : homeSearchMode;
-  const setMode = m => { if(isTop) topSearchMode = m; else homeSearchMode = m; };
   const renderDrop = ()=>{
     const q = inputEl.value.trim().toLowerCase();
-    const mode = getMode();
+    const mode = searchModes[prefix];
     if(!mode){
       dropEl.innerHTML=`<div class="small muted" style="margin-bottom:8px;font-weight:700">O que você deseja pesquisar?</div><div class="search-choice"><button type="button" data-mode="figure">${ICONS.book} Figura pública</button><button type="button" data-mode="user">${ICONS.user} Usuário</button></div>`;
       dropEl.classList.remove('hide');
-      dropEl.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>{ setMode(b.dataset.mode); renderChip(); inputEl.focus(); renderDrop(); });
+      dropEl.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>{ searchModes[prefix]=b.dataset.mode; renderChip(); inputEl.focus(); renderDrop(); });
       return;
     }
     if(mode==='figure'){
@@ -659,12 +704,14 @@ function bindSearch(inputEl,dropEl,chipSlotEl,isTop=false){
     }
   };
   const renderChip = ()=>{
-    const mode = getMode();
+    const mode = searchModes[prefix];
     if(!mode){ chipSlotEl.innerHTML=''; inputEl.placeholder='Pesquise figura pública ou usuário'; return; }
     const label = mode==='figure' ? (isTop && isMobile() ? 'Figura' : 'Figura pública') : 'Usuário';
-    chipSlotEl.innerHTML=`<span class="search-chip" title="${mode==='figure'?'Figura pública':'Usuário'}">${label} <button type="button" id="${isTop?'clrTopChip':'clrHomeChip'}">×</button></span>`;
+    const nextMode = mode==='figure' ? 'user' : 'figure';
+    const nextLabel = nextMode==='figure' ? 'Figura pública' : 'Usuário';
+    chipSlotEl.innerHTML=`<span class="search-chip" title="Clique em × para trocar para ${nextLabel}">${label} <button type="button" id="clrChip_${prefix}" aria-label="Alternar para ${nextLabel}">×</button></span>`;
     inputEl.placeholder='Digite o nome...';
-    chipSlotEl.querySelector('button').onclick=e=>{ e.stopPropagation(); setMode(null); inputEl.value=''; renderChip(); renderDrop(); };
+    chipSlotEl.querySelector('button').onclick=e=>{ e.stopPropagation(); searchModes[prefix]=nextMode; inputEl.value=''; renderChip(); inputEl.focus(); renderDrop(); };
   };
   renderChip(); inputEl.onfocus=renderDrop; inputEl.oninput=renderDrop;
   window.addEventListener('resize',renderChip,{passive:true});
@@ -730,9 +777,18 @@ function bindGlobalNickLinks(){
       go('user');
     };
   });
+  document.querySelectorAll('[data-open-figure]').forEach(el=>{
+    el.onclick = e => {
+      e.stopPropagation();
+      viewingFigure = el.dataset.openFigure;
+      sessionStorage.setItem('archiva-view-fig', viewingFigure);
+      go('figure');
+    };
+  });
 }
 
 function go(page){
+  closeUserDropdown();
   if(page !== currentPage){
     previousPage = currentPage;
     sessionStorage.setItem('archiva-prev-page', previousPage);
@@ -778,17 +834,17 @@ function renderHome(m){
         <div class="welcome-photo-card"><img src="${safe(me.profileImage||'Meuperfil.png')}" onerror="this.src='Backprofile.jpg'" alt=""><span class="pill solid-pink" style="width:100%;justify-content:center;padding:8px;font-size:12px">${roleLabelFromRank(rankOf(me))}</span></div>
       </div>
     </section>
-    <section class="card" style="padding:12px 14px"><div class="search-box" style="max-width:100%"><div class="search-bar" style="height:42px">${ICONS.search}<span id="homeChipSlot"></span><input id="homeSearchInput" placeholder="Pesquise figura pública ou usuário" autocomplete="off"></div><div id="homeSearchDrop" class="search-drop hide" style="top:48px"></div></div></section>
+    <section class="card" style="padding:12px 14px"><div class="search-box" id="homeSearchBox" style="max-width:100%"><div class="search-bar" style="height:42px">${ICONS.search}<span id="homeChipSlot"></span><input id="homeSearchInput" placeholder="Pesquise figura pública ou usuário" autocomplete="off"></div><div id="homeSearchDrop" class="search-drop hide" style="top:48px"></div></div></section>
     <div class="stats-grid">
       <div class="stat-card"><div class="stat-top"><div class="stat-ico">${ICONS.users}</div><span>Usuários ativos</span></div><div class="stat-num">${activeUsersCount}</div><div class="stat-sub">Cadastros pendentes não são contabilizados.</div></div>
       <div class="stat-card"><div class="stat-top"><div class="stat-ico">${ICONS.book}</div><span>Figuras registradas</span></div><div class="stat-num">${approvedFigsCount}</div><div class="stat-sub">Aprovadas pelo Setor de Inteligência.</div></div>
       <div class="stat-card"><div class="stat-top"><div class="stat-ico">${ICONS.megaphone}</div><span>Comunicados oficiais</span></div><div class="stat-num">${allAnnouncements.length}</div><div class="stat-sub">Comunicados apagados não são contabilizados.</div></div>
     </div>
-    <section class="card"><h3 style="margin:0 0 10px;font-family:'Space Grotesk'">Movimentações recentes</h3>${recentMoves.length?recentMoves.map(r=>{ const sym=['Promoção','Cadastro'].includes(r.type)?'+':(['Rebaixamento','Advertência','Banimento'].includes(r.type)?'−':'•'); const col=sym==='+'?'var(--green)':sym==='−'?'var(--red)':'var(--blue)'; const subjHtml = r.type==='Cadastro' ? `<b>${safe(r.subject)}</b>` : nickChipHTML(r.subject); return `<div style="padding:7px 0;border-bottom:1px solid var(--line);font-size:13.5px"><b style="color:${col};font-size:16px;margin-right:6px">${sym}</b>${subjHtml} — <span class="muted">${safe(r.type.toLowerCase())}</span></div>`; }).join(''):'<div class="muted small">Nenhuma movimentação recente.</div>'}</section>
+    <section class="card"><h3 style="margin:0 0 10px;font-family:'Space Grotesk'">Movimentações recentes</h3>${recentMoves.length?recentMoves.map(r=>{ const sym=['Promoção','Cadastro'].includes(r.type)?'+':(['Rebaixamento','Advertência','Banimento'].includes(r.type)?'−':'•'); const col=sym==='+'?'var(--green)':sym==='−'?'var(--red)':'var(--blue)'; const isUserSubject=['Promoção','Advertência','Rebaixamento','Banimento'].includes(r.type); const subjHtml = isUserSubject ? nickChipHTML(r.subject) : figureHTML(r.subject); return `<div style="padding:7px 0;border-bottom:1px solid var(--line);font-size:13.5px"><b style="color:${col};font-size:16px;margin-right:6px">${sym}</b>${subjHtml} — <span class="muted">${safe(r.type.toLowerCase())}</span></div>`; }).join(''):'<div class="muted small">Nenhuma movimentação recente.</div>'}</section>
     ${rankOf(me)>=3?`<section class="card"><h3 style="margin:0 0 10px;font-family:'Space Grotesk';display:flex;align-items:center;gap:6px">${ICONS.megaphone} Publicar comunicado oficial</h3><div class="field"><input class="input" id="annTitle" placeholder="Insira seu título aqui"></div>${bbToolbarHTML('annBody')}<div class="field"><textarea id="annBody" placeholder="Insira o conteúdo aqui (suporta BBCode)"></textarea></div><div class="bb-preview" id="annPrev"><span class="muted small">Pré-visualização...</span></div><div class="row" style="justify-content:flex-end;margin-top:10px"><button class="btn" id="btnPubAnn">${ICONS.send} Publicar</button></div></section>`:''}
     <section class="card"><h3 style="margin:0 0 10px;font-family:'Space Grotesk'">Comunicados oficiais</h3>${allAnnouncements.length?allAnnouncements.map(a=>`<div class="entry-card" style="box-shadow:none;margin-bottom:10px"><div class="between" style="margin-bottom:6px"><b>${safe(a.title)}</b>${rankOf(me)>=3?`<div class="row"><button class="icon-btn" data-edit-ann="${a.id}">${ICONS.edit}</button><button class="icon-btn" data-del-ann="${a.id}">${ICONS.trash}</button></div>`:''}</div><div class="bb-preview" style="border:0;background:transparent;padding:0">${renderBB(a.body||'')}</div><div class="small muted" style="margin-top:8px">Postado por ${nickChipHTML(a.author)} • ${fmtDate(a.createdAt)}</div></div>`).join(''):'<div class="muted small">Nenhum comunicado publicado ainda.</div>'}</section>
     ${footerHTML()}`;
-  bindSearch($('homeSearchInput'),$('homeSearchDrop'),$('homeChipSlot'),false);
+  bindSearch('home',$('homeSearchInput'),$('homeSearchDrop'),$('homeChipSlot'),false);
   const annBody=$('annBody');
   if(annBody){
     annBody.oninput=()=>$('annPrev').innerHTML=renderBB(annBody.value);
@@ -808,7 +864,20 @@ function renderUserProfile(m,u,isSelf){
     <section class="card" style="padding:12px"><img src="${safe(u.coverImage||'Backbanner.jpg')}" class="profile-banner" onerror="this.src='Backbanner.jpg'"><div class="profile-top"><img src="${safe(u.profileImage||'Backprofile.jpg')}" class="profile-avatar" onerror="this.src='Backprofile.jpg'"><div class="profile-info-row"><span class="nick-pill">${safe(displayNick(u))}</span>${statusPill}${isSelf?`<button class="btn alt sm" id="btnOpenUserSet">${ICONS.gear} Configurações</button>`:''}${canTrash?`<button class="icon-btn" id="btnTrashUser">${ICONS.trash}</button>`:''}</div></div><div style="margin-top:16px"><h3 style="margin:0 0 10px;font-family:'Space Grotesk';font-size:15px">FUNÇÕES</h3>${sealsHTML(u)}</div></section>
     <section class="card"><div style="margin-bottom:8px">${ICONS.book} <b>Bio.:</b> ${safe(u.bio||'Sem biografia definida.')}</div><div class="between small muted"><span>${ICONS.cal} Ativo desde ${fmtDate(u.createdAt).split(' ')[0]}</span>${birthFmt?`<span style="display:inline-flex;align-items:center;gap:5px">${ICONS.cake} Nascido em ${safe(birthFmt)}</span>`:''}</div></section>
     <section class="card"><h3 style="margin:0 0 10px;font-family:'Space Grotesk';font-size:15px">EMBLEMAS</h3><div class="emblem-empty">Sem emblemas adicionais</div></section>
-    <section class="card"><h3 style="margin:0 0 12px;font-family:'Space Grotesk';font-size:15px">HISTÓRICO</h3>${approvedReqs.length?approvedReqs.map(r=>`<div class="entry-card" style="box-shadow:none;margin-bottom:10px"><div class="between"><div>${nickChipHTML(r.author)} postou uma <b style="color:${r.type==='Promoção'?'var(--green)':'var(--red)'}">${safe(r.type.toLowerCase())}</b></div><span class="small muted">${fmtDate(r.createdAt)}</span></div>${r.newRole?`<div style="font-weight:800;margin:6px 0">${safe(roleLabelFromRank(ROLE_ORDER[r.oldRole]??0))} → ${safe(roleLabelFromRank(ROLE_ORDER[r.newRole]??0))}</div>`:''}<div class="entry-author-box"><div class="entry-author-mini"><img src="${safe(r.authorImg||'Backprofile.jpg')}" onerror="this.src='Backprofile.jpg'">${nickChipHTML(r.author)}<span>${safe(r.authorRole||'')}</span></div><div><b class="small">Motivo:</b><div style="margin-top:3px;font-size:13px">${safe(r.description||'')}</div></div></div></div>`).join(''):'<div class="muted small">Nenhum registro aprovado no histórico.</div>'}</section>
+    <section class="card"><h3 style="margin:0 0 12px;font-family:'Space Grotesk';font-size:15px">HISTÓRICO</h3>${approvedReqs.length?approvedReqs.map(r=>`<div class="entry-card" style="box-shadow:none;margin-bottom:10px">
+      <div class="hist-author-strip">
+        <img src="${safe(r.authorImg||'Backprofile.jpg')}" onerror="this.src='Backprofile.jpg'" alt="">
+        <div class="hist-author-meta">
+          <div style="font-size:13px">${nickChipHTML(r.author)} postou uma <b style="color:${r.type==='Promoção'?'var(--green)':'var(--red)'}">${safe(r.type.toLowerCase())}</b></div>
+          <div class="hist-author-role">${safe(r.authorRole||'')} • ${fmtDate(r.createdAt)}</div>
+        </div>
+      </div>
+      ${r.newRole?`<div style="font-weight:800;margin:6px 0 8px;font-size:13.5px">${safe(roleLabelFromRank(ROLE_ORDER[r.oldRole]??0))} → ${safe(roleLabelFromRank(ROLE_ORDER[r.newRole]??0))}</div>`:''}
+      <div class="hist-reason-box">
+        <div class="hist-reason-label">Motivo</div>
+        <div style="font-size:13.5px">${safe(r.description||'')}</div>
+      </div>
+    </div>`).join(''):'<div class="muted small">Nenhum registro aprovado no histórico.</div>'}</section>
     ${footerHTML()}`;
   if(isSelf) $('btnOpenUserSet').onclick=()=>go('userSettings');
   if(canTrash) $('btnTrashUser').onclick=()=>confirmModal('Apagar perfil',`Deseja apagar o perfil de ${displayNick(u)}?`,async()=>{ await deleteDoc(doc(db,'profiles',u.id)); toast('Perfil apagado.'); await refreshAll(); go('home'); },'Apagar',true);
@@ -957,9 +1026,7 @@ function openEditReqModal(req){
     <div class="field"><label>Observações do SI:</label><input class="input" id="edReqNote" value="${safe(req.siNote||'')}"></div>
     <div class="row" style="justify-content:flex-end;margin-top:12px"><button class="btn alt" id="edReqC">Cancelar</button><button class="btn" id="edReqS">Salvar alterações</button></div>
   </div></div>`;
-  if(suggestKind){
-    attachSuggest($('edReqSubj'),$('edReqSuggest'),suggestKind);
-  }
+  if(suggestKind) attachSuggest($('edReqSubj'),$('edReqSuggest'),suggestKind);
   $('edReqC').onclick=()=>$('modalRoot').innerHTML='';
   $('edReqS').onclick=async()=>{
     const upd = {
@@ -1071,13 +1138,37 @@ async function openNotificationsModal(){
 }
 
 $('openDrawer').innerHTML=ICONS.menu; $('notifIconSlot').innerHTML=ICONS.bell; $('searchIconSlot').innerHTML=ICONS.search; $('toggleLoginPass').innerHTML=ICONS.eye;
+$('topUserChev').innerHTML=ICONS.chevron; $('topUserChevMob').innerHTML=ICONS.chevron;
+$('dropProfile').innerHTML=`${ICONS.user}<span>Meu perfil</span>`;
+$('dropSettings').innerHTML=`${ICONS.gear}<span>Configurações</span>`;
+$('dropLogout').innerHTML=`${ICONS.logout}<span>Sair da conta</span>`;
 $('btnLogout').innerHTML=`${ICONS.logout}<span>Sair</span>`; $('bnavMenu').innerHTML=`${ICONS.menu}<span>Menu</span>`; $('bnavHome').innerHTML=`${ICONS.home}<span>Início</span>`; $('bnavProfile').innerHTML=`${ICONS.user}<span>Perfil</span>`;
 applyTheme(); detectClientNet();
 
+const syncUserChev = () => {
+  const mob = window.innerWidth <= 600;
+  $('topUserChev').style.display = mob ? 'none' : 'inline-flex';
+  $('topUserChevMob').style.display = mob ? 'inline-flex' : 'none';
+};
+syncUserChev();
+window.addEventListener('resize', syncUserChev, {passive:true});
+
 $('themeBtn').onclick=toggleTheme; $('authThemeBtn').onclick=toggleTheme;
 $('openDrawer').onclick=openDrawer; $('drawerBack').onclick=closeDrawer; $('bnavMenu').onclick=openDrawer;
-$('bnavHome').onclick=()=>go('home'); $('bnavProfile').onclick=()=>go('myprofile'); $('brandHome').onclick=()=>go('home'); $('topUserBtn').onclick=()=>go('myprofile');
-$('btnLogout').onclick=async()=>{ clearInterval(activeTimer); me=null; await signOut(auth); closeDrawer(); };
+$('bnavHome').onclick=()=>go('home'); $('bnavProfile').onclick=()=>go('myprofile'); $('brandHome').onclick=()=>go('home');
+$('topUserBtn').onclick=e=>{
+  e.stopPropagation();
+  const dd = $('userDropdown');
+  const willOpen = dd.classList.contains('hide');
+  dd.classList.toggle('hide', !willOpen);
+  $('topUserBtn').classList.toggle('open', willOpen);
+  $('topUserBtn').setAttribute('aria-expanded', String(willOpen));
+};
+$('dropProfile').onclick=()=>go('myprofile');
+$('dropSettings').onclick=()=>go('userSettings');
+const doLogout = async()=>{ closeUserDropdown(); clearInterval(activeTimer); me=null; await signOut(auth); closeDrawer(); };
+$('dropLogout').onclick=doLogout;
+$('btnLogout').onclick=doLogout;
 $('toggleLoginPass').onclick=()=>{ const inp=$('loginPass'); inp.type=inp.type==='password'?'text':'password'; };
 $('goRegister').onclick=()=>{ $('loginCard').classList.add('hide'); $('registerCard').classList.remove('hide'); };
 $('goLogin').onclick=()=>{ $('registerCard').classList.add('hide'); $('loginCard').classList.remove('hide'); };
@@ -1085,8 +1176,13 @@ $('btnLogin').onclick=handleLogin; $('btnRegister').onclick=handleRegister;
 $('notifBtn').onclick=openNotificationsModal;
 $('pushBanner').onclick=()=>{ $('pushBanner').classList.remove('show'); openNotificationsModal(); };
 
-bindSearch($('topSearchInput'),$('topSearchDrop'),$('searchChipSlot'),true);
-document.addEventListener('click',e=>{ if(!e.target.closest('#topSearchBox')) $('topSearchDrop').classList.add('hide'); const hs=$('homeSearchDrop'); if(hs&&!e.target.closest('#homeSearchInput')&&!e.target.closest('#homeSearchDrop')) hs.classList.add('hide'); });
+bindSearch('top',$('topSearchInput'),$('topSearchDrop'),$('searchChipSlot'),true);
+document.addEventListener('click',e=>{
+  if(!e.target.closest('#topSearchBox')) $('topSearchDrop').classList.add('hide');
+  const hs=$('homeSearchDrop');
+  if(hs && !e.target.closest('#homeSearchBox')) hs.classList.add('hide');
+  if(!e.target.closest('#userMenuWrap')) closeUserDropdown();
+});
 
 onAuthStateChanged(auth,async u=>{
   authUser=u;
