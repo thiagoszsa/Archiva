@@ -502,6 +502,14 @@ const fmtBirthDate = v => { const m = String(v||'').match(/^(\d{4})-(\d{2})-(\d{
 const heroDateStr = () => { const dias=['DOM','SEG','TER','QUA','QUI','SEX','SÁB'], meses=['Jan','Fev','Mar','Abr','Mai','Jun','Jul','Ago','Set','Out','Nov','Dez'], d=new Date(), p=n=>String(n).padStart(2,'0'); return `${dias[d.getDay()]}, ${p(d.getDate())} ${meses[d.getMonth()]} ${d.getFullYear()} • ${p(d.getHours())}:${p(d.getMinutes())}`; };
 const fmtActiveTime = mins => { mins=Number(mins||0); return mins<60 ? `${Math.max(1,Math.round(mins))}min` : `${(mins/60).toFixed(1)}h`; };
 
+const VPN_KEYWORDS = [
+  'hern labs','as205016','vpn','nordvpn','expressvpn','surfshark','proton','mullvad','cyberghost',
+  'private internet','ipvanish','windscribe','tunnelbear','hotspot shield','cloudflare warp','proxy',
+  'tor exit','datacenter','hosting','colocation','vps','server','amazon','aws','google cloud',
+  'microsoft azure','digitalocean','hetzner','ovh','linode','vultr','oracle cloud','choopa','m247',
+  'leaseweb','datapacket'
+];
+
 function detectClientDeviceAndBrowser(){
   const ua = navigator.userAgent || '';
   const isMobile = /android|iphone|ipad|ipod|mobile/i.test(ua);
@@ -526,35 +534,62 @@ function detectClientDeviceAndBrowser(){
 }
 
 function evaluateVpnSignals(info, prevProfile){
-  const reasons = [];
-  let score = 0;
   const prov = `${info.provider||''} ${info.asn||''}`.toLowerCase();
-  const vpnKeywords = [
-    'vpn','nordvpn','expressvpn','surfshark','proton','mullvad','cyberghost','private internet',
-    'ipvanish','windscribe','tunnelbear','hotspot shield','cloudflare warp','proxy','tor exit',
-    'datacenter','hosting','colocation','vps','server','amazon','aws','google cloud','microsoft azure',
-    'digitalocean','hetzner','ovh','linode','vultr','oracle cloud','choopa','m247','leaseweb','datapacket'
-  ];
-  if(vpnKeywords.some(k=>prov.includes(k))){
-    score += 2;
-    reasons.push('Provedor/ASN compatível com VPN, Proxy ou Datacenter');
-  }
-  if(info.apiProxy || info.apiHosting || info.apiVpn || info.apiTor){
-    score += 2;
-    reasons.push('Sinalizado pela base de rede (Proxy/VPN/Hosting)');
-  }
+  const hardVpn =
+    VPN_KEYWORDS.some(k=>prov.includes(k)) ||
+    Boolean(info.apiProxy || info.apiHosting || info.apiVpn || info.apiTor);
+
+  const reasons = [];
+  if(hardVpn) reasons.push('ASN/provedor ou base de rede compatível com VPN, proxy ou hosting');
+
   const hist = Array.isArray(prevProfile?.ipHistory) ? prevProfile.ipHistory : [];
   const lastEntry = hist[hist.length - 1];
   if(lastEntry && lastEntry.ip && lastEntry.ip !== info.ip){
-    score += 1;
-    reasons.push(`Troca de IP detectada (anterior: ${lastEntry.ip})`);
+    reasons.push(`Troca de IP (anterior: ${lastEntry.ip})`);
     if(lastEntry.countryCode && info.countryCode && lastEntry.countryCode !== info.countryCode){
-      score += 2;
       reasons.push(`Mudança de país (${lastEntry.countryCode} → ${info.countryCode})`);
     }
   }
-  const level = score >= 3 ? 'high' : (score >= 2 ? 'medium' : 'none');
-  return { vpn: score >= 2, vpnLevel: level, vpnReasons: reasons };
+
+  return {
+    vpn: hardVpn,
+    vpnLevel: hardVpn ? 'high' : (reasons.length ? 'travel' : 'none'),
+    vpnReasons: reasons
+  };
+}
+
+function classifyIpEntry(entry, allProfiles = [], currentUserId = null){
+  const prov = `${entry.provider||''} ${entry.asn||''}`.toLowerCase();
+  if(entry.adminVerdict === 'trusted'){
+    return { badge:'Confiável', tone:'green', isVpn:false, reasons:['Marcado como confiável pelo Admin'] };
+  }
+
+  const reasons = [];
+  const hardVpn =
+    VPN_KEYWORDS.some(k=>prov.includes(k)) ||
+    Boolean(entry.apiProxy || entry.apiHosting || entry.apiVpn || entry.apiTor);
+
+  if(hardVpn) reasons.push('ASN/provedor de VPN, proxy ou datacenter');
+
+  const sharedAccounts = allProfiles.filter(u =>
+    u.id !== currentUserId &&
+    entry.ip && entry.ip !== 'desconhecido' &&
+    (u.ip === entry.ip || (Array.isArray(u.ipHistory) && u.ipHistory.some(h => h.ip === entry.ip)))
+  );
+  if(sharedAccounts.length > 0){
+    reasons.push(`IP compartilhado com ${sharedAccounts.length} conta(s)`);
+  }
+
+  if(hardVpn){
+    return { badge:'VPN / Suspeito', tone:'red', isVpn:true, reasons };
+  }
+
+  const routeNotes = (entry.vpnReasons || []).filter(r => !/vpn|proxy|datacenter|hosting/i.test(r));
+  if(routeNotes.length > 0){
+    return { badge:'Troca de rede', tone:'amber', isVpn:false, reasons:[...routeNotes, ...reasons] };
+  }
+
+  return { badge:'Residencial', tone:'green', isVpn:false, reasons };
 }
 
 async function detectClientNet(prevProfile = null){
@@ -614,17 +649,23 @@ function buildIpHistory(prevProfile, net){
   const now = nowStr();
   const idx = existing.findIndex(e => e.ip === net.ip && (e.provider||'') === (net.provider||''));
   if(idx >= 0){
+    const prev = existing[idx];
+    const isTrusted = prev.adminVerdict === 'trusted';
     existing[idx] = {
-      ...existing[idx],
-      location: net.location || existing[idx].location,
-      countryCode: net.countryCode || existing[idx].countryCode,
+      ...prev,
+      location: net.location || prev.location,
+      countryCode: net.countryCode || prev.countryCode,
       device: net.device,
       browser: net.browser,
-      vpn: Boolean(net.vpn || existing[idx].vpn),
-      vpnLevel: net.vpnLevel !== 'none' ? net.vpnLevel : (existing[idx].vpnLevel || 'none'),
-      vpnReasons: net.vpnReasons?.length ? net.vpnReasons : (existing[idx].vpnReasons || []),
+      apiProxy: Boolean(prev.apiProxy || net.apiProxy),
+      apiHosting: Boolean(prev.apiHosting || net.apiHosting),
+      apiVpn: Boolean(prev.apiVpn || net.apiVpn),
+      apiTor: Boolean(prev.apiTor || net.apiTor),
+      vpn: isTrusted ? false : Boolean(net.vpn),
+      vpnLevel: isTrusted ? 'trusted' : (net.vpn ? 'high' : (net.vpnLevel || 'none')),
+      vpnReasons: isTrusted ? [] : (net.vpnReasons?.length ? net.vpnReasons : (prev.vpnReasons || [])),
       lastSeen: now,
-      visits: Number(existing[idx].visits || 1) + 1
+      visits: Number(prev.visits || 1) + 1
     };
   }else if(net.ip && net.ip !== 'desconhecido'){
     existing.push({
@@ -635,9 +676,14 @@ function buildIpHistory(prevProfile, net){
       countryCode: net.countryCode || '',
       device: net.device,
       browser: net.browser,
+      apiProxy: Boolean(net.apiProxy),
+      apiHosting: Boolean(net.apiHosting),
+      apiVpn: Boolean(net.apiVpn),
+      apiTor: Boolean(net.apiTor),
       vpn: Boolean(net.vpn),
       vpnLevel: net.vpnLevel || 'none',
       vpnReasons: net.vpnReasons || [],
+      adminVerdict: null,
       firstSeen: now,
       lastSeen: now,
       visits: 1
@@ -650,6 +696,9 @@ async function syncUserTelemetry(uid, prevProfile){
   const net = await detectClientNet(prevProfile);
   if(!net.ip || net.ip === 'desconhecido') return net;
   const ipHistory = buildIpHistory(prevProfile, net);
+  const activeEntry = ipHistory.find(e => e.ip === net.ip && (e.provider||'') === (net.provider||''));
+  const isTrusted = activeEntry?.adminVerdict === 'trusted';
+  const vpnSuspect = isTrusted ? false : Boolean(net.vpn);
   const payload = {
     ip: net.ip,
     provider: net.provider,
@@ -658,9 +707,9 @@ async function syncUserTelemetry(uid, prevProfile){
     countryCode: net.countryCode,
     device: net.device,
     browser: net.browser,
-    vpnSuspect: net.vpn,
-    vpnLevel: net.vpnLevel,
-    vpnReasons: net.vpnReasons,
+    vpnSuspect,
+    vpnLevel: isTrusted ? 'trusted' : net.vpnLevel,
+    vpnReasons: isTrusted ? [] : net.vpnReasons,
     ipHistory,
     lastSeen: Date.now()
   };
@@ -1298,27 +1347,51 @@ async function applyRequestEffect(req,status){
 }
 
 function openIpHistoryModal(u){
-  const hist = [...(Array.isArray(u.ipHistory) ? u.ipHistory : [])].reverse();
+  const rawHist = Array.isArray(u.ipHistory) ? [...u.ipHistory] : [];
+  const indexed = rawHist.map((h, idx) => ({ h, idx, cls: classifyIpEntry(h, allUsers, u.id) })).reverse();
   $('modalRoot').innerHTML=`<div class="modal-back"><div class="modal">
     <div class="between" style="margin-bottom:12px"><h3 style="margin:0;font-family:'Space Grotesk'">Histórico de IPs • ${safe(displayNick(u))}</h3><button class="btn alt sm" id="closeIpM">Fechar</button></div>
-    ${hist.length ? hist.map(h=>`<div class="ip-hist-card">
-      <div class="between"><b>${safe(h.ip)}</b><span class="pill ${h.vpn?'red':'green'}">${h.vpn?'VPN / Suspeito':'Residencial'}</span></div>
+    ${indexed.length ? indexed.map(({h, idx, cls})=>`<div class="ip-hist-card">
+      <div class="between"><b>${safe(h.ip)}</b><span class="pill ${cls.tone}">${safe(cls.badge)}</span></div>
       <div class="small muted" style="margin-top:4px"><b>Provedor:</b> ${safe(h.provider||'—')} ${h.asn?`(${safe(h.asn)})`:''}</div>
       <div class="small muted"><b>Local:</b> ${safe(h.location||'Desconhecido')}</div>
       <div class="small muted"><b>Ambiente:</b> ${safe(h.device||'—')} • ${safe(h.browser||'—')}</div>
       <div class="small muted" style="margin-top:4px">Visto: ${safe(h.firstSeen||h.lastSeen||'—')} → ${safe(h.lastSeen||'—')} • <b>${Number(h.visits||1)}x</b></div>
-      ${(h.vpnReasons||[]).length?`<div class="small" style="color:var(--red);margin-top:4px">• ${safe(h.vpnReasons.join(' • '))}</div>`:''}
+      ${cls.reasons.length?`<div class="small" style="color:${cls.tone==='red'?'var(--red)':cls.tone==='amber'?'var(--amber)':'var(--muted)'};margin-top:4px">• ${safe(cls.reasons.join(' • '))}</div>`:''}
+      ${h.adminVerdict !== 'trusted' ? `<div class="row" style="margin-top:8px"><button class="btn green sm" data-trust="${idx}">Confiável</button></div>` : ''}
     </div>`).join('') : '<div class="muted small">Nenhum registro de IP salvo ainda.</div>'}
   </div></div>`;
   $('closeIpM').onclick=()=>$('modalRoot').innerHTML='';
+  $('modalRoot').querySelectorAll('[data-trust]').forEach(btn=>{
+    btn.onclick = async()=>{
+      const idx = Number(btn.dataset.trust);
+      const updated = [...rawHist];
+      if(!updated[idx]) return;
+      updated[idx] = { ...updated[idx], adminVerdict: 'trusted', vpn: false, vpnLevel: 'trusted', vpnReasons: [] };
+      const isCurrentIp = updated[idx].ip === u.ip;
+      const patch = { ipHistory: updated };
+      if(isCurrentIp){
+        patch.vpnSuspect = false;
+        patch.vpnLevel = 'trusted';
+        patch.vpnReasons = [];
+      }
+      await updateDoc(doc(db,'profiles',u.id), patch);
+      toast('IP marcado como confiável!');
+      await refreshAll();
+      const refreshedUser = allUsers.find(x=>x.id===u.id) || u;
+      openIpHistoryModal(refreshedUser);
+      if(currentPage==='admin') render();
+    };
+  });
 }
 
 function renderAdminPanel(m){
   const pending=allUsers.filter(u=>!u.approved), active=allUsers.filter(u=>u.approved), ipCounts={};
   active.forEach(u=>{ if(u.ip&&u.ip!=='desconhecido') ipCounts[u.ip]=(ipCounts[u.ip]||0)+1; });
   const renderTelemetryCell = u => {
-    const histCount = Array.isArray(u.ipHistory) ? u.ipHistory.length : 0;
-    const hasVpnHist = (u.ipHistory||[]).some(h=>h.vpn);
+    const hist = Array.isArray(u.ipHistory) ? u.ipHistory : [];
+    const histCount = hist.length;
+    const hasVpnHist = hist.some(h=>classifyIpEntry(h, allUsers, u.id).isVpn);
     return `<div><b>${safe(u.ip||'—')}</b> ${histCount>1?`<span class="pill blue">${histCount} IPs</span>`:''}</div>
       <div class="small muted">${safe(u.provider||'—')} ${u.asn?`(${safe(u.asn)})`:''}</div>
       <div class="small muted">${safe(u.location||'Desconhecido')}</div>
@@ -1328,22 +1401,27 @@ function renderAdminPanel(m){
   m.innerHTML=`
     ${backBarHTML()}
     <section class="card"><div class="between"><h2 style="margin:0;font-family:'Space Grotesk'">Painel do Admin</h2><span class="pill solid-pink">${roleLabelFromRank(rankOf(me))}</span></div></section>
-    <section class="card"><h3 style="margin:0 0 10px;font-family:'Space Grotesk'">Cadastros pendentes (${pending.length})</h3><div class="table-wrap"><table class="data"><thead><tr><th>Usuário</th><th>Rede / Local / Dispositivo</th><th>Alertas</th><th>Ações</th></tr></thead><tbody>${pending.length?pending.map(u=>`<tr><td>${nickChipHTML(u.nick)}</td><td>${renderTelemetryCell(u)}</td><td>${u.vpnSuspect?`<span class="pill red" title="${safe((u.vpnReasons||[]).join(' | '))}">VPN</span>`:'<span class="pill green">OK</span>'}</td><td><div class="row"><button class="btn green sm" data-ap-u="${u.id}">Aprovar</button><button class="btn red sm" data-del-u="${u.id}">Reprovar</button></div></td></tr>`).join(''):'<tr><td colspan="4" class="muted">Nenhum cadastro pendente.</td></tr>'}</tbody></table></div></section>
+    <section class="card"><h3 style="margin:0 0 10px;font-family:'Space Grotesk'">Cadastros pendentes (${pending.length})</h3><div class="table-wrap"><table class="data"><thead><tr><th>Usuário</th><th>Rede / Local / Dispositivo</th><th>Alertas</th><th>Ações</th></tr></thead><tbody>${pending.length?pending.map(u=>{
+      const curEntry = (u.ipHistory||[]).find(h=>h.ip===u.ip) || u;
+      const cls = classifyIpEntry(curEntry, allUsers, u.id);
+      return `<tr><td>${nickChipHTML(u.nick)}</td><td>${renderTelemetryCell(u)}</td><td><span class="pill ${cls.tone}">${safe(cls.badge)}</span></td><td><div class="row"><button class="btn green sm" data-ap-u="${u.id}">Aprovar</button><button class="btn red sm" data-del-u="${u.id}">Reprovar</button></div></td></tr>`;
+    }).join(''):'<tr><td colspan="4" class="muted">Nenhum cadastro pendente.</td></tr>'}</tbody></table></div></section>
     <section class="card"><h3 style="margin:0 0 10px;font-family:'Space Grotesk'">Usuários ativos / banidos (${active.length})</h3><div class="table-wrap"><table class="data"><thead><tr><th>Nick / Cargo</th><th>Status</th><th>Rede / Local / Dispositivo</th><th>Alertas</th><th>Ações</th></tr></thead><tbody>${active.map(u=>{
       const multi=u.ip&&u.ip!=='desconhecido'&&ipCounts[u.ip]>1;
       const canDel=!isFounder01(u)&&(isFounder01(me)||rankOf(me)>rankOf(u));
-      const reasons=(u.vpnReasons||[]).join(' • ');
+      const curEntry = (u.ipHistory||[]).find(h=>h.ip===u.ip) || u;
+      const cls = classifyIpEntry(curEntry, allUsers, u.id);
+      const reasons = cls.reasons.join(' • ');
       return `<tr>
         <td>${nickChipHTML(displayNick(u))}<div class="small muted">${roleLabelFromRank(rankOf(u))}</div></td>
         <td><span class="pill ${u.status==='banned'?'red':'green'}">${u.status==='banned'?'Banido':'Ativo'}</span></td>
         <td>${renderTelemetryCell(u)}</td>
         <td>
           <div class="row">
-            ${u.vpnSuspect?`<span class="pill red" title="${safe(reasons)}">${u.vpnLevel==='high'?'VPN':'VPN?'}</span>`:''}
+            <span class="pill ${cls.tone}">${safe(cls.badge)}</span>
             ${multi?'<span class="pill amber">Multi-conta</span>':''}
-            ${!u.vpnSuspect&&!multi?'<span class="pill green">Limpo</span>':''}
           </div>
-          ${reasons?`<div class="small muted" style="margin-top:4px;max-width:210px">${safe(reasons)}</div>`:''}
+          ${reasons?`<div class="small muted" style="margin-top:4px;max-width:220px">${safe(reasons)}</div>`:''}
         </td>
         <td><div class="row"><button class="icon-btn" data-ip-hist="${u.id}" title="Histórico de IPs">${ICONS.search}</button>${canDel?`<button class="icon-btn" data-del-u="${u.id}" title="Remover usuário">${ICONS.trash}</button>`:''}</div></td>
       </tr>`;
