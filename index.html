@@ -29,6 +29,8 @@ button,input,textarea,select{font:inherit;color:inherit}button{cursor:pointer}im
 .hide{display:none!important}.muted{color:var(--muted)}.small{font-size:12px}.grow{flex:1}
 .ico{width:18px;height:18px;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;fill:none;flex-shrink:0}
 .ico-sm{width:15px;height:15px}
+.nick-link{background:none;border:0;padding:0;color:inherit;font:inherit;font-weight:700;text-decoration:none;display:inline}
+.nick-link:hover{color:var(--pink);text-decoration:underline}
 
 /* Auth */
 .auth-wrap{min-height:100vh;background:var(--auth-bg);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:28px 18px;text-align:center}
@@ -57,7 +59,7 @@ button,input,textarea,select{font:inherit;color:inherit}button{cursor:pointer}im
 .brand-btn img{width:36px;height:36px;object-fit:contain;border-radius:10px}
 .brand-name{font:700 17px 'Space Grotesk',sans-serif;letter-spacing:1.2px}
 .top-actions{display:flex;align-items:center;gap:4px;flex-shrink:0}
-.ib{width:36px;height:36px;border:0;border-radius:10px;background:transparent;color:var(--ink);display:inline-flex;align-items:center;justify-content:center;position:relative;flex-shrink:0;padding:0;line-height:1}
+.ib{width:36px;height:36px;border:0;border-radius:10px;background:transparent;color:var(--ink);display:grid;place-items:center;position:relative;flex-shrink:0;padding:0;line-height:1}
 .ib:hover{background:var(--panel2)}.notif-dot{position:absolute;top:6px;right:7px;width:7px;height:7px;border-radius:50%;background:var(--pink)}
 
 .search-box{flex:1;max-width:440px;position:relative;min-width:0}
@@ -91,6 +93,9 @@ button,input,textarea,select{font:inherit;color:inherit}button{cursor:pointer}im
 main{max-width:1040px;margin:0 auto;padding:18px 16px 96px}
 .card{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:18px;box-shadow:var(--shadow);margin-bottom:14px}
 .row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.between{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.back-bar{margin-bottom:12px}
+.back-btn{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:999px;padding:8px 14px;font-weight:700;font-size:13px;box-shadow:var(--shadow)}
+.back-btn:hover{border-color:var(--pink);color:var(--pink)}
 
 .pill{display:inline-flex;align-items:center;gap:6px;padding:5px 12px;border-radius:999px;font-size:11.5px;font-weight:700;background:var(--violet-soft);color:var(--pink)}
 .pill.green{background:var(--green-soft);color:var(--green)}.pill.red{background:var(--red-soft);color:var(--red)}
@@ -132,9 +137,11 @@ main{max-width:1040px;margin:0 auto;padding:18px 16px 96px}
 .profile-avatar{width:88px;height:88px;border-radius:50%;object-fit:cover;border:3.5px solid var(--pink);background:var(--panel);flex-shrink:0}
 .profile-info-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding-top:34px;flex:1;min-width:0}
 .nick-pill{background:var(--pink);color:#fff;font-weight:800;font-size:14.5px;padding:5px 15px;border-radius:999px;display:inline-flex;align-items:center;gap:6px}
-.seal-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(86px,1fr));gap:10px}
-.seal-box{border-radius:16px;background:var(--panel2);border:1.5px solid var(--line);display:grid;place-items:center;padding:8px;aspect-ratio:1/1;max-width:118px}
+.seal-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.seal-item{display:flex;flex-direction:column;align-items:center;text-align:center;gap:5px}
+.seal-box{width:100%;border-radius:12px;background:var(--panel2);border:1.5px solid var(--line);display:grid;place-items:center;padding:6px;aspect-ratio:1/1}
 .seal-box img{width:100%;height:100%;object-fit:contain}
+.seal-label{font-size:10.5px;font-weight:700;color:var(--muted);line-height:1.2}
 .emblem-empty{background:var(--panel2);border:1px dashed var(--line);border-radius:14px;padding:18px;text-align:center;color:var(--muted);font-size:13px}
 
 /* Requests & SI */
@@ -190,7 +197,7 @@ table.data th,table.data td{padding:9px 10px;border-bottom:1px solid var(--line)
 @media(max-width:600px){
   .brand-name{display:none}.top-user-meta{display:none}
   .top{gap:4px;padding:0 8px}
-  .top-actions{gap:0}
+  .top-actions{gap:2px}
   .ib{width:32px;height:32px}
   .top-user{padding:2px}.top-user img{width:28px;height:28px}
   .search-box{position:static;flex:1 1 auto}
@@ -199,7 +206,6 @@ table.data th,table.data td{padding:9px 10px;border-bottom:1px solid var(--line)
   .search-chip{max-width:74px;font-size:10px;padding:2px 6px}
   .search-bar input{font-size:11.5px;min-width:0}
 
-  /* Home compact lado a lado como na referência */
   .welcome-grid{grid-template-columns:1.18fr .82fr;gap:10px;align-items:center}
   .welcome-title{font-size:20px;line-height:1.12;margin:6px 0 6px}
   .welcome-photo-card{padding:7px;border-radius:14px}
@@ -213,16 +219,15 @@ table.data th,table.data td{padding:9px 10px;border-bottom:1px solid var(--line)
   .stat-num{font-size:22px}
   .stat-sub{font-size:9.5px}
 
-  /* Perfil e Figura compactos */
   .profile-banner{max-height:165px;border-radius:14px}
   .profile-top{margin-top:-26px;padding:0 6px;gap:10px;align-items:flex-start}
   .profile-avatar{width:74px;height:74px}
   .profile-info-row{padding-top:30px;gap:6px}
   .nick-pill{font-size:13px;padding:4px 12px}
-  .seal-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
-  .seal-box{max-width:none;padding:6px;border-radius:12px}
+  .seal-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+  .seal-box{padding:4px;border-radius:10px}
+  .seal-label{font-size:9.5px}
 
-  /* Requerimentos e SI */
   .entry-author-box{gap:10px;padding:10px}
   .entry-author-mini{min-width:52px}
   .req-header-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
@@ -365,6 +370,8 @@ const ICONS = {
   user:'<svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg>',
   clipboard:'<svg class="ico" viewBox="0 0 24 24"><rect x="6" y="4" width="12" height="17" rx="2"/><path d="M9 4V3a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v1"/></svg>',
   chevron:'<svg class="ico ico-sm" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg>',
+  back:'<svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>',
+  cake:'<svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M20 21v-8a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8"/><path d="M4 16s.5-1 2-1 2.5 2 4 2 2.5-2 4-2 2.5 2 4 2 2-1 2-1"/><path d="M2 21h20"/><path d="M7 8v3M12 8v3M17 8v3M7 4h.01M12 4h.01M17 4h.01"/></svg>',
   stamp:'<svg class="ico" viewBox="0 0 24 24"><path d="M5 20h14M12 4a3 3 0 0 1 3 3c0 2-1.5 3-1.5 5h-3C10.5 10 9 9 9 7a3 3 0 0 1 3-3z"/><rect x="5" y="13" width="14" height="4" rx="1"/></svg>',
   book:'<svg class="ico" viewBox="0 0 24 24"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2V5z"/><path d="M6 19h13"/></svg>',
   up:'<svg class="ico" viewBox="0 0 24 24"><path d="M12 19V5M5 12l7-7 7 7"/></svg>',
@@ -398,8 +405,14 @@ const REQ_ICONS = { Cadastro:ICONS.stamp, Histórico:ICONS.book, Promoção:ICON
 
 let authUser = null, me = null;
 let allUsers = [], allFigures = [], allRequests = [], allAnnouncements = [];
-let currentPage = 'home', currentReqType = 'Cadastro', siTab = 'Promoção', reqMenuOpen = false;
-let searchMode = null, viewingUser = null, viewingFigure = null;
+let currentPage = sessionStorage.getItem('archiva-page') || 'home';
+let previousPage = sessionStorage.getItem('archiva-prev-page') || 'home';
+let currentReqType = sessionStorage.getItem('archiva-req-type') || 'Cadastro';
+let siTab = sessionStorage.getItem('archiva-si-tab') || 'Promoção';
+let reqMenuOpen = false;
+let searchMode = null;
+let viewingUser = sessionStorage.getItem('archiva-view-user') || null;
+let viewingFigure = sessionStorage.getItem('archiva-view-fig') || null;
 let clientNet = { ip:'desconhecido', org:'desconhecido', vpn:false, device:navigator.userAgent.slice(0,90) };
 let activeTimer = null, seenNotifCount = 0;
 
@@ -407,6 +420,7 @@ const $ = id => document.getElementById(id);
 const safe = s => String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const rankOf = u => {
   if(!u) return 0;
+  if(u.status==='banned') return 0;
   if(u.id===FOUNDER_UID || u.role==='founder') return 4;
   const r = ROLE_ORDER[u.role] ?? 0;
   const badges = Array.isArray(u.badges) ? u.badges.map(x=>String(x).toLowerCase()) : [];
@@ -422,8 +436,25 @@ const isFounder01 = u => u && (u.id===FOUNDER_UID || (u.role==='founder' && (u.f
 const displayNick = u => !u ? '' : (rankOf(u)===4 ? `${u.nick||'Thiago'} [${u.founderTag||'01'}]` : u.nick);
 const nowStr = () => { const d=new Date(),p=n=>String(n).padStart(2,'0'); return `${p(d.getDate())}/${p(d.getMonth()+1)}/${d.getFullYear()} ${p(d.getHours())}:${p(d.getMinutes())}`; };
 const fmtDate = ts => { if(!ts) return nowStr(); const d=ts.toDate?ts.toDate():new Date(ts); if(isNaN(d)) return nowStr(); const p=n=>String(n).padStart(2,'0'); return `${p(d.getDate())}/${p(d.getMonth()+1)}/${d.getFullYear()} ${p(d.getHours())}:${p(d.getMinutes())}`; };
+const fmtBirthDate = v => {
+  if(!v) return '';
+  const m = String(v).match(/^(\d{4})-(\d{2})-(\d{2})$/);
+  if(m) return `${m[3]}/${m[2]}/${m[1]}`;
+  return String(v);
+};
 const heroDateStr = () => { const dias=['DOM','SEG','TER','QUA','QUI','SEX','SÁB'], meses=['Jan','Fev','Mar','Abr','Mai','Jun','Jul','Ago','Set','Out','Nov','Dez'], d=new Date(), p=n=>String(n).padStart(2,'0'); return `${dias[d.getDay()]}, ${p(d.getDate())} ${meses[d.getMonth()]} ${d.getFullYear()} • ${p(d.getHours())}:${p(d.getMinutes())}`; };
 const fmtActiveTime = mins => { mins=Number(mins||0); return mins<60 ? `${Math.max(1,Math.round(mins))}min` : `${(mins/60).toFixed(1)}h`; };
+
+function findUserByNick(nick){
+  if(!nick) return null;
+  const clean = String(nick).replace(/\s*\[\d+\]\s*$/,'').trim().toLowerCase();
+  return allUsers.find(u=>(u.nick||'').toLowerCase()===clean || displayNick(u).toLowerCase()===String(nick).trim().toLowerCase()) || null;
+}
+function nickLinkHTML(nick, extraClass=''){
+  const u = findUserByNick(nick);
+  if(!u) return `<b class="${extraClass}">${safe(nick)}</b>`;
+  return `<button type="button" class="nick-link ${extraClass}" data-open-user="${u.id}">${safe(nick)}</button>`;
+}
 
 function playNotifChime(){
   try{
@@ -458,13 +489,15 @@ function confirmModal(title,body,onConfirm,confirmText='Confirmar',danger=false)
 
 function sealsHTML(u){
   const r = rankOf(u);
-  const list=[];
-  if(r>=1) list.push({src:'SI.png',title:'Setor de Inteligência'});
-  if(r>=2) list.push({src:'Moderador.png',title:'Moderador'});
-  if(r>=3) list.push({src:'Admin.png',title:'Administrador'});
-  if(r>=4) list.push({src:'Fundador.png',title:'Fundador'});
-  if(!list.length) return '<span class="muted small">Nenhum selo de função.</span>';
-  return `<div class="seal-grid">${list.map(x=>`<div class="seal-box" title="${x.title}"><img src="${x.src}" alt="${x.title}"></div>`).join('')}</div>`;
+  const allSeals = [
+    {src:'SI.png', title:'Setor de Inteligência', minRank:1},
+    {src:'Moderador.png', title:'Moderador', minRank:2},
+    {src:'Admin.png', title:'Administrador', minRank:3},
+    {src:'Fundador.png', title:'Fundador', minRank:4}
+  ];
+  const list = allSeals.filter(s => r >= s.minRank);
+  if(!list.length) return '<span class="muted small">Nenhum selo de função (Membro).</span>';
+  return `<div class="seal-grid">${list.map(x=>`<div class="seal-item"><div class="seal-box" title="${x.title}"><img src="${x.src}" alt="${x.title}"></div><span class="seal-label">${x.title}</span></div>`).join('')}</div>`;
 }
 
 function applyTheme(){
@@ -591,7 +624,7 @@ function renderDrawer(){
   $('drawerNav').innerHTML = html;
   $('toggleReqMenu').onclick = ()=>{ reqMenuOpen=!reqMenuOpen; renderDrawer(); };
   $('drawerNav').querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{ closeDrawer(); go(b.dataset.go); });
-  $('drawerNav').querySelectorAll('[data-req]').forEach(b=>b.onclick=()=>{ closeDrawer(); currentReqType=b.dataset.req; go('req'); });
+  $('drawerNav').querySelectorAll('[data-req]').forEach(b=>b.onclick=()=>{ closeDrawer(); currentReqType=b.dataset.req; sessionStorage.setItem('archiva-req-type',currentReqType); go('req'); });
 }
 function openDrawer(){ renderDrawer(); $('drawer').classList.add('open'); $('drawerBack').classList.remove('hide'); }
 function closeDrawer(){ $('drawer').classList.remove('open'); $('drawerBack').classList.add('hide'); }
@@ -599,6 +632,13 @@ function closeDrawer(){ $('drawer').classList.remove('open'); $('drawerBack').cl
 function bindSearch(inputEl,dropEl,chipSlotEl,isTop=false){
   const isMobile = () => window.innerWidth <= 600;
   const renderDrop = ()=>{
+    if(!isTop && isMobile()){
+      dropEl.classList.add('hide');
+      const topInp = $('topSearchInput');
+      topInp.focus();
+      topInp.dispatchEvent(new Event('focus'));
+      return;
+    }
     const q = inputEl.value.trim().toLowerCase();
     if(!searchMode){
       dropEl.innerHTML=`<div class="small muted" style="margin-bottom:8px;font-weight:700">O que você deseja pesquisar?</div><div class="search-choice"><button type="button" data-mode="figure">${ICONS.book} Figura pública</button><button type="button" data-mode="user">${ICONS.user} Usuário</button></div>`;
@@ -610,12 +650,12 @@ function bindSearch(inputEl,dropEl,chipSlotEl,isTop=false){
       const list = allFigures.filter(f=>f.approved!==false && (f.name||'').toLowerCase().includes(q)).slice(0,8);
       dropEl.innerHTML = list.length ? list.map(f=>`<div class="search-item" data-fig="${f.id}"><img src="${safe(f.profileImage||'Backprofile.jpg')}" onerror="this.src='Backprofile.jpg'"><div><b>${safe(f.name)}</b><div class="small muted">${safe(f.category||'')}</div></div></div>`).join('') : '<div class="small muted" style="padding:8px">Nenhuma figura pública encontrada.</div>';
       dropEl.classList.remove('hide');
-      dropEl.querySelectorAll('[data-fig]').forEach(el=>el.onclick=()=>{ dropEl.classList.add('hide'); viewingFigure=el.dataset.fig; go('figure'); });
+      dropEl.querySelectorAll('[data-fig]').forEach(el=>el.onclick=()=>{ dropEl.classList.add('hide'); viewingFigure=el.dataset.fig; sessionStorage.setItem('archiva-view-fig',viewingFigure); go('figure'); });
     }else{
       const list = allUsers.filter(u=>u.approved && (u.nick||'').toLowerCase().includes(q)).slice(0,8);
       dropEl.innerHTML = list.length ? list.map(u=>`<div class="search-item" data-usr="${u.id}"><img src="${safe(u.profileImage||'Backprofile.jpg')}" onerror="this.src='Backprofile.jpg'"><div><b>${safe(displayNick(u))}</b><div class="small muted">${roleLabelFromRank(rankOf(u))}</div></div></div>`).join('') : '<div class="small muted" style="padding:8px">Nenhum usuário encontrado.</div>';
       dropEl.classList.remove('hide');
-      dropEl.querySelectorAll('[data-usr]').forEach(el=>el.onclick=()=>{ dropEl.classList.add('hide'); viewingUser=el.dataset.usr; go('user'); });
+      dropEl.querySelectorAll('[data-usr]').forEach(el=>el.onclick=()=>{ dropEl.classList.add('hide'); viewingUser=el.dataset.usr; sessionStorage.setItem('archiva-view-user',viewingUser); go('user'); });
     }
   };
   const renderChip = ()=>{
@@ -669,13 +709,41 @@ function footerHTML(){
   const now=Date.now(), onlineAll=allUsers.filter(u=>u.approved&&(now-(u.lastSeen||0))<180000), onlinePage=onlineAll.filter(u=>u.currentPage===currentPage);
   const topActive=[...allUsers].filter(u=>u.approved).sort((a,b)=>(b.activeMinutes||0)-(a.activeMinutes||0)).slice(0,5);
   return `<div class="footer-card">
-    <div class="footer-row"><b>Online nesta página:</b> ${onlinePage.length?onlinePage.map(u=>`<span class="online-chip"><span class="dot"></span>${safe(displayNick(u))}</span>`).join(''):'<span class="muted">Nenhum</span>'}</div>
-    <div class="footer-row"><b>Online na ARCHIVA:</b> ${onlineAll.length?onlineAll.map(u=>`<span class="online-chip"><span class="dot"></span>${safe(displayNick(u))}</span>`).join(''):'<span class="muted">Nenhum</span>'}</div>
-    <div class="footer-row"><b>Mais ativos da semana:</b> ${topActive.length?topActive.map(u=>`<span class="online-chip"><span class="dot"></span>${safe(displayNick(u))} <span class="muted">(${fmtActiveTime(u.activeMinutes)})</span></span>`).join(''):'<span class="muted">Nenhum</span>'}</div>
+    <div class="footer-row"><b>Online nesta página:</b> ${onlinePage.length?onlinePage.map(u=>`<span class="online-chip"><span class="dot"></span>${nickLinkHTML(displayNick(u))}</span>`).join(''):'<span class="muted">Nenhum</span>'}</div>
+    <div class="footer-row"><b>Online na ARCHIVA:</b> ${onlineAll.length?onlineAll.map(u=>`<span class="online-chip"><span class="dot"></span>${nickLinkHTML(displayNick(u))}</span>`).join(''):'<span class="muted">Nenhum</span>'}</div>
+    <div class="footer-row"><b>Mais ativos da semana:</b> ${topActive.length?topActive.map(u=>`<span class="online-chip"><span class="dot"></span>${nickLinkHTML(displayNick(u))} <span class="muted">(${fmtActiveTime(u.activeMinutes)})</span></span>`).join(''):'<span class="muted">Nenhum</span>'}</div>
   </div>`;
 }
 
-function go(page){ currentPage=page; $('bnavHome').classList.toggle('on',page==='home'); $('bnavProfile').classList.toggle('on',page==='myprofile'); if(me) updateDoc(doc(db,'profiles',me.id),{currentPage:page,lastSeen:Date.now()}).catch(()=>{}); window.scrollTo({top:0,behavior:'instant'}); render(); }
+function backBarHTML(){
+  if(['home','myprofile','user','figure'].includes(currentPage)) return '';
+  return `<div class="back-bar"><button type="button" class="back-btn" id="btnGoBack">${ICONS.back} Voltar</button></div>`;
+}
+
+function bindGlobalNickLinks(){
+  document.querySelectorAll('[data-open-user]').forEach(el=>{
+    el.onclick = e => {
+      e.stopPropagation();
+      viewingUser = el.dataset.openUser;
+      sessionStorage.setItem('archiva-view-user', viewingUser);
+      go('user');
+    };
+  });
+}
+
+function go(page){
+  if(page !== currentPage){
+    previousPage = currentPage;
+    sessionStorage.setItem('archiva-prev-page', previousPage);
+  }
+  currentPage = page;
+  sessionStorage.setItem('archiva-page', currentPage);
+  $('bnavHome').classList.toggle('on',page==='home');
+  $('bnavProfile').classList.toggle('on',page==='myprofile');
+  if(me) updateDoc(doc(db,'profiles',me.id),{currentPage:page,lastSeen:Date.now()}).catch(()=>{});
+  window.scrollTo({top:0,behavior:'instant'});
+  render();
+}
 
 function render(){
   const m=$('main'); if(!me) return;
@@ -683,17 +751,24 @@ function render(){
   else if(currentPage==='myprofile') renderUserProfile(m,me,true);
   else if(currentPage==='user'){ const u=allUsers.find(x=>x.id===viewingUser)||me; renderUserProfile(m,u,u.id===me.id); }
   else if(currentPage==='userSettings') renderUserSettings(m);
-  else if(currentPage==='figure'){ const f=allFigures.find(x=>x.id===viewingFigure); if(!f){ m.innerHTML='<div class="card">Figura pública não encontrada.</div>'+footerHTML(); return; } renderFigureProfile(m,f); }
+  else if(currentPage==='figure'){ const f=allFigures.find(x=>x.id===viewingFigure); if(!f){ m.innerHTML=backBarHTML()+'<div class="card">Figura pública não encontrada.</div>'+footerHTML(); } else renderFigureProfile(m,f); }
   else if(currentPage==='figureSettings'){ const f=allFigures.find(x=>x.id===viewingFigure); if(!f){ go('home'); return; } renderFigureSettings(m,f); }
   else if(currentPage==='req') renderReqPage(m);
   else if(currentPage==='si') renderSIPanel(m);
   else if(currentPage==='admin') renderAdminPanel(m);
+  if($('btnGoBack')) $('btnGoBack').onclick = () => {
+    const target = ['userSettings','figureSettings'].includes(currentPage)
+      ? (currentPage==='userSettings'?'myprofile':'figure')
+      : (['home','myprofile','user','figure'].includes(previousPage)?'home':previousPage);
+    go(target);
+  };
+  bindGlobalNickLinks();
 }
 
 function renderHome(m){
   const activeUsersCount=allUsers.filter(u=>u.approved&&u.status==='active').length;
   const approvedFigsCount=allFigures.filter(f=>f.approved!==false).length;
-  const recentMoves=allRequests.filter(r=>r.status==='approved').slice(0,8);
+  const recentMoves=allRequests.filter(r=>r.status==='approved').slice(0,5);
   m.innerHTML=`
     <section class="card">
       <div class="row" style="margin-bottom:8px"><span class="pill green"><span class="dot"></span> Ambiente operacional</span>${rankOf(me)>=1?'<span class="pill green"><span class="dot"></span> Permissão administrativa</span>':''}</div>
@@ -704,13 +779,13 @@ function renderHome(m){
     </section>
     <section class="card" style="padding:12px 14px"><div class="search-box" style="max-width:100%"><div class="search-bar" style="height:42px">${ICONS.search}<span id="homeChipSlot"></span><input id="homeSearchInput" placeholder="Pesquise figura pública ou usuário" autocomplete="off"></div><div id="homeSearchDrop" class="search-drop hide" style="top:48px"></div></div></section>
     <div class="stats-grid">
-      <div class="stat-card"><div class="stat-top"><div class="stat-ico">${ICONS.users}</div><span>Usuários ativos</span></div><div class="stat-num">${activeUsersCount}</div><div class="stat-sub">Aguardando aprovação não contabilizados.</div></div>
+      <div class="stat-card"><div class="stat-top"><div class="stat-ico">${ICONS.users}</div><span>Usuários ativos</span></div><div class="stat-num">${activeUsersCount}</div><div class="stat-sub">Cadastros pendentes não são contabilizados.</div></div>
       <div class="stat-card"><div class="stat-top"><div class="stat-ico">${ICONS.book}</div><span>Figuras registradas</span></div><div class="stat-num">${approvedFigsCount}</div><div class="stat-sub">Aprovadas pelo Setor de Inteligência.</div></div>
-      <div class="stat-card"><div class="stat-top"><div class="stat-ico">${ICONS.megaphone}</div><span>Comunicados oficiais</span></div><div class="stat-num">${allAnnouncements.length}</div><div class="stat-sub">Comunicados apagados não contabilizados.</div></div>
+      <div class="stat-card"><div class="stat-top"><div class="stat-ico">${ICONS.megaphone}</div><span>Comunicados oficiais</span></div><div class="stat-num">${allAnnouncements.length}</div><div class="stat-sub">Comunicados apagados não são contabilizados.</div></div>
     </div>
-    <section class="card"><h3 style="margin:0 0 10px;font-family:'Space Grotesk'">Movimentações recentes</h3>${recentMoves.length?recentMoves.map(r=>{ const sym=['Promoção','Cadastro'].includes(r.type)?'+':(['Rebaixamento','Advertência','Banimento'].includes(r.type)?'−':'•'); const col=sym==='+'?'var(--green)':sym==='−'?'var(--red)':'var(--blue)'; return `<div style="padding:7px 0;border-bottom:1px solid var(--line);font-size:13.5px"><b style="color:${col};font-size:16px;margin-right:6px">${sym}</b><b>${safe(r.subject)}</b> — <span class="muted">${safe(r.type.toLowerCase())}</span></div>`; }).join(''):'<div class="muted small">Nenhuma movimentação recente.</div>'}</section>
+    <section class="card"><h3 style="margin:0 0 10px;font-family:'Space Grotesk'">Movimentações recentes</h3>${recentMoves.length?recentMoves.map(r=>{ const sym=['Promoção','Cadastro'].includes(r.type)?'+':(['Rebaixamento','Advertência','Banimento'].includes(r.type)?'−':'•'); const col=sym==='+'?'var(--green)':sym==='−'?'var(--red)':'var(--blue)'; const subjHtml = r.type==='Cadastro' ? `<b>${safe(r.subject)}</b>` : nickLinkHTML(r.subject); return `<div style="padding:7px 0;border-bottom:1px solid var(--line);font-size:13.5px"><b style="color:${col};font-size:16px;margin-right:6px">${sym}</b>${subjHtml} — <span class="muted">${safe(r.type.toLowerCase())}</span></div>`; }).join(''):'<div class="muted small">Nenhuma movimentação recente.</div>'}</section>
     ${rankOf(me)>=3?`<section class="card"><h3 style="margin:0 0 10px;font-family:'Space Grotesk';display:flex;align-items:center;gap:6px">${ICONS.megaphone} Publicar comunicado oficial</h3><div class="field"><input class="input" id="annTitle" placeholder="Insira seu título aqui"></div>${bbToolbarHTML('annBody')}<div class="field"><textarea id="annBody" placeholder="Insira o conteúdo aqui (suporta BBCode)"></textarea></div><div class="bb-preview" id="annPrev"><span class="muted small">Pré-visualização...</span></div><div class="row" style="justify-content:flex-end;margin-top:10px"><button class="btn" id="btnPubAnn">${ICONS.send} Publicar</button></div></section>`:''}
-    <section class="card"><h3 style="margin:0 0 10px;font-family:'Space Grotesk'">Comunicados oficiais</h3>${allAnnouncements.length?allAnnouncements.map(a=>`<div class="entry-card" style="box-shadow:none;margin-bottom:10px"><div class="between" style="margin-bottom:6px"><b>${safe(a.title)}</b>${rankOf(me)>=3?`<div class="row"><button class="icon-btn" data-edit-ann="${a.id}">${ICONS.edit}</button><button class="icon-btn" data-del-ann="${a.id}">${ICONS.trash}</button></div>`:''}</div><div class="bb-preview" style="border:0;background:transparent;padding:0">${renderBB(a.body||'')}</div><div class="small muted" style="margin-top:8px">Postado por <b>${safe(a.author)}</b> • ${fmtDate(a.createdAt)}</div></div>`).join(''):'<div class="muted small">Nenhum comunicado publicado ainda.</div>'}</section>
+    <section class="card"><h3 style="margin:0 0 10px;font-family:'Space Grotesk'">Comunicados oficiais</h3>${allAnnouncements.length?allAnnouncements.map(a=>`<div class="entry-card" style="box-shadow:none;margin-bottom:10px"><div class="between" style="margin-bottom:6px"><b>${safe(a.title)}</b>${rankOf(me)>=3?`<div class="row"><button class="icon-btn" data-edit-ann="${a.id}">${ICONS.edit}</button><button class="icon-btn" data-del-ann="${a.id}">${ICONS.trash}</button></div>`:''}</div><div class="bb-preview" style="border:0;background:transparent;padding:0">${renderBB(a.body||'')}</div><div class="small muted" style="margin-top:8px">Postado por ${nickLinkHTML(a.author)} • ${fmtDate(a.createdAt)}</div></div>`).join(''):'<div class="muted small">Nenhum comunicado publicado ainda.</div>'}</section>
     ${footerHTML()}`;
   bindSearch($('homeSearchInput'),$('homeSearchDrop'),$('homeChipSlot'),false);
   const annBody=$('annBody');
@@ -727,18 +802,19 @@ function renderUserProfile(m,u,isSelf){
   const approvedReqs=allRequests.filter(r=>r.status==='approved'&&(r.subject||'').toLowerCase()===(u.nick||'').toLowerCase()&&['Promoção','Rebaixamento','Advertência','Banimento'].includes(r.type));
   const statusPill=u.status==='banned'?'<span class="pill red"><span class="dot"></span> STATUS: BANIDO</span>':'<span class="pill green"><span class="dot"></span> STATUS: ATIVO</span>';
   const canTrash=rankOf(me)>=3&&!isSelf&&canActOnTarget('Banimento',u);
+  const birthFmt = fmtBirthDate(u.birthDate);
   m.innerHTML=`
     <section class="card" style="padding:12px"><img src="${safe(u.coverImage||'Backbanner.jpg')}" class="profile-banner" onerror="this.src='Backbanner.jpg'"><div class="profile-top"><img src="${safe(u.profileImage||'Backprofile.jpg')}" class="profile-avatar" onerror="this.src='Backprofile.jpg'"><div class="profile-info-row"><span class="nick-pill">${safe(displayNick(u))}</span>${statusPill}${isSelf?`<button class="btn alt sm" id="btnOpenUserSet">${ICONS.gear} Configurações</button>`:''}${canTrash?`<button class="icon-btn" id="btnTrashUser">${ICONS.trash}</button>`:''}</div></div><div style="margin-top:16px"><h3 style="margin:0 0 10px;font-family:'Space Grotesk';font-size:15px">FUNÇÕES</h3>${sealsHTML(u)}</div></section>
-    <section class="card"><div style="margin-bottom:8px">${ICONS.book} <b>Bio.:</b> ${safe(u.bio||'Sem biografia definida.')}</div><div class="between small muted"><span>${ICONS.cal} Ativo desde ${fmtDate(u.createdAt).split(' ')[0]}</span>${u.birthDate?`<span>Nascido em ${safe(u.birthDate)}</span>`:''}</div></section>
+    <section class="card"><div style="margin-bottom:8px">${ICONS.book} <b>Bio.:</b> ${safe(u.bio||'Sem biografia definida.')}</div><div class="between small muted"><span>${ICONS.cal} Ativo desde ${fmtDate(u.createdAt).split(' ')[0]}</span>${birthFmt?`<span style="display:inline-flex;align-items:center;gap:5px">${ICONS.cake} Nascido em ${safe(birthFmt)}</span>`:''}</div></section>
     <section class="card"><h3 style="margin:0 0 10px;font-family:'Space Grotesk';font-size:15px">EMBLEMAS</h3><div class="emblem-empty">Sem emblemas adicionais</div></section>
-    <section class="card"><h3 style="margin:0 0 12px;font-family:'Space Grotesk';font-size:15px">HISTÓRICO</h3>${approvedReqs.length?approvedReqs.map(r=>`<div class="entry-card" style="box-shadow:none;margin-bottom:10px"><div class="between"><div><b>${safe(r.author)}</b> postou uma <b style="color:${r.type==='Promoção'?'var(--green)':'var(--red)'}">${safe(r.type.toLowerCase())}</b></div><span class="small muted">${fmtDate(r.createdAt)}</span></div>${r.newRole?`<div style="font-weight:800;margin:6px 0">${safe(roleLabelFromRank(ROLE_ORDER[r.oldRole]??0))} → ${safe(roleLabelFromRank(ROLE_ORDER[r.newRole]??0))}</div>`:''}<div class="entry-author-box"><div class="entry-author-mini"><img src="${safe(r.authorImg||'Backprofile.jpg')}" onerror="this.src='Backprofile.jpg'"><b>${safe(r.author)}</b><span>${safe(r.authorRole||'')}</span></div><div><b class="small">Motivo:</b><div style="margin-top:3px;font-size:13px">${safe(r.description||'')}</div></div></div></div>`).join(''):'<div class="muted small">Nenhum registro aprovado no histórico.</div>'}</section>
+    <section class="card"><h3 style="margin:0 0 12px;font-family:'Space Grotesk';font-size:15px">HISTÓRICO</h3>${approvedReqs.length?approvedReqs.map(r=>`<div class="entry-card" style="box-shadow:none;margin-bottom:10px"><div class="between"><div>${nickLinkHTML(r.author)} postou uma <b style="color:${r.type==='Promoção'?'var(--green)':'var(--red)'}">${safe(r.type.toLowerCase())}</b></div><span class="small muted">${fmtDate(r.createdAt)}</span></div>${r.newRole?`<div style="font-weight:800;margin:6px 0">${safe(roleLabelFromRank(ROLE_ORDER[r.oldRole]??0))} → ${safe(roleLabelFromRank(ROLE_ORDER[r.newRole]??0))}</div>`:''}<div class="entry-author-box"><div class="entry-author-mini"><img src="${safe(r.authorImg||'Backprofile.jpg')}" onerror="this.src='Backprofile.jpg'">${nickLinkHTML(r.author)}<span>${safe(r.authorRole||'')}</span></div><div><b class="small">Motivo:</b><div style="margin-top:3px;font-size:13px">${safe(r.description||'')}</div></div></div></div>`).join(''):'<div class="muted small">Nenhum registro aprovado no histórico.</div>'}</section>
     ${footerHTML()}`;
   if(isSelf) $('btnOpenUserSet').onclick=()=>go('userSettings');
   if(canTrash) $('btnTrashUser').onclick=()=>confirmModal('Apagar perfil',`Deseja apagar o perfil de ${displayNick(u)}?`,async()=>{ await deleteDoc(doc(db,'profiles',u.id)); toast('Perfil apagado.'); await refreshAll(); go('home'); },'Apagar',true);
 }
 
 function renderUserSettings(m){
-  m.innerHTML=`<section class="card"><div class="between" style="margin-bottom:14px"><h2 style="margin:0;font-family:'Space Grotesk'">Configurações do Perfil</h2><button class="btn alt sm" id="backMyProf">Voltar</button></div><div class="field"><label>Biografia:</label><textarea id="setBio">${safe(me.bio||'')}</textarea></div><div class="field"><label>Data de nascimento:</label><input class="input" id="setBirth" type="date" value="${safe(me.birthDate||'')}"></div><div class="field"><label>Foto de capa:</label><input class="input" id="setCover" value="${safe(me.coverImage||'')}"></div><div class="field"><label>Foto de perfil:</label><input class="input" id="setAvatar" value="${safe(me.profileImage||'')}"></div><hr style="border:0;border-top:1px solid var(--line);margin:18px 0"><div class="field"><label>Mudar senha (opcional):</label><input class="input" id="setPass" type="password" placeholder="Nova senha"></div><div class="field"><label>Confirmar nova senha:</label><input class="input" id="setPass2" type="password" placeholder="Confirme a nova senha"></div><button class="btn" id="btnSaveUserSet">Salvar alterações</button></section>${footerHTML()}`;
+  m.innerHTML=`${backBarHTML()}<section class="card"><div class="between" style="margin-bottom:14px"><h2 style="margin:0;font-family:'Space Grotesk'">Configurações do Perfil</h2><button class="btn alt sm" id="backMyProf">Voltar</button></div><div class="field"><label>Biografia:</label><textarea id="setBio">${safe(me.bio||'')}</textarea></div><div class="field"><label>Data de nascimento:</label><input class="input" id="setBirth" type="date" value="${safe(me.birthDate||'')}"></div><div class="field"><label>Foto de capa:</label><input class="input" id="setCover" value="${safe(me.coverImage||'')}"></div><div class="field"><label>Foto de perfil:</label><input class="input" id="setAvatar" value="${safe(me.profileImage||'')}"></div><hr style="border:0;border-top:1px solid var(--line);margin:18px 0"><div class="field"><label>Mudar senha (opcional):</label><input class="input" id="setPass" type="password" placeholder="Nova senha"></div><div class="field"><label>Confirmar nova senha:</label><input class="input" id="setPass2" type="password" placeholder="Confirme a nova senha"></div><button class="btn" id="btnSaveUserSet">Salvar alterações</button></section>${footerHTML()}`;
   $('backMyProf').onclick=()=>go('myprofile');
   $('btnSaveUserSet').onclick=async()=>{
     const p1=$('setPass').value,p2=$('setPass2').value;
@@ -756,9 +832,9 @@ function renderFigureProfile(m,f){
   const likes=f.likes||[], dislikes=f.dislikes||[], iLiked=likes.includes(me.id), iDisliked=dislikes.includes(me.id), extras=f.extras||[];
   m.innerHTML=`
     <section class="card" style="padding:12px"><img src="${safe(f.coverImage||'Backbanner.jpg')}" class="profile-banner" onerror="this.src='Backbanner.jpg'"><div class="profile-top"><img src="${safe(f.profileImage||'Backprofile.jpg')}" class="profile-avatar" onerror="this.src='Backprofile.jpg'"><div class="profile-info-row"><span class="nick-pill">${safe(f.name)}</span><span class="pill">Figura Pública</span>${r>=1?`<button class="btn alt sm" id="btnFigSet">${ICONS.gear} Configurações</button>`:''}</div></div><div style="margin:10px 6px 6px;font-weight:700;font-size:13px">Categoria: <span class="muted">${safe((f.category||'Outros').toLowerCase())}</span></div><div class="between" style="background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-top:8px;align-items:flex-end"><div style="font-size:13.5px;flex:1;min-width:0;overflow-wrap:anywhere">${ICONS.book} <b>Bio.:</b> ${safe(f.bio||'Sem biografia.')}</div>${r>=2?`<button class="icon-btn" id="btnEditFigBio" style="flex-shrink:0">${ICONS.edit}</button>`:''}</div></section>
-    <section class="card"><div class="small muted" style="margin-bottom:8px">${ICONS.cal} Cadastrado em ${fmtDate(f.createdAt).split(' ')[0]} por <b>${safe(f.createdBy||'—')}</b></div><b style="font-size:13.5px">Reputação</b><div class="row" style="margin-top:8px"><span class="pill green">▲ ${pos} positivos</span><span class="pill red">▼ ${neg} negativos</span><span class="pill blue">ℹ ${inf} informativos</span></div><div class="row" style="margin-top:12px"><button class="btn sm ${iLiked?'green':'alt'}" id="btnLikeFig">${ICONS.thumbUp} ${likes.length}</button><button class="btn sm ${iDisliked?'red':'alt'}" id="btnDislikeFig">${ICONS.thumbDown} ${dislikes.length}</button></div></section>
+    <section class="card"><div class="small muted" style="margin-bottom:8px">${ICONS.cal} Cadastrado em ${fmtDate(f.createdAt).split(' ')[0]} por ${nickLinkHTML(f.createdBy||'—')}</div><b style="font-size:13.5px">Reputação</b><div class="row" style="margin-top:8px"><span class="pill green">▲ ${pos} positivos</span><span class="pill red">▼ ${neg} negativos</span><span class="pill blue">ℹ ${inf} informativos</span></div><div class="row" style="margin-top:12px"><button class="btn sm ${iLiked?'green':'alt'}" id="btnLikeFig">${ICONS.thumbUp} ${likes.length}</button><button class="btn sm ${iDisliked?'red':'alt'}" id="btnDislikeFig">${ICONS.thumbDown} ${dislikes.length}</button></div></section>
     <section class="card"><div class="between" style="margin-bottom:10px"><h3 style="margin:0;font-family:'Space Grotesk';font-size:15px">Adicionais</h3>${r>=1?`<button class="btn sm" id="btnAddExtra">${ICONS.plus}</button>`:''}</div>${extras.length?extras.map((ex,idx)=>`<div class="between" style="padding:8px 0;border-bottom:1px solid var(--line)"><span style="font-size:13.5px">• ${safe(ex)}</span><div class="row">${r>=1?`<button class="icon-btn" data-edit-ex="${idx}">${ICONS.edit}</button>`:''}${r>=3?`<button class="icon-btn" data-del-ex="${idx}">${ICONS.trash}</button>`:''}</div></div>`).join(''):'<div class="muted small">Nenhum adicional registrado.</div>'}</section>
-    <section class="card"><h3 style="margin:0 0 12px;font-family:'Space Grotesk';font-size:15px">Histórico</h3>${histories.length?histories.map(h=>`<div class="entry-card" style="box-shadow:none;margin-bottom:10px"><div class="between"><div><b>${safe(h.author)}</b> postou um <b style="color:${h.category==='Positivo'?'var(--green)':h.category==='Negativo'?'var(--red)':'var(--blue)'}">histórico ${safe((h.category||'').toLowerCase())}</b></div><span class="small muted">${fmtDate(h.createdAt)}</span></div><div style="font-weight:800;margin:6px 0">Título: ${safe(h.title)}</div><div class="entry-author-box"><div class="entry-author-mini"><img src="${safe(h.authorImg||'Backprofile.jpg')}" onerror="this.src='Backprofile.jpg'"><b>${safe(h.author)}</b><span>${safe(h.authorRole||'')}</span></div><div><b class="small">Descrição:</b><div style="font-size:13px;margin:3px 0 6px">${safe(h.description)}</div>${h.sources?`<div class="small muted"><b>Fontes:</b> ${safe(h.sources)}</div>`:''}</div></div></div>`).join(''):'<div class="muted small">Nenhum histórico aprovado ainda.</div>'}</section>
+    <section class="card"><h3 style="margin:0 0 12px;font-family:'Space Grotesk';font-size:15px">Histórico</h3>${histories.length?histories.map(h=>`<div class="entry-card" style="box-shadow:none;margin-bottom:10px"><div class="between"><div>${nickLinkHTML(h.author)} postou um <b style="color:${h.category==='Positivo'?'var(--green)':h.category==='Negativo'?'var(--red)':'var(--blue)'}">histórico ${safe((h.category||'').toLowerCase())}</b></div><span class="small muted">${fmtDate(h.createdAt)}</span></div><div style="font-weight:800;margin:6px 0">Título: ${safe(h.title)}</div><div class="entry-author-box"><div class="entry-author-mini"><img src="${safe(h.authorImg||'Backprofile.jpg')}" onerror="this.src='Backprofile.jpg'">${nickLinkHTML(h.author)}<span>${safe(h.authorRole||'')}</span></div><div><b class="small">Descrição:</b><div style="font-size:13px;margin:3px 0 6px">${safe(h.description)}</div>${h.sources?`<div class="small muted"><b>Fontes:</b> ${safe(h.sources)}</div>`:''}</div></div></div>`).join(''):'<div class="muted small">Nenhum histórico aprovado ainda.</div>'}</section>
     ${footerHTML()}`;
   if(r>=1) $('btnFigSet').onclick=()=>go('figureSettings');
   $('btnLikeFig').onclick=async()=>{ let nl=[...likes],nd=dislikes.filter(id=>id!==me.id); if(iLiked) nl=nl.filter(id=>id!==me.id); else nl.push(me.id); await updateDoc(doc(db,'figures',f.id),{likes:nl,dislikes:nd}); await refreshAll(); render(); };
@@ -771,22 +847,33 @@ function renderFigureProfile(m,f){
 
 function renderFigureSettings(m,f){
   const canDelete=rankOf(me)>=3;
-  m.innerHTML=`<section class="card"><div class="between" style="margin-bottom:14px"><h2 style="margin:0;font-family:'Space Grotesk'">Configurações da Figura Pública</h2><button class="btn alt sm" id="backFig">Voltar</button></div><div class="field"><label>Alterar nome:</label><input class="input" id="fSetName" value="${safe(f.name)}"></div><div class="field"><label>Alterar categoria:</label><select id="fSetCat">${['Política','Influenciador','Jogador','Ator','Empresário','Outros'].map(c=>`<option ${f.category===c?'selected':''}>${c}</option>`).join('')}</select></div><div class="field"><label>Foto de capa:</label><input class="input" id="fSetCover" value="${safe(f.coverImage||'Backbanner.jpg')}"></div><div class="field"><label>Foto de perfil:</label><input class="input" id="fSetAvatar" value="${safe(f.profileImage||'Backprofile.jpg')}"></div><div class="row" style="justify-content:space-between;margin-top:16px"><button class="btn" id="btnSaveFigSet">Salvar alterações</button>${canDelete?`<button class="btn red" id="btnDelFig">${ICONS.trash} Apagar perfil</button>`:''}</div></section>${footerHTML()}`;
+  m.innerHTML=`${backBarHTML()}<section class="card"><div class="between" style="margin-bottom:14px"><h2 style="margin:0;font-family:'Space Grotesk'">Configurações da Figura Pública</h2><button class="btn alt sm" id="backFig">Voltar</button></div><div class="field"><label>Alterar nome:</label><input class="input" id="fSetName" value="${safe(f.name)}"></div><div class="field"><label>Alterar categoria:</label><select id="fSetCat">${['Política','Influenciador','Jogador','Ator','Empresário','Outros'].map(c=>`<option ${f.category===c?'selected':''}>${c}</option>`).join('')}</select></div><div class="field"><label>Foto de capa:</label><input class="input" id="fSetCover" value="${safe(f.coverImage||'Backbanner.jpg')}"></div><div class="field"><label>Foto de perfil:</label><input class="input" id="fSetAvatar" value="${safe(f.profileImage||'Backprofile.jpg')}"></div><div class="row" style="justify-content:space-between;margin-top:16px"><button class="btn" id="btnSaveFigSet">Salvar alterações</button>${canDelete?`<button class="btn red" id="btnDelFig">${ICONS.trash} Apagar perfil</button>`:''}</div></section>${footerHTML()}`;
   $('backFig').onclick=()=>go('figure');
-  $('btnSaveFigSet').onclick=async()=>{ await updateDoc(doc(db,'figures',f.id),{name:$('fSetName').value.trim(),category:$('fSetCat').value,coverImage:$('fSetCover').value.trim()||'Backbanner.jpg',profileImage:$('fSetAvatar').value.trim()||'Backprofile.jpg'}); toast('Figura pública atualizada.'); await refreshAll(); go('figure'); };
+  $('btnSaveFigSet').onclick=async()=>{
+    const oldName=(f.name||'').trim();
+    const newName=$('fSetName').value.trim();
+    if(!newName) return toast('Informe o nome da figura pública.');
+    await updateDoc(doc(db,'figures',f.id),{name:newName,category:$('fSetCat').value,coverImage:$('fSetCover').value.trim()||'Backbanner.jpg',profileImage:$('fSetAvatar').value.trim()||'Backprofile.jpg'});
+    if(oldName && oldName.toLowerCase()!==newName.toLowerCase()){
+      const matchingReqs=allRequests.filter(r=>(r.subject||'').toLowerCase()===oldName.toLowerCase());
+      await Promise.all(matchingReqs.map(r=>updateDoc(doc(db,'requests',r.id),{subject:newName})));
+    }
+    toast('Figura pública atualizada.'); await refreshAll(); go('figure');
+  };
   if(canDelete) $('btnDelFig').onclick=()=>confirmModal('Apagar figura pública',`Excluir permanentemente ${f.name}?`,async()=>{ await deleteDoc(doc(db,'figures',f.id)); toast('Figura pública apagada.'); await refreshAll(); go('home'); },'Apagar',true);
 }
 
 function renderReqPage(m){
   const t=currentReqType, allowed=canPostType(t), byType=allRequests.filter(r=>r.type===t);
   m.innerHTML=`
+    ${backBarHTML()}
     <section class="card banner-card"><img src="Backbanner.jpg" class="profile-banner" style="max-height:155px"><div style="margin-top:12px;display:flex;align-items:center;gap:8px;font-weight:800;font-size:18px;font-family:'Space Grotesk'">${ICONS.clipboard} Requerimento</div><div class="small muted" style="margin-top:4px">Qualquer requerimento será registrado para avaliação de um membro do Setor de Inteligência.</div><div class="row" style="margin-top:12px"><span class="pill solid-pink" style="padding:8px 16px;font-size:13px">${REQ_ICONS[t]} ${t}</span>${rankOf(me)>=1?`<button class="btn alt sm" id="goSIPanelFromReq">${ICONS.shield} Painel do SI</button>`:''}</div></section>
     ${allowed?`<section class="card"><h3 style="margin:0 0 14px;font-family:'Space Grotesk'">Enviar Requerimento</h3><div class="field"><label>Seu nick:</label><div class="input-icon-wrap"><img src="${safe(me.profileImage||'Backprofile.jpg')}" onerror="this.src='Backprofile.jpg'"><input value="${safe(displayNick(me))}" readonly></div></div><div id="reqFormFields"></div><button class="btn" id="btnSubmitReq" style="width:100%;margin-top:8px">${ICONS.check} Enviar requerimento</button></section>`:`<section class="card"><div class="muted small">Seu cargo (${roleLabelFromRank(rankOf(me))}) não pode publicar <b>${t}</b>, mas você pode acompanhar a lista abaixo.</div></section>`}
     <section class="card"><h3 style="margin:0 0 10px;font-family:'Space Grotesk'">Pendentes</h3>${renderReqCards(byType.filter(r=>r.status==='pending'),false)}</section>
     <section class="card"><h3 style="margin:0 0 10px;font-family:'Space Grotesk';color:var(--green)">Aprovados</h3>${renderReqCards(byType.filter(r=>r.status==='approved'),false)}</section>
     <section class="card"><h3 style="margin:0 0 10px;font-family:'Space Grotesk';color:var(--red)">Reprovados</h3>${renderReqCards(byType.filter(r=>r.status==='rejected'),false)}</section>
     ${footerHTML()}`;
-  if($('goSIPanelFromReq')) $('goSIPanelFromReq').onclick=()=>{ siTab=t; go('si'); };
+  if($('goSIPanelFromReq')) $('goSIPanelFromReq').onclick=()=>{ siTab=t; sessionStorage.setItem('archiva-si-tab',siTab); go('si'); };
   if(allowed) setupReqForm(t);
 }
 
@@ -833,33 +920,68 @@ function bindFormSuggest(kind,roleAutoMode=null){
   };
 }
 
+function openEditReqModal(req){
+  const isRoleType = ['Promoção','Rebaixamento'].includes(req.type);
+  const isHist = req.type === 'Histórico';
+  const isCad = req.type === 'Cadastro';
+  $('modalRoot').innerHTML=`<div class="modal-back"><div class="modal">
+    <h3 style="margin:0 0 12px;font-family:'Space Grotesk'">Editar requerimento</h3>
+    <div class="field"><label>Postado por (não editável):</label><input class="input" value="${safe(req.author)}" readonly></div>
+    <div class="field"><label>Envolvido / Nome:</label><input class="input" id="edReqSubj" value="${safe(req.subject||'')}"></div>
+    ${isHist?`<div class="field"><label>Título:</label><input class="input" id="edReqTitle" value="${safe(req.title||'')}"></div>`:''}
+    ${(isHist||isCad)?`<div class="field"><label>Categoria / Modalidade:</label><input class="input" id="edReqCat" value="${safe(req.category||'')}"></div>`:''}
+    ${isRoleType?`<div class="field"><label>Função:</label><select id="edReqRole">${[['member','Membro'],['si','Setor de Inteligência'],['moderator','Moderador'],['admin','Administrador'],['founder','Fundador']].map(([v,l])=>`<option value="${v}" ${req.newRole===v?'selected':''}>${l}</option>`).join('')}</select></div>`:''}
+    <div class="field"><label>Motivo / Descrição:</label><textarea id="edReqDesc">${safe(req.description||'')}</textarea></div>
+    ${isHist?`<div class="field"><label>Fontes:</label><textarea id="edReqSrc">${safe(req.sources||'')}</textarea></div>`:''}
+    <div class="field"><label>Observações do SI:</label><input class="input" id="edReqNote" value="${safe(req.siNote||'')}"></div>
+    <div class="row" style="justify-content:flex-end;margin-top:12px"><button class="btn alt" id="edReqC">Cancelar</button><button class="btn" id="edReqS">Salvar alterações</button></div>
+  </div></div>`;
+  $('edReqC').onclick=()=>$('modalRoot').innerHTML='';
+  $('edReqS').onclick=async()=>{
+    const upd = {
+      subject: $('edReqSubj').value.trim() || req.subject,
+      description: $('edReqDesc').value.trim(),
+      siNote: $('edReqNote').value.trim()
+    };
+    if(isHist){ upd.title = $('edReqTitle').value.trim(); upd.sources = $('edReqSrc').value.trim(); }
+    if(isHist||isCad) upd.category = $('edReqCat').value.trim();
+    if(isRoleType) upd.newRole = $('edReqRole').value;
+    await updateDoc(doc(db,'requests',req.id), upd);
+    $('modalRoot').innerHTML='';
+    toast('Requerimento atualizado!');
+    await refreshAll();
+    render();
+  };
+}
+
 function renderReqCards(list,isSI){
   if(!list.length) return '<div class="muted small">Nenhum requerimento nesta seção.</div>';
   const r=rankOf(me), canDelete=isSI&&r>=2, canEditStatus=isSI&&r>=2;
   return list.map(x=>`<div class="entry-card" style="box-shadow:none;margin-bottom:10px">
-    <div class="entry-head"><img src="${safe(x.authorImg||'Backprofile.jpg')}" onerror="this.src='Backprofile.jpg'"><div class="grow"><div><b>${safe(x.author)}</b> postou <b style="color:${x.type==='Promoção'?'var(--green)':['Rebaixamento','Advertência','Banimento'].includes(x.type)?'var(--red)':'var(--pink)'}">${safe(x.type.toLowerCase())}</b></div><div class="small muted">${fmtDate(x.createdAt)}</div></div></div>
+    <div class="entry-head"><img src="${safe(x.authorImg||'Backprofile.jpg')}" onerror="this.src='Backprofile.jpg'"><div class="grow"><div>${nickLinkHTML(x.author)} postou <b style="color:${x.type==='Promoção'?'var(--green)':['Rebaixamento','Advertência','Banimento'].includes(x.type)?'var(--red)':'var(--pink)'}">${safe(x.type.toLowerCase())}</b></div><div class="small muted">${fmtDate(x.createdAt)}</div></div>${isSI?`<button class="icon-btn" data-edit-req="${x.id}" title="Editar requerimento">${ICONS.edit}</button>`:''}</div>
     <div class="field"><label>Envolvido:</label><div class="input-icon-wrap"><input value="${safe(x.subject)}" readonly></div></div>
     ${x.title?`<div class="field"><label>Título:</label><div class="input-icon-wrap"><input value="${safe(x.title)}" readonly></div></div>`:''}
     ${x.newRole?`<div class="field"><label>Função:</label><div class="input-icon-wrap"><input value="${safe(roleLabelFromRank(ROLE_ORDER[x.newRole]??0))}" readonly></div></div>`:''}
-    <div class="field"><div class="between"><label>Motivo / Descrição:</label>${isSI?`<button class="icon-btn" data-edit-reason="${x.id}">${ICONS.edit}</button>`:''}</div><textarea readonly>${safe(x.description||'')}</textarea></div>
+    <div class="field"><div class="between"><label>Motivo / Descrição:</label>${isSI?`<button class="icon-btn" data-edit-req="${x.id}">${ICONS.edit}</button>`:''}</div><textarea readonly>${safe(x.description||'')}</textarea></div>
     ${x.siNote?`<div class="field"><label>Observações do SI:</label><div class="input" style="background:var(--amber-soft);border-color:transparent">${safe(x.siNote)}</div></div>`:''}
-    ${x.reviewer?`<div class="small muted" style="margin-bottom:8px">Analisado por <b>${safe(x.reviewer)}</b> &nbsp; ${fmtDate(x.reviewedAt)}</div>`:''}
+    ${x.reviewer?`<div class="small muted" style="margin-bottom:8px">Analisado por ${nickLinkHTML(x.reviewer)} &nbsp; ${fmtDate(x.reviewedAt)}</div>`:''}
     ${isSI&&x.status==='pending'?`<div class="field"><label>${ICONS.shield} Observações do SI (opcional):</label><input class="input" id="note_${x.id}" value="${safe(x.siNote||'')}"></div><div class="row"><button class="btn green sm" data-act="approved" data-id="${x.id}">${ICONS.check} Aprovar</button><button class="btn red sm" data-act="rejected" data-id="${x.id}">${ICONS.x} Reprovar</button>${canDelete?`<button class="btn alt sm" data-act="delete" data-id="${x.id}">${ICONS.trash} Apagar</button>`:''}</div>`:''}
-    ${isSI&&x.status!=='pending'&&canEditStatus?`<button class="btn alt sm" data-toggle-ed="${x.id}">Editar status</button><div id="edbox_${x.id}" class="hide" style="margin-top:10px;padding-top:10px;border-top:1px solid var(--line)"><div class="field"><label>Observações do SI:</label><input class="input" id="note_${x.id}" value="${safe(x.siNote||'')}"></div><div class="row"><button class="btn green sm" data-act="approved" data-id="${x.id}">${ICONS.check} Aprovar</button><button class="btn red sm" data-act="rejected" data-id="${x.id}">${ICONS.x} Reprovar</button><button class="btn alt sm" data-act="delete" data-id="${x.id}">${ICONS.trash} Apagar</button></div></div>`:''}
+    ${isSI&&x.status!=='pending'&&canEditStatus?`<button class="btn alt sm" data-toggle-ed="${x.id}">Editar status</button><div id="edbox_${x.id}" class="hide" style="margin-top:10px;padding-top:10px;border-top:1px solid var(--line)"><div class="row" style="margin-bottom:10px"><button class="btn alt sm" data-edit-req="${x.id}">${ICONS.edit} Editar dados do requerimento</button></div><div class="field"><label>Observações do SI:</label><input class="input" id="note_${x.id}" value="${safe(x.siNote||'')}"></div><div class="row"><button class="btn green sm" data-act="approved" data-id="${x.id}">${ICONS.check} Aprovar</button><button class="btn red sm" data-act="rejected" data-id="${x.id}">${ICONS.x} Reprovar</button><button class="btn alt sm" data-act="delete" data-id="${x.id}">${ICONS.trash} Apagar</button></div></div>`:''}
   </div>`).join('');
 }
 
 function renderSIPanel(m){
   const list=allRequests.filter(r=>r.type===siTab);
   m.innerHTML=`
+    ${backBarHTML()}
     <section class="card banner-card"><img src="Backbanner.jpg" class="profile-banner" style="max-height:155px"><div class="req-header-grid">${REQ_TYPES.map(t=>`<button class="req-tab-btn ${siTab===t?'active':''}" data-sitab="${t}">${REQ_ICONS[t]} ${t}</button>`).join('')}</div></section>
     <section class="card"><div class="between" style="margin-bottom:12px"><div style="display:flex;align-items:center;gap:8px;font-weight:800;font-size:16px">${REQ_ICONS[siTab]} ${siTab}</div><span class="pill amber"><span class="dot"></span> ${list.filter(r=>r.status==='pending').length} Pendentes</span></div>${renderReqCards(list.filter(r=>r.status==='pending'),true)}</section>
     <section class="card"><h3 style="margin:0 0 10px;font-family:'Space Grotesk';color:var(--green)">Aprovados</h3>${renderReqCards(list.filter(r=>r.status==='approved'),true)}</section>
     <section class="card"><h3 style="margin:0 0 10px;font-family:'Space Grotesk';color:var(--red)">Reprovados</h3>${renderReqCards(list.filter(r=>r.status==='rejected'),true)}</section>
     ${footerHTML()}`;
-  m.querySelectorAll('[data-sitab]').forEach(b=>b.onclick=()=>{ siTab=b.dataset.sitab; render(); });
+  m.querySelectorAll('[data-sitab]').forEach(b=>b.onclick=()=>{ siTab=b.dataset.sitab; sessionStorage.setItem('archiva-si-tab',siTab); render(); });
   m.querySelectorAll('[data-toggle-ed]').forEach(b=>b.onclick=()=>$('edbox_'+b.dataset.toggleEd).classList.toggle('hide'));
-  m.querySelectorAll('[data-edit-reason]').forEach(b=>b.onclick=()=>{ const r=allRequests.find(x=>x.id===b.dataset.editReason); $('modalRoot').innerHTML=`<div class="modal-back"><div class="modal"><h3>Editar motivo</h3><textarea id="mReas">${safe(r.description||'')}</textarea><div class="row" style="justify-content:flex-end;margin-top:10px"><button class="btn alt" id="mC">Cancelar</button><button class="btn" id="mS">Salvar</button></div></div></div>`; $('mC').onclick=()=>$('modalRoot').innerHTML=''; $('mS').onclick=async()=>{ await updateDoc(doc(db,'requests',r.id),{description:$('mReas').value.trim()}); $('modalRoot').innerHTML=''; toast('Motivo atualizado.'); await refreshAll(); render(); }; });
+  m.querySelectorAll('[data-edit-req]').forEach(b=>b.onclick=()=>{ const r=allRequests.find(x=>x.id===b.dataset.editReq); if(r) openEditReqModal(r); });
   m.querySelectorAll('[data-act]').forEach(b=>b.onclick=()=>{
     const id=b.dataset.id, act=b.dataset.act, req=allRequests.find(x=>x.id===id), note=($('note_'+id)?.value||'').trim();
     confirmModal('Confirmar ação',`Deseja ${act==='approved'?'aprovar':act==='rejected'?'reprovar':'apagar'} este requerimento?`,async()=>{
@@ -888,7 +1010,13 @@ async function applyRequestEffect(req,status){
   }
   const u=allUsers.find(x=>(x.nick||'').toLowerCase()===(req.subject||'').toLowerCase());
   if(!u) return;
-  if(req.type==='Banimento') await updateDoc(doc(db,'profiles',u.id),{status:status==='approved'?'banned':'active'});
+  if(req.type==='Banimento'){
+    if(status==='approved'){
+      await updateDoc(doc(db,'profiles',u.id),{status:'banned',role:'member',badges:[]});
+    }else{
+      await updateDoc(doc(db,'profiles',u.id),{status:'active'});
+    }
+  }
   if((req.type==='Promoção'||req.type==='Rebaixamento')&&req.newRole){
     if(status==='approved'){
       const upd={role:req.newRole};
@@ -902,9 +1030,10 @@ function renderAdminPanel(m){
   const pending=allUsers.filter(u=>!u.approved), active=allUsers.filter(u=>u.approved), ipCounts={};
   active.forEach(u=>{ if(u.ip&&u.ip!=='desconhecido') ipCounts[u.ip]=(ipCounts[u.ip]||0)+1; });
   m.innerHTML=`
+    ${backBarHTML()}
     <section class="card"><div class="between"><h2 style="margin:0;font-family:'Space Grotesk'">Painel do Admin</h2><span class="pill solid-pink">${roleLabelFromRank(rankOf(me))}</span></div></section>
-    <section class="card"><h3 style="margin:0 0 10px;font-family:'Space Grotesk'">Cadastros pendentes (${pending.length})</h3><div class="table-wrap"><table class="data"><thead><tr><th>Nick</th><th>IP</th><th>Rede</th><th>Ações</th></tr></thead><tbody>${pending.length?pending.map(u=>`<tr><td><b>${safe(u.nick)}</b> ${u.vpnSuspect?'<span class="pill amber">VPN?</span>':''}</td><td>${safe(u.ip||'—')}</td><td>${safe(u.provider||'—')}</td><td><div class="row"><button class="btn green sm" data-ap-u="${u.id}">Aprovar</button><button class="btn red sm" data-del-u="${u.id}">Reprovar</button></div></td></tr>`).join(''):'<tr><td colspan="4" class="muted">Nenhum cadastro pendente.</td></tr>'}</tbody></table></div></section>
-    <section class="card"><h3 style="margin:0 0 10px;font-family:'Space Grotesk'">Usuários ativos / banidos (${active.length})</h3><div class="table-wrap"><table class="data"><thead><tr><th>Nick / Cargo</th><th>Status</th><th>IP / Rede</th><th>Alertas</th><th>Ações</th></tr></thead><tbody>${active.map(u=>{ const multi=u.ip&&u.ip!=='desconhecido'&&ipCounts[u.ip]>1; const canDel=!isFounder01(u)&&(isFounder01(me)||rankOf(me)>rankOf(u)); return `<tr><td><b>${safe(displayNick(u))}</b><div class="small muted">${roleLabelFromRank(rankOf(u))}</div></td><td><span class="pill ${u.status==='banned'?'red':'green'}">${u.status==='banned'?'Banido':'Ativo'}</span></td><td class="small">${safe(u.ip||'—')}<div class="muted">${safe(u.provider||'—')}</div></td><td>${u.vpnSuspect?'<span class="pill amber">VPN</span> ':''}${multi?'<span class="pill red">Multi-conta</span>':''}</td><td>${canDel?`<button class="icon-btn" data-del-u="${u.id}">${ICONS.trash}</button>`:''}</td></tr>`; }).join('')}</tbody></table></div></section>
+    <section class="card"><h3 style="margin:0 0 10px;font-family:'Space Grotesk'">Cadastros pendentes (${pending.length})</h3><div class="table-wrap"><table class="data"><thead><tr><th>Nick</th><th>IP</th><th>Rede</th><th>Ações</th></tr></thead><tbody>${pending.length?pending.map(u=>`<tr><td>${nickLinkHTML(u.nick)} ${u.vpnSuspect?'<span class="pill amber">VPN?</span>':''}</td><td>${safe(u.ip||'—')}</td><td>${safe(u.provider||'—')}</td><td><div class="row"><button class="btn green sm" data-ap-u="${u.id}">Aprovar</button><button class="btn red sm" data-del-u="${u.id}">Reprovar</button></div></td></tr>`).join(''):'<tr><td colspan="4" class="muted">Nenhum cadastro pendente.</td></tr>'}</tbody></table></div></section>
+    <section class="card"><h3 style="margin:0 0 10px;font-family:'Space Grotesk'">Usuários ativos / banidos (${active.length})</h3><div class="table-wrap"><table class="data"><thead><tr><th>Nick / Cargo</th><th>Status</th><th>IP / Rede</th><th>Alertas</th><th>Ações</th></tr></thead><tbody>${active.map(u=>{ const multi=u.ip&&u.ip!=='desconhecido'&&ipCounts[u.ip]>1; const canDel=!isFounder01(u)&&(isFounder01(me)||rankOf(me)>rankOf(u)); return `<tr><td>${nickLinkHTML(displayNick(u))}<div class="small muted">${roleLabelFromRank(rankOf(u))}</div></td><td><span class="pill ${u.status==='banned'?'red':'green'}">${u.status==='banned'?'Banido':'Ativo'}</span></td><td class="small">${safe(u.ip||'—')}<div class="muted">${safe(u.provider||'—')}</div></td><td>${u.vpnSuspect?'<span class="pill amber">VPN</span> ':''}${multi?'<span class="pill red">Multi-conta</span>':''}</td><td>${canDel?`<button class="icon-btn" data-del-u="${u.id}">${ICONS.trash}</button>`:''}</td></tr>`; }).join('')}</tbody></table></div></section>
     ${footerHTML()}`;
   m.querySelectorAll('[data-ap-u]').forEach(b=>b.onclick=async()=>{ await updateDoc(doc(db,'profiles',b.dataset.apU),{approved:true,status:'active'}); toast('Cadastro aprovado!'); await refreshAll(); render(); });
   m.querySelectorAll('[data-del-u]').forEach(b=>b.onclick=()=>confirmModal('Remover usuário','Deseja apagar este perfil do Firestore?',async()=>{ await deleteDoc(doc(db,'profiles',b.dataset.delU)); toast('Perfil removido.'); await refreshAll(); render(); },'Apagar',true));
@@ -954,7 +1083,7 @@ onAuthStateChanged(auth,async u=>{
       return;
     }
     $('authView').classList.add('hide'); $('app').classList.remove('hide');
-    updateHeaderUser(); await refreshAll(); go('home');
+    updateHeaderUser(); await refreshAll(); go(currentPage || 'home');
     clearInterval(activeTimer);
     activeTimer=setInterval(async()=>{ if(!me) return; const mins=(me.activeMinutes||0)+1; me.activeMinutes=mins; me.lastSeen=Date.now(); await updateDoc(doc(db,'profiles',me.id),{activeMinutes:mins,lastSeen:Date.now(),currentPage}).catch(()=>{}); await refreshAll().catch(()=>{}); },60000);
   }catch(e){
