@@ -64,7 +64,8 @@ button.nick-chip:hover{background:var(--pink);color:#fff;border-color:var(--pink
 .brand-name{font:700 17px 'Space Grotesk',sans-serif;letter-spacing:1.2px}
 .top-actions{display:flex;align-items:center;gap:4px;flex-shrink:0}
 .ib{width:36px;height:36px;border:0;border-radius:10px;background:transparent;color:var(--ink);display:inline-flex;align-items:center;justify-content:center;position:relative;flex-shrink:0;padding:0;line-height:0}
-.ib:hover{background:var(--panel2)}.notif-dot{position:absolute;top:6px;right:7px;width:7px;height:7px;border-radius:50%;background:var(--pink)}
+.ib:hover{background:var(--panel2)}
+.notif-badge{position:absolute;top:2px;right:1px;min-width:16px;height:16px;padding:0 4px;border-radius:999px;background:var(--pink);color:#fff;font-size:10px;font-weight:800;display:inline-flex;align-items:center;justify-content:center;line-height:1}
 
 .search-box{flex:1;max-width:440px;position:relative;min-width:0}
 .search-bar{display:flex;align-items:center;gap:6px;background:var(--panel2);border:1px solid var(--line);border-radius:999px;padding:4px 11px;height:36px;overflow:hidden}
@@ -86,8 +87,8 @@ button.nick-chip:hover{background:var(--pink);color:#fff;border-color:var(--pink
 .top-user img{width:34px;height:34px;border-radius:50%;object-fit:cover;border:1.5px solid var(--pink);flex-shrink:0}
 .top-user-meta{line-height:1.15;display:flex;flex-direction:column}
 .top-user-head{display:inline-flex;align-items:center;gap:4px}
-.top-user-nick{font-weight:800;font-size:12.5px}
-.top-user-role{font-size:10.5px;color:var(--pink);font-weight:700}
+.top-user-nick{font-weight:800;font-size:12.5px;max-width:110px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.top-user-role{font-size:10.5px;color:var(--pink);font-weight:700;max-width:110px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .top-user-chev{transition:transform .18s ease;color:var(--muted)}
 .top-user.open .top-user-chev{transform:rotate(180deg);color:var(--pink)}
 .user-dropdown{position:absolute;top:calc(100% + 6px);right:0;min-width:196px;background:var(--panel);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);padding:6px;z-index:70}
@@ -107,7 +108,7 @@ button.nick-chip:hover{background:var(--pink);color:#fff;border-color:var(--pink
 .drawer-foot{padding:12px;border-top:1px solid var(--line)}
 
 /* Layout */
-main{max-width:1040px;margin:0 auto;padding:18px 16px 96px}
+main{max-width:1180px;margin:0 auto;padding:20px 18px 96px}
 .card{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:18px;box-shadow:var(--shadow);margin-bottom:14px}
 .row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.between{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
 .back-bar{margin-bottom:12px}
@@ -136,11 +137,11 @@ main{max-width:1040px;margin:0 auto;padding:18px 16px 96px}
 .suggest div{padding:9px 12px;cursor:pointer;display:flex;align-items:center;gap:8px;font-size:13px}.suggest div:hover{background:var(--panel2);color:var(--pink)}.suggest img{width:24px;height:24px;border-radius:50%;object-fit:cover}
 
 /* Home */
-.welcome-grid{display:grid;grid-template-columns:1.15fr .78fr;gap:18px;align-items:center}
+.welcome-grid{display:grid;grid-template-columns:1.25fr .62fr;gap:20px;align-items:center}
 .welcome-grid > div:first-child,.entry-author-box > div:last-child,.stat-card,.stat-top{min-width:0}
-.welcome-title{font:800 clamp(22px,4vw,32px) 'Space Grotesk',sans-serif;line-height:1.12;margin:10px 0 8px}.welcome-title span{color:var(--pink)}
+.welcome-title{font:800 clamp(22px,3.6vw,34px) 'Space Grotesk',sans-serif;line-height:1.12;margin:10px 0 8px}.welcome-title span{color:var(--pink)}
 .welcome-photo-card{background:var(--panel2);border:1px solid var(--line);border-radius:18px;padding:10px;text-align:center}
-.welcome-photo-card img{width:100%;aspect-ratio:4/4.3;object-fit:cover;border-radius:14px;display:block;margin-bottom:8px}
+.welcome-photo-card img{width:100%;aspect-ratio:4/4.2;object-fit:cover;border-radius:14px;display:block;margin-bottom:8px}
 .stats-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-bottom:14px}
 .stat-card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:14px;box-shadow:var(--shadow)}
 .stat-top{display:flex;align-items:center;gap:8px;font-weight:700;font-size:12px;margin-bottom:8px}
@@ -148,31 +149,44 @@ main{max-width:1040px;margin:0 auto;padding:18px 16px 96px}
 .stat-ico{width:30px;height:30px;border-radius:9px;background:var(--violet-soft);color:var(--pink);display:inline-flex;align-items:center;justify-content:center;flex-shrink:0}
 .stat-num{font:800 28px 'Space Grotesk',sans-serif;line-height:1}.stat-sub{font-size:11px;color:var(--muted);margin-top:6px;line-height:1.3;overflow-wrap:anywhere}
 
+.home-split{display:grid;grid-template-columns:1fr;gap:14px;align-items:start}
+@media(min-width:920px){
+  .home-split{grid-template-columns:340px minmax(0,1fr)}
+  .welcome-photo-card img{max-height:220px}
+}
+
 /* Profile & Figure */
-.profile-banner{width:100%;aspect-ratio:16/9;max-height:210px;border-radius:16px;object-fit:cover;display:block;background:#241436}
+.profile-banner{width:100%;aspect-ratio:16/9;max-height:220px;border-radius:16px;object-fit:cover;display:block;background:#241436}
 .profile-top{display:flex;align-items:center;gap:14px;margin-top:-32px;padding:0 12px;flex-wrap:wrap}
 .profile-avatar{width:88px;height:88px;border-radius:50%;object-fit:cover;border:3.5px solid var(--pink);background:var(--panel);flex-shrink:0}
 .profile-info-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding-top:34px;flex:1;min-width:0}
 .nick-pill{background:var(--pink);color:#fff;font-weight:800;font-size:14.5px;padding:5px 15px;border-radius:999px;display:inline-flex;align-items:center;gap:6px}
-.seal-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.profile-meta-line{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;font-size:12px;color:var(--muted)}
+.profile-meta-item{display:inline-flex;align-items:center;gap:5px;line-height:1.2}
+.seal-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
 .seal-item{display:flex;flex-direction:column;align-items:center;text-align:center;gap:5px}
-.seal-box{width:100%;border-radius:12px;background:var(--panel2);border:1.5px solid var(--line);display:grid;place-items:center;padding:6px;aspect-ratio:1/1}
+.seal-box{width:100%;max-width:140px;border-radius:14px;background:var(--panel2);border:1.5px solid var(--line);display:grid;place-items:center;padding:8px;aspect-ratio:1/1}
 .seal-box img{width:100%;height:100%;object-fit:contain}
-.seal-label{font-size:10.5px;font-weight:700;color:var(--muted);line-height:1.2}
+.seal-label{font-size:11px;font-weight:700;color:var(--muted);line-height:1.2}
 .emblem-empty{background:var(--panel2);border:1px dashed var(--line);border-radius:14px;padding:18px;text-align:center;color:var(--muted);font-size:13px}
 
 /* Requests & SI & History */
 .banner-card{padding:12px}
-.req-header-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px}
+.req-header-grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;margin-top:12px}
+@media(max-width:860px){.req-header-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
 .req-tab-btn{border:1px solid var(--line);background:var(--panel2);color:var(--ink);border-radius:999px;padding:10px 8px;font-weight:700;font-size:12px;display:flex;align-items:center;justify-content:center;gap:6px;white-space:nowrap}
 .req-tab-btn.active{background:var(--pink);border-color:var(--pink);color:#fff}
 .entry-card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:15px;margin-bottom:12px;box-shadow:var(--shadow)}
 .entry-head{display:flex;align-items:center;gap:10px;margin-bottom:12px}.entry-head img{width:38px;height:38px;border-radius:50%;object-fit:cover}
 .entry-author-box{display:flex;align-items:stretch;gap:14px;background:var(--panel2);border:1px solid var(--line);border-radius:14px;padding:12px;margin-top:10px;overflow:hidden}
-.entry-author-box > div:last-child{flex:1;min-width:0;overflow-wrap:anywhere;word-break:break-word;display:flex;flex-direction:column;justify-content:center}
+.entry-author-box > div:last-child{flex:1;min-width:0;overflow-wrap:anywhere;word-break:break-word;display:flex;flex-direction:column;justify-content:space-between}
 .entry-author-mini{display:flex;flex-direction:column;align-items:center;text-align:center;min-width:96px;max-width:124px;flex-shrink:0;gap:4px;padding-right:14px;border-right:1px solid rgba(125,116,140,0.24)}
 .entry-author-mini img{width:40px;height:40px;border-radius:50%;object-fit:cover}
 .entry-author-mini span{display:block;font-size:10.5px;color:var(--pink);font-weight:700;line-height:1.2}
+.sources-box{margin-top:12px;padding-top:10px;border-top:1px solid rgba(125,116,140,0.22);display:flex;flex-direction:column;align-items:flex-end;text-align:right;gap:4px}
+.sources-title{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;font-weight:800;color:var(--pink)}
+.sources-list{display:flex;flex-direction:column;align-items:flex-end;gap:3px;font-size:12px}
+.sources-list a{color:var(--blue);text-decoration:underline;word-break:break-all}
 
 /* BBCode */
 .bb-bar{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:8px;align-items:center}.bb-btn{border:1px solid var(--line);background:var(--panel2);color:var(--ink);border-radius:8px;padding:5px 8px;font-size:12px;font-weight:700}
@@ -194,7 +208,10 @@ main{max-width:1040px;margin:0 auto;padding:18px 16px 96px}
 table.data th,table.data td{padding:9px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle}table.data th{color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.4px}
 
 .modal-back{position:fixed;inset:0;background:rgba(0,0,0,0.55);z-index:90;display:grid;place-items:center;padding:18px}
-.modal{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:20px;width:min(480px,100%);box-shadow:var(--shadow);max-height:90vh;overflow-y:auto}
+.modal{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:20px;width:min(500px,100%);box-shadow:var(--shadow);max-height:90vh;overflow-y:auto}
+.notif-item{padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--panel2);margin-bottom:8px;cursor:pointer}
+.notif-item:hover{border-color:var(--pink)}
+.notif-item.unread{border-left:3.5px solid var(--pink)}
 
 /* Mobile Push-style Notification Banner */
 .push-banner{position:fixed;top:12px;left:50%;transform:translateX(-50%) translateY(-140%);width:min(440px,calc(100% - 24px));z-index:120;background:var(--panel);border:1.5px solid var(--pink);border-radius:20px;padding:12px 14px;box-shadow:0 16px 38px rgba(0,0,0,0.28);display:flex;align-items:center;gap:12px;transition:transform .32s cubic-bezier(.22,1,.36,1);cursor:pointer;backdrop-filter:blur(12px)}
@@ -208,22 +225,22 @@ table.data th,table.data td{padding:9px 10px;border-bottom:1px solid var(--line)
 .toast{position:fixed;top:72px;right:14px;max-width:340px;z-index:100;background:var(--panel);border:1.5px solid var(--pink);border-radius:14px;padding:12px 15px;box-shadow:var(--shadow);font-size:13px;font-weight:700}
 
 @media(min-width:860px){
-  main{padding:24px 24px 64px}
+  main{padding:24px 28px 64px}
   .bottom-nav{display:none}
-  .welcome-photo-card img{aspect-ratio:1/1;max-height:260px}
 }
 
 @media(max-width:600px){
-  .brand-name{display:none}.top-user-meta{display:none}
-  .top{gap:4px;padding:0 8px}
-  .top-actions{gap:1px}
-  .ib{width:32px;height:32px}
-  .top-user{padding:2px 4px;gap:3px}.top-user img{width:30px;height:30px}
+  .brand-name{display:none}
+  .top{gap:4px;padding:0 7px}
+  .top-actions{gap:0}
+  .ib{width:30px;height:30px}
+  .top-user{padding:2px 4px;gap:4px}.top-user img{width:28px;height:28px}
+  .top-user-nick,.top-user-role{max-width:74px;font-size:10px}
   .top .search-box{position:static;flex:1 1 auto}
   header.top .search-drop{left:10px;right:10px;top:66px}
-  .search-bar{padding:4px 7px;gap:4px;height:34px}
-  .search-chip{max-width:86px;font-size:10px;padding:2px 6px}
-  .search-bar input{font-size:11.5px;min-width:0}
+  .search-bar{padding:4px 6px;gap:3px;height:32px}
+  .search-chip{max-width:72px;font-size:9.5px;padding:2px 5px}
+  .search-bar input{font-size:11px;min-width:0}
 
   .welcome-grid{grid-template-columns:1.18fr .82fr;gap:10px;align-items:center}
   .welcome-title{font-size:20px;line-height:1.12;margin:6px 0 6px}
@@ -321,7 +338,7 @@ table.data th,table.data td{padding:9px 10px;border-bottom:1px solid var(--line)
     </div>
     <div class="top-actions">
       <button class="ib" id="themeBtn" title="Tema claro/escuro"></button>
-      <button class="ib" id="notifBtn" title="Notificações"><span id="notifIconSlot"></span><span id="notifDot" class="notif-dot hide"></span></button>
+      <button class="ib" id="notifBtn" title="Notificações"><span id="notifIconSlot"></span><span id="notifBadge" class="notif-badge hide">0</span></button>
     </div>
     <div class="user-menu-wrap" id="userMenuWrap">
       <button class="top-user" id="topUserBtn" type="button" aria-expanded="false">
@@ -330,7 +347,6 @@ table.data th,table.data td{padding:9px 10px;border-bottom:1px solid var(--line)
           <span class="top-user-head"><span class="top-user-nick" id="topNick">Usuário</span><span class="top-user-chev" id="topUserChev"></span></span>
           <span class="top-user-role" id="topRole">Membro</span>
         </div>
-        <span class="top-user-chev" id="topUserChevMob" style="display:none"></span>
       </button>
       <div class="user-dropdown hide" id="userDropdown">
         <button class="user-drop-item" id="dropProfile" type="button"></button>
@@ -426,7 +442,8 @@ const ICONS = {
   megaphone:'<svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M3 11l18-5v12L3 13v-2z"/><path d="M11 15v4a2 2 0 0 1-4 0v-3"/></svg>',
   users:'<svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/></svg>',
   cal:'<svg class="ico ico-sm" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>',
-  send:'<svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M22 2L11 13M22 2l-7 20-4-9-9-4 20-7z"/></svg>'
+  send:'<svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M22 2L11 13M22 2l-7 20-4-9-9-4 20-7z"/></svg>',
+  link:'<svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>'
 };
 
 const ROLE_ORDER = { member:0, si:1, moderator:2, admin:3, founder:4 };
@@ -496,6 +513,21 @@ function figureHTML(name){
   return `<button type="button" class="fig-link" data-open-figure="${f.id}">${safe(name)}</button>`;
 }
 
+function renderSourcesHTML(sources){
+  const raw = String(sources||'').trim();
+  if(!raw) return '';
+  const parts = raw.split(/\r?\n+/).map(s=>s.trim()).filter(Boolean);
+  const items = parts.map(part=>{
+    const m = part.match(/https?:\/\/[^\s]+/i);
+    if(m){
+      const url = m[0];
+      return `<a href="${safe(url)}" target="_blank" rel="noopener noreferrer">${safe(url)}</a>`;
+    }
+    return `<span>${safe(part)}</span>`;
+  });
+  return `<div class="sources-box"><div class="sources-title">${ICONS.link} Fontes:</div><div class="sources-list">${items.join('')}</div></div>`;
+}
+
 function playNotifChime(){
   try{
     const Ctx = window.AudioContext || window.webkitAudioContext;
@@ -509,7 +541,9 @@ function playNotifChime(){
   }catch(_){}
 }
 
-function showPushBanner(text, time='agora'){
+function showPushBanner(notif){
+  const text = typeof notif === 'string' ? notif : notif.text;
+  const time = typeof notif === 'string' ? 'agora' : (notif.date || 'agora');
   const el = $('pushBanner');
   $('pushIconSlot').innerHTML = ICONS.bell;
   $('pushText').textContent = text;
@@ -518,6 +552,11 @@ function showPushBanner(text, time='agora'){
   playNotifChime();
   clearTimeout(window._pushT);
   window._pushT = setTimeout(()=>el.classList.remove('show'), 4600);
+  el.onclick = ()=>{
+    el.classList.remove('show');
+    if(typeof notif === 'object') navigateNotification(notif);
+    else openNotificationsModal();
+  };
 }
 
 function toast(msg){ const el=$('toast'); el.textContent=msg; el.classList.remove('hide'); clearTimeout(window._tt); window._tt=setTimeout(()=>el.classList.add('hide'),3800); }
@@ -581,7 +620,7 @@ async function refreshAll(){
         me = fresh;
         if(seenNotifCount > 0 && nextUnread > prevUnread){
           const latest = [...nextNotifs].reverse().find(n=>!n.read);
-          if(latest) showPushBanner(latest.text, latest.date||'agora');
+          if(latest) showPushBanner(latest);
         }
         seenNotifCount = nextNotifs.length;
       }
@@ -648,8 +687,10 @@ function updateHeaderUser(){
   $('topNick').textContent = displayNick(me);
   $('topRole').textContent = roleLabelFromRank(rankOf(me));
   $('topAvatar').src = me.profileImage || 'Backprofile.jpg';
-  const unread = (me.notifications||[]).some(n=>!n.read);
-  $('notifDot').classList.toggle('hide', !unread);
+  const unreadCount = (me.notifications||[]).filter(n=>!n.read).length;
+  const badge = $('notifBadge');
+  badge.textContent = unreadCount > 99 ? '99+' : String(unreadCount);
+  badge.classList.toggle('hide', unreadCount <= 0);
 }
 
 function closeUserDropdown(){
@@ -835,9 +876,13 @@ function renderHome(m){
       <div class="stat-card"><div class="stat-top"><div class="stat-ico">${ICONS.book}</div><span>Figuras registradas</span></div><div class="stat-num">${approvedFigsCount}</div><div class="stat-sub">Aprovadas pelo Setor de Inteligência.</div></div>
       <div class="stat-card"><div class="stat-top"><div class="stat-ico">${ICONS.megaphone}</div><span>Comunicados oficiais</span></div><div class="stat-num">${allAnnouncements.length}</div><div class="stat-sub">Comunicados apagados não são contabilizados.</div></div>
     </div>
-    <section class="card"><h3 style="margin:0 0 10px;font-family:'Space Grotesk'">Movimentações recentes</h3>${recentMoves.length?recentMoves.map(r=>{ const sym=['Promoção','Cadastro'].includes(r.type)?'+':(['Rebaixamento','Advertência','Banimento'].includes(r.type)?'−':'•'); const col=sym==='+'?'var(--green)':sym==='−'?'var(--red)':'var(--blue)'; const isUserSubject=['Promoção','Advertência','Rebaixamento','Banimento'].includes(r.type); const subjHtml = isUserSubject ? nickChipHTML(r.subject) : figureHTML(r.subject); return `<div style="padding:7px 0;border-bottom:1px solid var(--line);font-size:13.5px"><b style="color:${col};font-size:16px;margin-right:6px">${sym}</b>${subjHtml} — <span class="muted">${safe(r.type.toLowerCase())}</span></div>`; }).join(''):'<div class="muted small">Nenhuma movimentação recente.</div>'}</section>
-    ${rankOf(me)>=3?`<section class="card"><h3 style="margin:0 0 10px;font-family:'Space Grotesk';display:flex;align-items:center;gap:6px">${ICONS.megaphone} Publicar comunicado oficial</h3><div class="field"><input class="input" id="annTitle" placeholder="Insira seu título aqui"></div>${bbToolbarHTML('annBody')}<div class="field"><textarea id="annBody" placeholder="Insira o conteúdo aqui (suporta BBCode)"></textarea></div><div class="bb-preview" id="annPrev"><span class="muted small">Pré-visualização...</span></div><div class="row" style="justify-content:flex-end;margin-top:10px"><button class="btn" id="btnPubAnn">${ICONS.send} Publicar</button></div></section>`:''}
-    <section class="card"><h3 style="margin:0 0 10px;font-family:'Space Grotesk'">Comunicados oficiais</h3>${allAnnouncements.length?allAnnouncements.map(a=>`<div class="entry-card" style="box-shadow:none;margin-bottom:10px"><div class="between" style="margin-bottom:6px"><b>${safe(a.title)}</b>${rankOf(me)>=3?`<div class="row"><button class="icon-btn" data-edit-ann="${a.id}">${ICONS.edit}</button><button class="icon-btn" data-del-ann="${a.id}">${ICONS.trash}</button></div>`:''}</div><div class="bb-preview" style="border:0;background:transparent;padding:0">${renderBB(a.body||'')}</div><div class="small muted" style="margin-top:8px">Postado por ${nickChipHTML(a.author)} • ${fmtDate(a.createdAt)}</div></div>`).join(''):'<div class="muted small">Nenhum comunicado publicado ainda.</div>'}</section>
+    <div class="home-split">
+      <section class="card" style="margin-bottom:0"><h3 style="margin:0 0 10px;font-family:'Space Grotesk'">Movimentações recentes</h3>${recentMoves.length?recentMoves.map(r=>{ const sym=['Promoção','Cadastro'].includes(r.type)?'+':(['Rebaixamento','Advertência','Banimento'].includes(r.type)?'−':'•'); const col=sym==='+'?'var(--green)':sym==='−'?'var(--red)':'var(--blue)'; const isUserSubject=['Promoção','Advertência','Rebaixamento','Banimento'].includes(r.type); const subjHtml = isUserSubject ? nickChipHTML(r.subject) : figureHTML(r.subject); return `<div style="padding:8px 0;border-bottom:1px solid var(--line);font-size:13.5px"><b style="color:${col};font-size:16px;margin-right:6px">${sym}</b>${subjHtml} — <span class="muted">${safe(r.type.toLowerCase())}</span></div>`; }).join(''):'<div class="muted small">Nenhuma movimentação recente.</div>'}</section>
+      <div>
+        ${rankOf(me)>=3?`<section class="card"><h3 style="margin:0 0 10px;font-family:'Space Grotesk';display:flex;align-items:center;gap:6px">${ICONS.megaphone} Publicar comunicado oficial</h3><div class="field"><input class="input" id="annTitle" placeholder="Insira seu título aqui"></div>${bbToolbarHTML('annBody')}<div class="field"><textarea id="annBody" placeholder="Insira o conteúdo aqui (suporta BBCode)"></textarea></div><div class="bb-preview" id="annPrev"><span class="muted small">Pré-visualização...</span></div><div class="row" style="justify-content:flex-end;margin-top:10px"><button class="btn" id="btnPubAnn">${ICONS.send} Publicar</button></div></section>`:''}
+        <section class="card" style="margin-bottom:0"><h3 style="margin:0 0 10px;font-family:'Space Grotesk'">Comunicados oficiais</h3>${allAnnouncements.length?allAnnouncements.map(a=>`<div class="entry-card" style="box-shadow:none;margin-bottom:10px"><div class="between" style="margin-bottom:6px"><b>${safe(a.title)}</b>${rankOf(me)>=3?`<div class="row"><button class="icon-btn" data-edit-ann="${a.id}">${ICONS.edit}</button><button class="icon-btn" data-del-ann="${a.id}">${ICONS.trash}</button></div>`:''}</div><div class="bb-preview" style="border:0;background:transparent;padding:0">${renderBB(a.body||'')}</div><div class="small muted" style="margin-top:8px">Postado por ${nickChipHTML(a.author)} • ${fmtDate(a.createdAt)}</div></div>`).join(''):'<div class="muted small">Nenhum comunicado publicado ainda.</div>'}</section>
+      </div>
+    </div>
     ${footerHTML()}`;
   bindSearch('home',$('homeSearchInput'),$('homeSearchDrop'),$('homeChipSlot'),false);
   const annBody=$('annBody');
@@ -857,7 +902,7 @@ function renderUserProfile(m,u,isSelf){
   const birthFmt = fmtBirthDate(u.birthDate);
   m.innerHTML=`
     <section class="card" style="padding:12px"><img src="${safe(u.coverImage||'Backbanner.jpg')}" class="profile-banner" onerror="this.src='Backbanner.jpg'"><div class="profile-top"><img src="${safe(u.profileImage||'Backprofile.jpg')}" class="profile-avatar" onerror="this.src='Backprofile.jpg'"><div class="profile-info-row"><span class="nick-pill">${safe(displayNick(u))}</span>${statusPill}${isSelf?`<button class="btn alt sm" id="btnOpenUserSet">${ICONS.gear} Configurações</button>`:''}${canTrash?`<button class="icon-btn" id="btnTrashUser">${ICONS.trash}</button>`:''}</div></div><div style="margin-top:16px"><h3 style="margin:0 0 10px;font-family:'Space Grotesk';font-size:15px">FUNÇÕES</h3>${sealsHTML(u)}</div></section>
-    <section class="card"><div style="margin-bottom:8px">${ICONS.book} <b>Bio.:</b> ${safe(u.bio||'Sem biografia definida.')}</div><div class="between small muted"><span>${ICONS.cal} Ativo desde ${fmtDate(u.createdAt).split(' ')[0]}</span>${birthFmt?`<span style="display:inline-flex;align-items:center;gap:5px">${ICONS.cake} Nascido em ${safe(birthFmt)}</span>`:''}</div></section>
+    <section class="card"><div style="margin-bottom:10px;display:flex;align-items:center;gap:6px">${ICONS.book} <span><b>Bio.:</b> ${safe(u.bio||'Sem biografia definida.')}</span></div><div class="profile-meta-line"><span class="profile-meta-item">${ICONS.cal} Ativo desde ${fmtDate(u.createdAt).split(' ')[0]}</span>${birthFmt?`<span class="profile-meta-item">${ICONS.cake} Nascido em ${safe(birthFmt)}</span>`:''}</div></section>
     <section class="card"><h3 style="margin:0 0 10px;font-family:'Space Grotesk';font-size:15px">EMBLEMAS</h3><div class="emblem-empty">Sem emblemas adicionais</div></section>
     <section class="card"><h3 style="margin:0 0 12px;font-family:'Space Grotesk';font-size:15px">HISTÓRICO</h3>${approvedReqs.length?approvedReqs.map(r=>`<div class="entry-card" style="box-shadow:none;margin-bottom:10px"><div class="between"><div>${nickChipHTML(r.author)} postou uma <b style="color:${r.type==='Promoção'?'var(--green)':'var(--red)'}">${safe(r.type.toLowerCase())}</b></div><span class="small muted">${fmtDate(r.createdAt)}</span></div>${r.newRole?`<div style="font-weight:800;margin:6px 0">${safe(roleLabelFromRank(ROLE_ORDER[r.oldRole]??0))} → ${safe(roleLabelFromRank(ROLE_ORDER[r.newRole]??0))}</div>`:''}<div class="entry-author-box"><div class="entry-author-mini"><img src="${safe(r.authorImg||'Backprofile.jpg')}" onerror="this.src='Backprofile.jpg'">${nickChipHTML(r.author)}<span>${safe(r.authorRole||'')}</span></div><div><b class="small">Motivo:</b><div style="margin-top:3px;font-size:13px">${safe(r.description||'')}</div></div></div></div>`).join(''):'<div class="muted small">Nenhum registro aprovado no histórico.</div>'}</section>
     ${footerHTML()}`;
@@ -884,9 +929,9 @@ function renderFigureProfile(m,f){
   const likes=f.likes||[], dislikes=f.dislikes||[], iLiked=likes.includes(me.id), iDisliked=dislikes.includes(me.id), extras=f.extras||[];
   m.innerHTML=`
     <section class="card" style="padding:12px"><img src="${safe(f.coverImage||'Backbanner.jpg')}" class="profile-banner" onerror="this.src='Backbanner.jpg'"><div class="profile-top"><img src="${safe(f.profileImage||'Backprofile.jpg')}" class="profile-avatar" onerror="this.src='Backprofile.jpg'"><div class="profile-info-row"><span class="nick-pill">${safe(f.name)}</span><span class="pill">Figura Pública</span>${r>=1?`<button class="btn alt sm" id="btnFigSet">${ICONS.gear} Configurações</button>`:''}</div></div><div style="margin:10px 6px 6px;font-weight:700;font-size:13px">Categoria: <span class="muted">${safe((f.category||'Outros').toLowerCase())}</span></div><div class="between" style="background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-top:8px;align-items:flex-end"><div style="font-size:13.5px;flex:1;min-width:0;overflow-wrap:anywhere">${ICONS.book} <b>Bio.:</b> ${safe(f.bio||'Sem biografia.')}</div>${r>=2?`<button class="icon-btn" id="btnEditFigBio" style="flex-shrink:0">${ICONS.edit}</button>`:''}</div></section>
-    <section class="card"><div class="small muted" style="margin-bottom:8px">${ICONS.cal} Cadastrado em ${fmtDate(f.createdAt).split(' ')[0]} por ${nickChipHTML(f.createdBy||'—')}</div><b style="font-size:13.5px">Reputação</b><div class="row" style="margin-top:8px"><span class="pill green">▲ ${pos} positivos</span><span class="pill red">▼ ${neg} negativos</span><span class="pill blue">ℹ ${inf} informativos</span></div><div class="row" style="margin-top:12px"><button class="btn sm ${iLiked?'green':'alt'}" id="btnLikeFig">${ICONS.thumbUp} ${likes.length}</button><button class="btn sm ${iDisliked?'red':'alt'}" id="btnDislikeFig">${ICONS.thumbDown} ${dislikes.length}</button></div></section>
+    <section class="card"><div class="small muted" style="margin-bottom:8px;display:flex;align-items:center;gap:5px">${ICONS.cal} Cadastrado em ${fmtDate(f.createdAt).split(' ')[0]} por ${nickChipHTML(f.createdBy||'—')}</div><b style="font-size:13.5px">Reputação</b><div class="row" style="margin-top:8px"><span class="pill green">▲ ${pos} positivos</span><span class="pill red">▼ ${neg} negativos</span><span class="pill blue">ℹ ${inf} informativos</span></div><div class="row" style="margin-top:12px"><button class="btn sm ${iLiked?'green':'alt'}" id="btnLikeFig">${ICONS.thumbUp} ${likes.length}</button><button class="btn sm ${iDisliked?'red':'alt'}" id="btnDislikeFig">${ICONS.thumbDown} ${dislikes.length}</button></div></section>
     <section class="card"><div class="between" style="margin-bottom:10px"><h3 style="margin:0;font-family:'Space Grotesk';font-size:15px">Adicionais</h3>${r>=1?`<button class="btn sm" id="btnAddExtra">${ICONS.plus}</button>`:''}</div>${extras.length?extras.map((ex,idx)=>`<div class="between" style="padding:8px 0;border-bottom:1px solid var(--line)"><span style="font-size:13.5px">• ${safe(ex)}</span><div class="row">${r>=1?`<button class="icon-btn" data-edit-ex="${idx}">${ICONS.edit}</button>`:''}${r>=3?`<button class="icon-btn" data-del-ex="${idx}">${ICONS.trash}</button>`:''}</div></div>`).join(''):'<div class="muted small">Nenhum adicional registrado.</div>'}</section>
-    <section class="card"><h3 style="margin:0 0 12px;font-family:'Space Grotesk';font-size:15px">Histórico</h3>${histories.length?histories.map(h=>`<div class="entry-card" style="box-shadow:none;margin-bottom:10px"><div class="between"><div>${nickChipHTML(h.author)} postou um <b style="color:${h.category==='Positivo'?'var(--green)':h.category==='Negativo'?'var(--red)':'var(--blue)'}">histórico ${safe((h.category||'').toLowerCase())}</b></div><span class="small muted">${fmtDate(h.createdAt)}</span></div><div style="font-weight:800;margin:6px 0">Título: ${safe(h.title)}</div><div class="entry-author-box"><div class="entry-author-mini"><img src="${safe(h.authorImg||'Backprofile.jpg')}" onerror="this.src='Backprofile.jpg'">${nickChipHTML(h.author)}<span>${safe(h.authorRole||'')}</span></div><div><b class="small">Descrição:</b><div style="font-size:13px;margin:3px 0 6px">${safe(h.description)}</div>${h.sources?`<div class="small muted"><b>Fontes:</b> ${safe(h.sources)}</div>`:''}</div></div></div>`).join(''):'<div class="muted small">Nenhum histórico aprovado ainda.</div>'}</section>
+    <section class="card"><h3 style="margin:0 0 12px;font-family:'Space Grotesk';font-size:15px">Histórico</h3>${histories.length?histories.map(h=>`<div class="entry-card" style="box-shadow:none;margin-bottom:10px"><div class="between"><div>${nickChipHTML(h.author)} postou um <b style="color:${h.category==='Positivo'?'var(--green)':h.category==='Negativo'?'var(--red)':'var(--blue)'}">histórico ${safe((h.category||'').toLowerCase())}</b></div><span class="small muted">${fmtDate(h.createdAt)}</span></div><div style="font-weight:800;margin:6px 0">Título: ${safe(h.title)}</div><div class="entry-author-box"><div class="entry-author-mini"><img src="${safe(h.authorImg||'Backprofile.jpg')}" onerror="this.src='Backprofile.jpg'">${nickChipHTML(h.author)}<span>${safe(h.authorRole||'')}</span></div><div><div><b class="small">Descrição:</b><div style="font-size:13px;margin:3px 0 6px;white-space:pre-line">${safe(h.description)}</div></div>${renderSourcesHTML(h.sources)}</div></div></div>`).join(''):'<div class="muted small">Nenhum histórico aprovado ainda.</div>'}</section>
     ${footerHTML()}`;
   if(r>=1) $('btnFigSet').onclick=()=>go('figureSettings');
   $('btnLikeFig').onclick=async()=>{ let nl=[...likes],nd=dislikes.filter(id=>id!==me.id); if(iLiked) nl=nl.filter(id=>id!==me.id); else nl.push(me.id); await updateDoc(doc(db,'figures',f.id),{likes:nl,dislikes:nd}); await refreshAll(); render(); };
@@ -919,7 +964,7 @@ function renderReqPage(m){
   const t=currentReqType, allowed=canPostType(t), byType=allRequests.filter(r=>r.type===t);
   m.innerHTML=`
     ${backBarHTML()}
-    <section class="card banner-card"><img src="Backbanner.jpg" class="profile-banner" style="max-height:155px"><div style="margin-top:12px;display:flex;align-items:center;gap:8px;font-weight:800;font-size:18px;font-family:'Space Grotesk'">${ICONS.clipboard} Requerimento</div><div class="small muted" style="margin-top:4px">Qualquer requerimento será registrado para avaliação de um membro do Setor de Inteligência.</div><div class="row" style="margin-top:12px"><span class="pill solid-pink" style="padding:8px 16px;font-size:13px">${REQ_ICONS[t]} ${t}</span>${rankOf(me)>=1?`<button class="btn alt sm" id="goSIPanelFromReq">${ICONS.shield} Painel do SI</button>`:''}</div></section>
+    <section class="card banner-card"><img src="Backbanner.jpg" class="profile-banner" style="max-height:165px"><div style="margin-top:12px;display:flex;align-items:center;gap:8px;font-weight:800;font-size:18px;font-family:'Space Grotesk'">${ICONS.clipboard} Requerimento</div><div class="small muted" style="margin-top:4px">Qualquer requerimento será registrado para avaliação de um membro do Setor de Inteligência.</div><div class="row" style="margin-top:12px"><span class="pill solid-pink" style="padding:8px 16px;font-size:13px">${REQ_ICONS[t]} ${t}</span>${rankOf(me)>=1?`<button class="btn alt sm" id="goSIPanelFromReq">${ICONS.shield} Painel do SI</button>`:''}</div></section>
     ${allowed?`<section class="card"><h3 style="margin:0 0 14px;font-family:'Space Grotesk'">Enviar Requerimento</h3><div class="field"><label>Seu nick:</label><div class="input-icon-wrap"><img src="${safe(me.profileImage||'Backprofile.jpg')}" onerror="this.src='Backprofile.jpg'"><input value="${safe(displayNick(me))}" readonly></div></div><div id="reqFormFields"></div><button class="btn" id="btnSubmitReq" style="width:100%;margin-top:8px">${ICONS.check} Enviar requerimento</button></section>`:`<section class="card"><div class="muted small">Seu cargo (${roleLabelFromRank(rankOf(me))}) não pode publicar <b>${t}</b>, mas você pode acompanhar a lista abaixo.</div></section>`}
     <section class="card"><h3 style="margin:0 0 10px;font-family:'Space Grotesk'">Pendentes</h3>${renderReqCards(byType.filter(r=>r.status==='pending'),false)}</section>
     <section class="card"><h3 style="margin:0 0 10px;font-family:'Space Grotesk';color:var(--green)">Aprovados</h3>${renderReqCards(byType.filter(r=>r.status==='approved'),false)}</section>
@@ -935,7 +980,7 @@ function setupReqForm(t){
     box.innerHTML=`<div class="field"><label>Nome da figura pública:</label><input class="input" id="rSubject" placeholder="Ex: Lula"></div><div class="field"><label>Categoria:</label><select id="rCategory">${['Política','Influenciador','Jogador','Ator','Empresário','Outros'].map(c=>`<option>${c}</option>`).join('')}</select></div><div class="field"><label>Biografia:</label><textarea id="rDesc"></textarea></div><div class="field"><div class="between"><label>Adicionais (opcional):</label><button type="button" class="btn alt sm" id="addExRow">${ICONS.plus}</button></div><div id="exRows"></div></div>`;
     $('addExRow').onclick=()=>{ const d=document.createElement('div'); d.className='row'; d.style.marginTop='6px'; d.innerHTML=`<input class="input ex-item" style="flex:1" placeholder="Adicional..."><button type="button" class="icon-btn">−</button>`; d.querySelector('button').onclick=()=>d.remove(); $('exRows').appendChild(d); };
   }else if(t==='Histórico'){
-    box.innerHTML=`<div class="field"><label>Envolvido (figura pública cadastrada):</label><input class="input" id="rSubject" autocomplete="off"><div id="rSuggest" class="suggest hide"></div></div><div class="field"><label>Título:</label><input class="input" id="rTitle"></div><div class="field"><label>Modalidade:</label><select id="rCategory"><option>Positivo</option><option>Negativo</option><option>Informativo</option></select></div><div class="field"><label>Descrição:</label><textarea id="rDesc"></textarea></div><div class="field"><label>Fontes:</label><textarea id="rSources"></textarea></div>`;
+    box.innerHTML=`<div class="field"><label>Envolvido (figura pública cadastrada):</label><input class="input" id="rSubject" autocomplete="off"><div id="rSuggest" class="suggest hide"></div></div><div class="field"><label>Título:</label><input class="input" id="rTitle"></div><div class="field"><label>Modalidade:</label><select id="rCategory"><option>Positivo</option><option>Negativo</option><option>Informativo</option></select></div><div class="field"><label>Descrição:</label><textarea id="rDesc"></textarea></div><div class="field"><label>Fontes (1 por linha):</label><textarea id="rSources" placeholder="https://exemplo.com/1&#10;https://exemplo.com/2"></textarea></div>`;
     bindFormSuggest('figure');
   }else{
     const needRole=t==='Promoção'||t==='Rebaixamento';
@@ -953,8 +998,9 @@ function setupReqForm(t){
       if(!target) return toast('Usuário não encontrado.');
       if(!canActOnTarget(t,target)) return toast('Sem permissão hierárquica para este usuário.');
     }
+    const sourcesRaw = ($('rSources')?.value||'').split(/\r?\n/).map(s=>s.trim()).filter(Boolean).join('\n');
     try{
-      await addDoc(collection(db,'requests'),{type:t,author:displayNick(me),authorId:me.id,authorRole:roleLabelFromRank(rankOf(me)),authorImg:me.profileImage||'Backprofile.jpg',subject,title:($('rTitle')?.value||'').trim(),category:$('rCategory')?.value||'',description,sources:($('rSources')?.value||'').trim(),extras:[...document.querySelectorAll('.ex-item')].map(i=>i.value.trim()).filter(Boolean),oldRole:target?.role||'',newRole:$('rRole')?.value||'',siNote:'',status:'pending',createdAt:serverTimestamp()});
+      await addDoc(collection(db,'requests'),{type:t,author:displayNick(me),authorId:me.id,authorRole:roleLabelFromRank(rankOf(me)),authorImg:me.profileImage||'Backprofile.jpg',subject,title:($('rTitle')?.value||'').trim(),category:$('rCategory')?.value||'',description,sources:sourcesRaw,extras:[...document.querySelectorAll('.ex-item')].map(i=>i.value.trim()).filter(Boolean),oldRole:target?.role||'',newRole:$('rRole')?.value||'',siNote:'',status:'pending',createdAt:serverTimestamp()});
       toast('Requerimento enviado para análise!'); await refreshAll(); render();
     }catch(e){ toast('Erro ao enviar: '+e.message); }
   };
@@ -1004,7 +1050,7 @@ function openEditReqModal(req){
     ${(isHist||isCad)?`<div class="field"><label>Categoria / Modalidade:</label><input class="input" id="edReqCat" value="${safe(req.category||'')}"></div>`:''}
     ${isRoleType?`<div class="field"><label>Função:</label><select id="edReqRole">${[['member','Membro'],['si','Setor de Inteligência'],['moderator','Moderador'],['admin','Administrador'],['founder','Fundador']].map(([v,l])=>`<option value="${v}" ${req.newRole===v?'selected':''}>${l}</option>`).join('')}</select></div>`:''}
     <div class="field"><label>Motivo / Descrição:</label><textarea id="edReqDesc">${safe(req.description||'')}</textarea></div>
-    ${isHist?`<div class="field"><label>Fontes:</label><textarea id="edReqSrc">${safe(req.sources||'')}</textarea></div>`:''}
+    ${isHist?`<div class="field"><label>Fontes (1 por linha):</label><textarea id="edReqSrc">${safe(req.sources||'')}</textarea></div>`:''}
     <div class="field"><label>Observações do SI:</label><input class="input" id="edReqNote" value="${safe(req.siNote||'')}"></div>
     <div class="row" style="justify-content:flex-end;margin-top:12px"><button class="btn alt" id="edReqC">Cancelar</button><button class="btn" id="edReqS">Salvar alterações</button></div>
   </div></div>`;
@@ -1016,7 +1062,7 @@ function openEditReqModal(req){
       description: $('edReqDesc').value.trim(),
       siNote: $('edReqNote').value.trim()
     };
-    if(isHist){ upd.title = $('edReqTitle').value.trim(); upd.sources = $('edReqSrc').value.trim(); }
+    if(isHist){ upd.title = $('edReqTitle').value.trim(); upd.sources = $('edReqSrc').value.split(/\r?\n/).map(s=>s.trim()).filter(Boolean).join('\n'); }
     if(isHist||isCad) upd.category = $('edReqCat').value.trim();
     if(isRoleType) upd.newRole = $('edReqRole').value;
     await updateDoc(doc(db,'requests',req.id), upd);
@@ -1036,6 +1082,7 @@ function renderReqCards(list,isSI){
     ${x.title?`<div class="field"><label>Título:</label><div class="input-icon-wrap"><input value="${safe(x.title)}" readonly></div></div>`:''}
     ${x.newRole?`<div class="field"><label>Função:</label><div class="input-icon-wrap"><input value="${safe(roleLabelFromRank(ROLE_ORDER[x.newRole]??0))}" readonly></div></div>`:''}
     <div class="field"><label>Motivo / Descrição:</label><textarea readonly>${safe(x.description||'')}</textarea></div>
+    ${x.sources?`<div class="field"><label>Fontes:</label><textarea readonly>${safe(x.sources||'')}</textarea></div>`:''}
     ${x.siNote?`<div class="field"><label>Observações do SI:</label><div class="input" style="background:var(--amber-soft);border-color:transparent">${safe(x.siNote)}</div></div>`:''}
     ${x.reviewer?`<div class="small muted" style="margin-bottom:8px">Analisado por ${nickChipHTML(x.reviewer)} &nbsp; ${fmtDate(x.reviewedAt)}</div>`:''}
     ${isSI&&x.status==='pending'?`<div class="field"><label>${ICONS.shield} Observações do SI (opcional):</label><input class="input" id="note_${x.id}" value="${safe(x.siNote||'')}"></div><div class="row"><button class="btn green sm" data-act="approved" data-id="${x.id}">${ICONS.check} Aprovar</button><button class="btn red sm" data-act="rejected" data-id="${x.id}">${ICONS.x} Reprovar</button>${canDelete?`<button class="btn alt sm" data-act="delete" data-id="${x.id}">${ICONS.trash} Apagar</button>`:''}</div>`:''}
@@ -1047,10 +1094,12 @@ function renderSIPanel(m){
   const list=allRequests.filter(r=>r.type===siTab);
   m.innerHTML=`
     ${backBarHTML()}
-    <section class="card banner-card"><img src="Backbanner.jpg" class="profile-banner" style="max-height:155px"><div class="req-header-grid">${REQ_TYPES.map(t=>`<button class="req-tab-btn ${siTab===t?'active':''}" data-sitab="${t}">${REQ_ICONS[t]} ${t}</button>`).join('')}</div></section>
+    <section class="card banner-card"><img src="Backbanner.jpg" class="profile-banner" style="max-height:165px"><div class="req-header-grid">${REQ_TYPES.map(t=>`<button class="req-tab-btn ${siTab===t?'active':''}" data-sitab="${t}">${REQ_ICONS[t]} ${t}</button>`).join('')}</div></section>
     <section class="card"><div class="between" style="margin-bottom:12px"><div style="display:flex;align-items:center;gap:8px;font-weight:800;font-size:16px">${REQ_ICONS[siTab]} ${siTab}</div><span class="pill amber"><span class="dot"></span> ${list.filter(r=>r.status==='pending').length} Pendentes</span></div>${renderReqCards(list.filter(r=>r.status==='pending'),true)}</section>
-    <section class="card"><h3 style="margin:0 0 10px;font-family:'Space Grotesk';color:var(--green)">Aprovados</h3>${renderReqCards(list.filter(r=>r.status==='approved'),true)}</section>
-    <section class="card"><h3 style="margin:0 0 10px;font-family:'Space Grotesk';color:var(--red)">Reprovados</h3>${renderReqCards(list.filter(r=>r.status==='rejected'),true)}</section>
+    <div class="home-split" style="grid-template-columns:repeat(auto-fit,minmax(320px,1fr))">
+      <section class="card" style="margin-bottom:0"><h3 style="margin:0 0 10px;font-family:'Space Grotesk';color:var(--green)">Aprovados</h3>${renderReqCards(list.filter(r=>r.status==='approved'),true)}</section>
+      <section class="card" style="margin-bottom:0"><h3 style="margin:0 0 10px;font-family:'Space Grotesk';color:var(--red)">Reprovados</h3>${renderReqCards(list.filter(r=>r.status==='rejected'),true)}</section>
+    </div>
     ${footerHTML()}`;
   m.querySelectorAll('[data-sitab]').forEach(b=>b.onclick=()=>{ siTab=b.dataset.sitab; sessionStorage.setItem('archiva-si-tab',siTab); render(); });
   m.querySelectorAll('[data-toggle-ed]').forEach(b=>b.onclick=()=>$('edbox_'+b.dataset.toggleEd).classList.toggle('hide'));
@@ -1058,20 +1107,57 @@ function renderSIPanel(m){
   m.querySelectorAll('[data-act]').forEach(b=>b.onclick=()=>{
     const id=b.dataset.id, act=b.dataset.act, req=allRequests.find(x=>x.id===id), note=($('note_'+id)?.value||'').trim();
     confirmModal('Confirmar ação',`Deseja ${act==='approved'?'aprovar':act==='rejected'?'reprovar':'apagar'} este requerimento?`,async()=>{
+      const meta = { targetPage:'req', targetReqType:req.type };
       if(act==='delete'){
         await deleteDoc(doc(db,'requests',id));
-        await pushNotification(req.authorId,`Seu requerimento foi apagado pelo Setor de Inteligência (${displayNick(me)}).`);
+        await pushNotification(req.authorId,`Seu requerimento de ${req.type} foi apagado pelo Setor de Inteligência (${displayNick(me)}).`,meta);
       }else{
         await updateDoc(doc(db,'requests',id),{status:act,siNote:note,reviewer:displayNick(me),reviewedAt:serverTimestamp()});
         await applyRequestEffect(req,act);
-        await pushNotification(req.authorId,`Seu requerimento foi ${act==='approved'?'aprovado':'reprovado'} pelo Setor de Inteligência (${displayNick(me)}).`);
+        if(req.type==='Cadastro' && act==='approved'){
+          const fig = findFigureByName(req.subject);
+          if(fig){ meta.targetPage='figure'; meta.targetFigureId=fig.id; }
+        }else if(['Promoção','Advertência','Rebaixamento','Banimento'].includes(req.type)){
+          const usr = findUserByNick(req.subject);
+          if(usr){ meta.targetPage='user'; meta.targetUserId=usr.id; }
+        }
+        await pushNotification(req.authorId,`Seu requerimento de ${req.type} foi ${act==='approved'?'aprovado':'reprovado'} pelo Setor de Inteligência (${displayNick(me)}).`,meta);
       }
       toast('Ação concluída!'); await refreshAll(); render();
     },act==='delete'?'Apagar':'Confirmar',act!=='approved');
   });
 }
 
-async function pushNotification(userId,text){ if(!userId) return; const u=allUsers.find(x=>x.id===userId); if(!u) return; const notifs=[...(u.notifications||[]),{text,date:nowStr(),read:false}].slice(-25); await updateDoc(doc(db,'profiles',userId),{notifications:notifs}).catch(()=>{}); }
+async function pushNotification(userId,text,meta={}){
+  if(!userId) return;
+  const u=allUsers.find(x=>x.id===userId);
+  if(!u) return;
+  const item = { text, date:nowStr(), read:false, ...meta };
+  const notifs=[...(u.notifications||[]),item].slice(-25);
+  await updateDoc(doc(db,'profiles',userId),{notifications:notifs}).catch(()=>{});
+}
+
+function navigateNotification(n){
+  if(!n) return;
+  if(n.targetPage==='figure' && n.targetFigureId){
+    viewingFigure = n.targetFigureId;
+    sessionStorage.setItem('archiva-view-fig', viewingFigure);
+    go('figure');
+    return;
+  }
+  if(n.targetPage==='user' && n.targetUserId){
+    viewingUser = n.targetUserId;
+    sessionStorage.setItem('archiva-view-user', viewingUser);
+    go('user');
+    return;
+  }
+  if(n.targetPage==='req'){
+    if(n.targetReqType){ currentReqType = n.targetReqType; sessionStorage.setItem('archiva-req-type', currentReqType); }
+    go('req');
+    return;
+  }
+  if(n.targetPage){ go(n.targetPage); }
+}
 
 async function applyRequestEffect(req,status){
   if(req.type==='Cadastro'){
@@ -1114,26 +1200,26 @@ function renderAdminPanel(m){
 
 async function openNotificationsModal(){
   const list=me?.notifications||[];
-  $('modalRoot').innerHTML=`<div class="modal-back"><div class="modal"><div class="between" style="margin-bottom:10px"><h3 style="margin:0;font-family:'Space Grotesk'">Notificações</h3><button class="btn alt sm" id="closeN">Fechar</button></div>${list.length?[...list].reverse().map(n=>`<div style="padding:9px 0;border-bottom:1px solid var(--line);font-size:13px">${safe(n.text)}<div class="small muted">${safe(n.date||'')}</div></div>`).join(''):'<div class="muted small">Nenhuma notificação.</div>'}</div></div>`;
+  const ordered=[...list].map((n,idx)=>({...n,_idx:idx})).reverse();
+  $('modalRoot').innerHTML=`<div class="modal-back"><div class="modal"><div class="between" style="margin-bottom:10px"><h3 style="margin:0;font-family:'Space Grotesk'">Notificações (${list.length})</h3><button class="btn alt sm" id="closeN">Fechar</button></div>${ordered.length?ordered.map(n=>`<div class="notif-item ${n.read?'':'unread'}" data-nidx="${n._idx}"><div style="font-size:13px;font-weight:${n.read?'600':'800'}">${safe(n.text)}</div><div class="between small muted" style="margin-top:4px"><span>${safe(n.date||'')}</span>${n.targetPage?'<span style="color:var(--pink);font-weight:700">Abrir página →</span>':''}</div></div>`).join(''):'<div class="muted small">Nenhuma notificação.</div>'}</div></div>`;
   $('closeN').onclick=()=>$('modalRoot').innerHTML='';
-  if(list.some(n=>!n.read)){ const readList=list.map(n=>({...n,read:true})); me.notifications=readList; $('notifDot').classList.add('hide'); await updateDoc(doc(db,'profiles',me.id),{notifications:readList}).catch(()=>{}); }
+  $('modalRoot').querySelectorAll('[data-nidx]').forEach(el=>{
+    el.onclick=()=>{
+      const item = list[Number(el.dataset.nidx)];
+      $('modalRoot').innerHTML='';
+      if(item) navigateNotification(item);
+    };
+  });
+  if(list.some(n=>!n.read)){ const readList=list.map(n=>({...n,read:true})); me.notifications=readList; updateHeaderUser(); await updateDoc(doc(db,'profiles',me.id),{notifications:readList}).catch(()=>{}); }
 }
 
 $('openDrawer').innerHTML=ICONS.menu; $('notifIconSlot').innerHTML=ICONS.bell; $('searchIconSlot').innerHTML=ICONS.search; $('toggleLoginPass').innerHTML=ICONS.eye;
-$('topUserChev').innerHTML=ICONS.chevron; $('topUserChevMob').innerHTML=ICONS.chevron;
+$('topUserChev').innerHTML=ICONS.chevron;
 $('dropProfile').innerHTML=`${ICONS.user}<span>Meu perfil</span>`;
 $('dropSettings').innerHTML=`${ICONS.gear}<span>Configurações</span>`;
 $('dropLogout').innerHTML=`${ICONS.logout}<span>Sair da conta</span>`;
 $('btnLogout').innerHTML=`${ICONS.logout}<span>Sair</span>`; $('bnavMenu').innerHTML=`${ICONS.menu}<span>Menu</span>`; $('bnavHome').innerHTML=`${ICONS.home}<span>Início</span>`; $('bnavProfile').innerHTML=`${ICONS.user}<span>Perfil</span>`;
 applyTheme(); detectClientNet();
-
-const syncUserChev = () => {
-  const mob = window.innerWidth <= 600;
-  $('topUserChev').style.display = mob ? 'none' : 'inline-flex';
-  $('topUserChevMob').style.display = mob ? 'inline-flex' : 'none';
-};
-syncUserChev();
-window.addEventListener('resize', syncUserChev, {passive:true});
 
 $('themeBtn').onclick=toggleTheme; $('authThemeBtn').onclick=toggleTheme;
 $('openDrawer').onclick=openDrawer; $('drawerBack').onclick=closeDrawer; $('bnavMenu').onclick=openDrawer;
@@ -1156,7 +1242,6 @@ $('goRegister').onclick=()=>{ $('loginCard').classList.add('hide'); $('registerC
 $('goLogin').onclick=()=>{ $('registerCard').classList.add('hide'); $('loginCard').classList.remove('hide'); };
 $('btnLogin').onclick=handleLogin; $('btnRegister').onclick=handleRegister;
 $('notifBtn').onclick=openNotificationsModal;
-$('pushBanner').onclick=()=>{ $('pushBanner').classList.remove('show'); openNotificationsModal(); };
 
 bindSearch('top',$('topSearchInput'),$('topSearchDrop'),$('searchChipSlot'),true);
 document.addEventListener('click',e=>{
