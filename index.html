@@ -168,7 +168,7 @@ main{max-width:1180px;margin:0 auto;padding:20px 18px 96px}
 .profile-top{display:flex;align-items:center;gap:14px;margin-top:-32px;padding:0 12px;flex-wrap:wrap}
 .profile-avatar{width:88px;height:88px;border-radius:50%;object-fit:cover;border:3.5px solid var(--pink);background:var(--panel);flex-shrink:0}
 .profile-info-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding-top:34px;flex:1;min-width:0}
-.nick-pill{background:var(--pink);color:#fff;font-weight:800;font-size:14.5px;padding:5px 15px;border-radius:999px;display:inline-flex;align-items:center;gap:6px}
+.nick-pill{background:var(--pink);color:#fff;font-weight:800;font-size:14.5px;padding:5px 15px;border-radius:999px;display:inline-flex;align-items:center;gap:6px;flex-wrap:wrap;max-width:100%;overflow-wrap:anywhere}
 .profile-meta-line{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;font-size:12px;color:var(--muted)}
 .profile-meta-item{display:inline-flex;align-items:center;gap:5px;line-height:1.2}
 .follow-stat-btn{border:0;background:transparent;padding:0;color:var(--ink);font-size:13px;font-weight:700;display:inline-flex;align-items:center;gap:4px}
@@ -205,6 +205,7 @@ main{max-width:1180px;margin:0 auto;padding:20px 18px 96px}
 .social-level-fill{height:100%;border-radius:999px;background:linear-gradient(90deg,var(--pink),var(--violet));transition:width .25s ease}
 .social-share-box{margin-top:8px;padding:11px 12px;border-radius:14px;background:var(--panel2);border:1px dashed var(--line)}
 .social-share-label{font-size:11.5px;font-weight:800;color:var(--pink);margin-bottom:6px;display:flex;align-items:center;gap:5px}
+.user-level-badge{display:inline-flex;align-items:center;gap:3px;font-size:10px;font-weight:900;line-height:1;padding:3px 6px;border-radius:999px;vertical-align:middle;white-space:nowrap;margin-left:3px}.lvl-gray{background:#e5e7eb;color:#4b5563}.lvl-yellow{background:#fef3c7;color:#92400e}.lvl-green{background:#dcfce7;color:#166534}.lvl-blue{background:#dbeafe;color:#1e40af}.lvl-god{color:#fff;background:linear-gradient(90deg,#ff315a,#ff9f1c,#e8e52c,#22c55e,#2799ff,#a855f7,#ff315a);background-size:300% 100%;animation:godRGB 3s linear infinite}@keyframes godRGB{to{background-position:300% 0}}.nick-link{max-width:100%;white-space:normal;overflow-wrap:anywhere;line-height:1.35}.social-composer-tools{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}.social-poll-box{margin-top:10px;padding:12px;border:1px solid var(--line);border-radius:14px;background:var(--panel2)}.social-poll-option{display:flex;align-items:center;gap:8px;width:100%;text-align:left;margin-top:7px;padding:9px 10px;border:1px solid var(--line);border-radius:10px;background:var(--panel);color:var(--ink)}.social-poll-option:disabled{opacity:.8}.relationship-chip{display:inline-flex;align-items:center;gap:5px;border:1px solid var(--line);background:var(--panel2);border-radius:999px;padding:4px 8px;font-size:11px;font-weight:800;white-space:nowrap}.social-system-post{border-color:rgba(217,54,145,.3);background:linear-gradient(135deg,var(--panel),var(--violet-soft))}
 
 /* Requests & SI & History */
 .banner-card{padding:12px}
@@ -515,10 +516,11 @@ table.data th{color:var(--muted);font-size:10.5px;text-transform:uppercase;lette
 .si-status-chip.approved{background:var(--green-soft);color:var(--green)}
 .si-status-chip.rejected{background:var(--red-soft);color:var(--red)}
 .social-carousel{overflow:hidden;width:100%;position:relative}
-.social-carousel-track{display:flex;width:max-content;gap:12px;animation:socialLoop 34s linear infinite}
-.social-carousel:hover .social-carousel-track{animation-play-state:paused}
-.social-carousel-item{width:min(300px,78vw);flex:0 0 auto;border:1px solid var(--line);border-radius:14px;background:var(--panel2);padding:12px;white-space:normal}
-@keyframes socialLoop{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+.social-carousel-track{display:flex;transition:transform .68s cubic-bezier(.22,.75,.25,1);will-change:transform}
+.social-carousel-item{width:100%;flex:0 0 100%;min-width:0;border:1px solid var(--line);border-radius:14px;background:var(--panel2);padding:14px;white-space:normal}
+.social-carousel-dots{display:flex;justify-content:center;gap:7px;margin-top:10px}
+.social-carousel-dot{width:8px;height:8px;padding:0;border:0;border-radius:50%;background:var(--line);transition:all .2s}
+.social-carousel-dot.active{width:22px;border-radius:99px;background:var(--pink)}
 @media(max-width:760px){
  .badge-catalog-grid{grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:8px}
  .badge-catalog-card{padding:6px;gap:7px}
@@ -757,16 +759,6 @@ body.dark .table-wrap{border-color:var(--line)}
   .badge-catalog-title{font-size:13px;line-height:1.3}
   .badge-catalog-meta .pill{font-size:11px;padding:5px 8px}
 }
-
-
-/* Correção: fundo do documento acompanha o tema escuro em todas as telas. */
-html.dark,
-html.dark body {
-  background-color: #0c0b10 !important;
-  color-scheme: dark;
-}
-html.dark body { background: var(--bg) !important; }
-
 </style>
 </head>
 <body>
@@ -889,7 +881,7 @@ import {
 } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
 import {
   getFirestore, doc, getDoc, setDoc, addDoc, updateDoc, deleteDoc,
-  collection, getDocs, query, orderBy, serverTimestamp
+  collection, getDocs, query, orderBy, serverTimestamp, increment
 } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
 
 const firebaseConfig = {
@@ -970,7 +962,8 @@ const SOCIAL_LEVEL_TITLES = {
   2: 'Introvertido',
   3: 'Extrovertido',
   4: 'Tagarela',
-  5: 'Papagaio'
+  5: 'Papagaio',
+  999: 'God'
 };
 
 const ROUTE_TO_PAGE = {
@@ -989,7 +982,7 @@ const PAGE_TO_ROUTE = {
 let authUser = null, me = null, registeringNow = false;
 let allUsers = [], allFigures = [], allRequests = [], allAnnouncements = [], allHandouts = [];
 let allForumTopics = [], allForumThreads = [], allForumComments = [];
-let allSocialPosts = [], allSocialComments = [], allBadges = [];
+let allSocialPosts = [], allSocialComments = [], allBadges = [], allUserRelationships = [];
 let siteBanners = { socialBanner: 'Backbanner.jpg', badgesBanner: 'Backbanner.jpg' };
 
 let currentPage = 'home', previousPage = 'home';
@@ -1015,6 +1008,7 @@ let clientNet = {
   device:'Desconhecido', browser:'Desconhecido', rawUa:navigator.userAgent.slice(0,120)
 };
 let activeTimer = null, seenNotifCount = 0;
+let socialCarouselIndex = 0, socialCarouselTimer = null;
 
 const $ = id => document.getElementById(id);
 const safe = s => String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -1065,7 +1059,8 @@ function getSocialStatsForUser(userId){
   const currentFloor = (level - 1) * 50;
   const progressInLevel = level >= 5 ? 50 : (points - currentFloor);
   const pct = level >= 5 ? 100 : Math.min(100, Math.round((progressInLevel / 50) * 100));
-  const shownLevel = profile && profile.manualLevel!==undefined && profile.manualLevel!==null && Number.isFinite(Number(profile.manualLevel)) ? Math.max(1,Number(profile.manualLevel)) : level;
+  const manual = Number(profile?.manualLevel);
+  const shownLevel = manual===999 ? 999 : level;
   return { ownPostsCount, points, level:shownLevel, title:SOCIAL_LEVEL_TITLES[shownLevel]||title, progressInLevel, pct };
 }
 
@@ -1382,16 +1377,23 @@ function findFigureByName(name){
   const clean = String(name).trim().toLowerCase();
   return allFigures.find(f=>f.approved!==false && (f.name||'').trim().toLowerCase()===clean) || null;
 }
+function levelBadgeHTML(user){
+  if(!user) return '';
+  const st=getSocialStatsForUser(user.id), n=Number(st.level)||1;
+  const meta={1:['Antissocial','🤐','lvl-gray'],2:['Introvertido','😐','lvl-gray'],3:['Extrovertido','😄','lvl-yellow'],4:['Tagarela','🥳','lvl-green'],5:['Papagaio','🦜','lvl-blue'],999:['God','🔥🎖','lvl-god']}[n]||['Antissocial','🤐','lvl-gray'];
+  return `<span class="user-level-badge ${meta[2]}" title="Nível ${n} • ${meta[0]}">${meta[1]} <span>N${n}</span></span>`;
+}
 function nickDisplayHTML(user){
   if(!user) return '';
-  return `${safe(displayNick(user))}${rankOf(user)>=3&&user.adminBadgeEnabled?'<span class="admin-crown"> 👑</span>':''}`;
+  return `${safe(displayNick(user))}${rankOf(user)>=3&&user.adminBadgeEnabled?'<span class="admin-crown"> 👑</span>':''}${levelBadgeHTML(user)}`;
 }
 function nickChipHTML(nick, extraClass=''){
   const u = findUserByNick(nick);
   const label = u ? displayNick(u) : String(nick||'');
   const crown = u && rankOf(u)>=3 && u.adminBadgeEnabled ? '<span class="admin-crown"> 👑</span>' : '';
+  const level = u ? levelBadgeHTML(u) : '';
   if(!u) return `<b>${safe(label)}</b>`;
-  return `<button type="button" class="nick-link ${extraClass}" data-open-user="${u.id}">${safe(label)}${crown}</button>`;
+  return `<button type="button" class="nick-link ${extraClass}" data-open-user="${u.id}">${safe(label)}${crown}${level}</button>`;
 }
 function figureHTML(name){
   const f = findFigureByName(name);
@@ -1460,9 +1462,6 @@ function sealsHTML(u){
 function applyTheme(){
   const dark = localStorage.getItem('archiva-theme')==='dark';
   document.body.classList.toggle('dark',dark);
-  // Mantém também o fundo da página inteira no mesmo tema,
-  // evitando faixas claras nas bordas e no overscroll mobile.
-  document.documentElement.classList.toggle('dark',dark);
   $('themeBtn').innerHTML = dark?ICONS.sun:ICONS.moon;
   $('authThemeBtn').innerHTML = dark?ICONS.sun:ICONS.moon;
 }
@@ -1470,7 +1469,7 @@ function toggleTheme(){ localStorage.setItem('archiva-theme',localStorage.getIte
 
 async function refreshAll(){
   try{
-    const [uS,fS,rS,aS,hS,ftS,fthS,fcS,spS,scS,bS,cfgSnap] = await Promise.all([
+    const [uS,fS,rS,aS,hS,ftS,fthS,fcS,spS,scS,bS,relS,cfgSnap] = await Promise.all([
       getDocs(collection(db,'profiles')),
       getDocs(collection(db,'figures')),
       getDocs(query(collection(db,'requests'),orderBy('createdAt','desc'))),
@@ -1482,6 +1481,7 @@ async function refreshAll(){
       getDocs(collection(db,'social_posts')).catch(()=>({docs:[]})),
       getDocs(collection(db,'social_comments')).catch(()=>({docs:[]})),
       getDocs(collection(db,'badges')).catch(()=>({docs:[]})),
+      getDocs(collection(db,'user_relationships')).catch(()=>({docs:[]})),
       getDoc(doc(db,'site_config','banners')).catch(()=>null)
     ]);
     allUsers = uS.docs.map(d=>({id:d.id,...d.data()}));
@@ -1501,6 +1501,7 @@ async function refreshAll(){
     allSocialPosts = (spS.docs || []).map(d=>({id:d.id,...d.data()})).sort((a,b)=>tsMillis(b.createdAt)-tsMillis(a.createdAt));
     allSocialComments = (scS.docs || []).map(d=>({id:d.id,...d.data()})).sort((a,b)=>tsMillis(a.createdAt)-tsMillis(b.createdAt));
     allBadges = (bS.docs || []).map(d=>({id:d.id,...d.data()})).sort((a,b)=>tsMillis(b.createdAt)-tsMillis(a.createdAt));
+    allUserRelationships = (relS.docs || []).map(d=>({id:d.id,...d.data()})).sort((a,b)=>tsMillis(b.createdAt)-tsMillis(a.createdAt));
     if(cfgSnap?.exists()){
       const cd = cfgSnap.data();
       siteBanners = {
@@ -1848,7 +1849,7 @@ function renderSocialPage(m){
             <div class="small muted">${stats.points} pontos (${stats.ownPostsCount} postagem(ns) originais • +10 pts por postagem)</div>
           </div>
         </div>
-        <span class="pill solid-pink">${stats.level >= 5 ? 'Nível Máximo (5/5)' : `${stats.progressInLevel}/50 pts p/ Nível ${stats.level+1}`}</span>
+        <span class="pill solid-pink">${stats.level === 999 ? 'Nível especial' : (stats.level >= 5 ? 'Nível Máximo (5/5)' : `${stats.progressInLevel}/50 pts p/ Nível ${stats.level+1}`)}</span>
       </div>
       <div class="social-level-bar"><div class="social-level-fill" style="width:${stats.pct}%"></div></div>
     </section>
@@ -1857,12 +1858,14 @@ function renderSocialPage(m){
       <div class="field">
         <label>Qual é a boa, ${safe(plainNick(me))}?</label>
         <textarea id="socialPostInput" style="min-height:82px" placeholder="Escreva uma postagem para o mural..."></textarea>
+        <div class="social-composer-tools"><button type="button" class="btn alt sm" id="btnAddPoll">＋ Criar enquete</button><button type="button" class="btn alt sm" id="btnSocialRelationship">♡ Solicitar vínculo</button></div><div id="socialPollComposer"></div>
         <div class="row" style="justify-content:flex-end;margin-top:8px">
           <button class="btn sm" id="btnPublishSocial">${ICONS.send} Publicar</button>
         </div>
       </div>
     </section>
 
+    ${allUserRelationships.filter(r=>r.toId===me.id&&r.status==='pending').length?`<section class="card"><h3 style="margin:0 0 10px;font-family:'Space Grotesk'">Solicitações de vínculo</h3>${allUserRelationships.filter(r=>r.toId===me.id&&r.status==='pending').map(r=>`<div class="entry-card" style="box-shadow:none"><div>${nickChipHTML(r.fromNick)} solicitou <span class="relationship-chip">${safe(r.type)}</span></div><div class="row" style="margin-top:8px"><button class="btn green sm" data-rel-accept="${r.id}">Aceitar</button><button class="btn alt sm" data-rel-reject="${r.id}">Recusar</button></div></div>`).join('')}</section>`:''}
     <section class="card">
       <div class="between" style="margin-bottom:12px">
         <h3 style="margin:0;font-family:'Space Grotesk'">Postagens (${filtered.length})</h3>
@@ -1879,7 +1882,8 @@ function renderSocialPage(m){
   if($('btnEditSocialBanner')) $('btnEditSocialBanner').onclick = () => openBannerEditorModal('social');
   $('btnPublishSocial').onclick = async()=>{
     const text = $('socialPostInput').value.trim();
-    if(!text) return toast('Escreva algo antes de publicar.');
+    const poll = $('socialPollComposer')?.querySelector('[data-poll-ready]') ? window.__archivaPollDraft : null;
+    if(!text && !poll) return toast('Escreva algo ou adicione uma enquete.');
     try {
       const docRef = await addDoc(collection(db,'social_posts'), {
         text,
@@ -1888,6 +1892,7 @@ function renderSocialPage(m){
         likes: [],
         dislikes: [],
         sharesCount: 0,
+        ...(poll ? { poll: { question: poll.question, options: poll.options }, pollVotes: {} } : {}),
         author: displayNick(me),
         authorId: me.id,
         authorRole: roleLabelFromRank(rankOf(me)),
@@ -1895,6 +1900,7 @@ function renderSocialPage(m){
         createdAt: serverTimestamp()
       });
       await notifyFollowers(me, `${plainNick(me)} postou no Social.`, 'social', docRef.id);
+      window.__archivaPollDraft = null;
       toast('Postagem publicada! +10 pontos.');
       await refreshAll();
       render();
@@ -1902,6 +1908,17 @@ function renderSocialPage(m){
       console.error('Erro ao publicar no Social:', e);
       toast('Não foi possível publicar: ' + (e.code || e.message || 'erro desconhecido'));
     }
+  };
+  $('btnSocialRelationship').onclick=()=>{
+    const candidates=allUsers.filter(u=>u.id!==me.id&&u.approved&&u.status!=='banned');
+    $('modalRoot').innerHTML=`<div class="modal-back"><div class="modal"><h3>Solicitar vínculo</h3><div class="field"><label>Usuário</label><select class="input" id="relTarget">${candidates.map(u=>`<option value="${u.id}">${safe(displayNick(u))}</option>`).join('')}</select></div><div class="field"><label>Tipo de vínculo</label><select class="input" id="relType"><option>Best 🫂</option><option>Crush 💘</option><option>Love 💍</option><option>Demo 👹</option></select></div><div class="row" style="justify-content:flex-end"><button class="btn alt" id="relCancel">Cancelar</button><button class="btn" id="relSend">Enviar solicitação</button></div></div></div>`;
+    $('relCancel').onclick=()=>$('modalRoot').innerHTML='';
+    $('relSend').onclick=async()=>{const targetId=$('relTarget').value,type=$('relType').value,target=allUsers.find(u=>u.id===targetId);if(!target)return; if(allUserRelationships.some(r=>r.status==='pending'&&r.type===type&&((r.fromId===me.id&&r.toId===targetId)||(r.fromId===targetId&&r.toId===me.id))))return toast('Já existe uma solicitação pendente entre vocês.');if(allUserRelationships.some(r=>r.status==='accepted'&&r.type===type&&((r.fromId===me.id&&r.toId===targetId)||(r.fromId===targetId&&r.toId===me.id))))return toast('Esse vínculo já existe.');try{await addDoc(collection(db,'user_relationships'),{fromId:me.id,toId:targetId,fromNick:displayNick(me),toNick:displayNick(target),type,status:'pending',createdAt:serverTimestamp()});await pushUserNotification(targetId,{text:`${plainNick(me)} solicitou o vínculo ${type}.`,targetPage:'user',targetId:me.id});$('modalRoot').innerHTML='';toast('Solicitação enviada!');await refreshAll();render();}catch(e){toast('Não foi possível solicitar: '+(e.code||e.message));}};
+  };
+  $('btnAddPoll').onclick=()=>{
+    $('socialPollComposer').innerHTML=`<div class="social-poll-box"><div class="field"><label>Pergunta da enquete</label><input class="input" id="pollQuestion" placeholder="O que você quer perguntar?"></div><div class="field"><label>Opções (2 a 5)</label><input class="input" id="pollOpt1" placeholder="Opção 1"><input class="input" id="pollOpt2" placeholder="Opção 2" style="margin-top:6px"><input class="input" id="pollOpt3" placeholder="Opção 3 (opcional)" style="margin-top:6px"><input class="input" id="pollOpt4" placeholder="Opção 4 (opcional)" style="margin-top:6px"><input class="input" id="pollOpt5" placeholder="Opção 5 (opcional)" style="margin-top:6px"></div><div class="row"><button class="btn sm" type="button" id="pollReady">Adicionar enquete</button><button class="btn alt sm" type="button" id="pollCancel">Cancelar</button></div></div>`;
+    $('pollReady').onclick=()=>{const question=$('pollQuestion').value.trim(),options=[1,2,3,4,5].map(i=>$('pollOpt'+i).value.trim()).filter(Boolean);if(!question||options.length<2||new Set(options).size!==options.length)return toast('Informe uma pergunta e pelo menos duas opções diferentes.');window.__archivaPollDraft={question,options};$('socialPollComposer').innerHTML='<div class="social-poll-box" data-poll-ready>Enquete pronta para publicação: '+safe(question)+' ('+options.length+' opções). <button class="btn alt sm" type="button" id="pollRemove">Remover</button></div>';$('pollRemove').onclick=()=>{window.__archivaPollDraft=null;$('socialPollComposer').innerHTML='';};};
+    $('pollCancel').onclick=()=>{$('socialPollComposer').innerHTML='';window.__archivaPollDraft=null;};
   };
   $('socialSearchInput').oninput = e => {
     socialSearchNick = e.target.value;
@@ -1911,8 +1928,23 @@ function renderSocialPage(m){
     const inp = $('socialSearchInput');
     if(inp){ inp.focus(); inp.setSelectionRange(pos, pos); }
   };
+  m.querySelectorAll('[data-rel-accept]').forEach(b=>b.onclick=()=>respondRelationship(b.dataset.relAccept,'accepted'));
+  m.querySelectorAll('[data-rel-reject]').forEach(b=>b.onclick=()=>respondRelationship(b.dataset.relReject,'rejected'));
   bindSocialCardEvents(m);
   m.querySelectorAll('[data-spage]').forEach(b=>b.onclick=()=>{ socialPage = Number(b.dataset.spage); render(); });
+}
+
+async function getSharedSourcePost(share){
+  if(share?.sharedPostId) return allSocialPosts.find(x=>x.id===share.sharedPostId)||null;
+  const snapshot=share?.sharedFrom;
+  if(!snapshot?.authorId) return null;
+  const matches=allSocialPosts.filter(x=>!x.isShare && x.authorId===snapshot.authorId && String(x.text||'')===String(snapshot.text||'') && fmtDate(x.createdAt)===String(snapshot.date||''));
+  return matches.length===1?matches[0]:null;
+}
+
+function respondRelationship(id,status){
+  const r=allUserRelationships.find(x=>x.id===id);if(!r||r.toId!==me.id||r.status!=='pending')return;
+  try{await updateDoc(doc(db,'user_relationships',id),{status,respondedAt:serverTimestamp()});if(status==='accepted'){const other=allUsers.find(u=>u.id===r.fromId);const post=await addDoc(collection(db,'social_posts'),{type:'relationship',text:`Novo vínculo formado: ${displayNick(other||{nick:r.fromNick})} (${r.type}) ${displayNick(me)}.`,relationshipId:id,relationshipType:r.type,relationshipFrom:r.fromId,relationshipTo:r.toId,isShare:false,likes:[],dislikes:[],sharesCount:0,author:displayNick(me),authorId:me.id,authorRole:roleLabelFromRank(rankOf(me)),authorImg:me.profileImage||'Backprofile.jpg',createdAt:serverTimestamp()});await notifyFollowers(me,`Novo vínculo formado no Social: ${r.fromNick} (${r.type}) ${displayNick(me)}.`,'social',post.id);await pushUserNotification(r.fromId,{text:`${plainNick(me)} aceitou seu vínculo ${r.type}!` ,targetPage:'user',targetId:me.id});}else{await pushUserNotification(r.fromId,{text:`${plainNick(me)} recusou a solicitação de vínculo ${r.type}.`,targetPage:'user',targetId:me.id});}toast(status==='accepted'?'Vínculo formado!':'Solicitação recusada.');await refreshAll();render();}catch(e){toast('Não foi possível responder: '+(e.code||e.message));}
 }
 
 function renderSocialPostCard(p){
@@ -1948,12 +1980,14 @@ function renderSocialPostCard(p){
 
     ${p.isShare && orig ? `
       <div style="font-weight:700;font-size:13px;margin-bottom:6px">${nickChipHTML(p.author)} compartilhou uma publicação</div>
+      ${p.text?`<div class="social-text" style="margin-bottom:8px">${safe(p.text)}</div>`:''}
       <div class="social-share-box">
         <div class="social-share-label">${ICONS.share} Publicação original de ${nickChipHTML(orig.author||'—')} • ${safe(orig.date||'')}</div>
         <div class="social-text" style="margin-top:0">${safe(orig.text||'')}</div>
       </div>
     ` : `<div class="social-text">${safe(p.text||'')}</div>`}
 
+    ${p.poll?`<div class="social-poll-box"><b>${safe(p.poll.question||'Enquete')}</b>${Object.entries(p.poll.options||[]).map(([i,opt])=>{const votes=p.pollVotes||{},count=Object.values(votes).filter(v=>Number(v)===Number(i)).length,total=Object.keys(votes).length,chosen=String(votes[me.id])===String(i);return `<button type="button" class="social-poll-option" data-poll-vote="${p.id}" data-poll-opt="${i}" ${votes[me.id]!==undefined?'disabled':''}><span>${chosen?'◉':'○'}</span><span style="flex:1">${safe(opt)}</span><b>${total?Math.round(count/total*100):0}%</b><span class="small muted">${count}</span></button>`;}).join('')}<div class="small muted" style="margin-top:7px">${Object.keys(p.pollVotes||{}).length} voto(s)${p.pollVotes?.[me.id]!==undefined?' • Seu voto foi registrado':''}</div></div>`:''}
     <div class="social-actions" style="margin-top:10px">
       <button type="button" class="social-act-btn ${iLiked?'active-like':''}" data-sp-like="${p.id}">${ICONS.thumbUp} ${likes.length}</button>
       <button type="button" class="social-act-btn ${iDisliked?'active-dislike':''}" data-sp-dislike="${p.id}">${ICONS.thumbDown} ${dislikes.length}</button>
@@ -2006,6 +2040,10 @@ function bindSocialCardEvents(m){
     const p = allSocialPosts.find(x=>x.id===b.dataset.spDel);
     if(!p || !canModSocial(p)) return;
     confirmModal('Apagar postagem','Deseja apagar esta postagem do Social?',async()=>{
+      if(p.isShare){
+        const source=getSharedSourcePost(p);
+        if(source && Number(source.sharesCount||0)>0) await updateDoc(doc(db,'social_posts',source.id),{sharesCount:increment(-1)});
+      }
       await deleteDoc(doc(db,'social_posts',p.id));
       toast('Postagem apagada.'); await refreshAll(); render();
     },'Apagar',true);
@@ -2030,27 +2068,15 @@ function bindSocialCardEvents(m){
     await updateDoc(doc(db,'social_posts',p.id),{likes:nl,dislikes:nd});
     await refreshAll(); render();
   });
-  m.querySelectorAll('[data-sp-share]').forEach(b=>b.onclick=async()=>{
+  m.querySelectorAll('[data-sp-share]').forEach(b=>b.onclick=()=>{
     const p = allSocialPosts.find(x=>x.id===b.dataset.spShare); if(!p) return;
     const orig = p.isShare && p.sharedFrom ? p.sharedFrom : { author:p.author, text:p.text, date:fmtDate(p.createdAt) };
     const origAuthorId = p.isShare && p.sharedFrom?.authorId ? p.sharedFrom.authorId : p.authorId;
-    const docRef = await addDoc(collection(db,'social_posts'),{
-      text:'',
-      isShare:true,
-      sharedFrom:{ ...orig, authorId: origAuthorId || p.authorId },
-      likes:[], dislikes:[], sharesCount:0,
-      author:displayNick(me), authorId:me.id, authorRole:roleLabelFromRank(rankOf(me)),
-      authorImg:me.profileImage||'Backprofile.jpg',
-      createdAt:serverTimestamp()
-    });
-    await updateDoc(doc(db,'social_posts',p.id),{ sharesCount: Number(p.sharesCount||0) + 1 }).catch(()=>{});
-    if(origAuthorId && origAuthorId !== me.id){
-      await pushUserNotification(origAuthorId, { text: `${plainNick(me)} compartilhou sua publicação.`, targetPage:'social', targetId:docRef.id });
-    }
-    await notifyFollowers(me, `${plainNick(me)} compartilhou uma publicação no Social.`, 'social', docRef.id);
-    toast('Publicação compartilhada no seu Social!');
-    await refreshAll(); render();
+    $('modalRoot').innerHTML=`<div class="modal-back"><div class="modal"><h3>Compartilhar publicação</h3><p class="small muted">Adicione uma mensagem antes de compartilhar (opcional).</p><textarea id="shareCaption" placeholder="Escreva algo sobre esta publicação..."></textarea><div class="social-share-box"><b>${safe(orig.author||'')}</b><div class="social-text">${safe(orig.text||'')}</div></div><div class="row" style="justify-content:flex-end;margin-top:12px"><button class="btn alt" id="shareCancel">Cancelar</button><button class="btn" id="shareConfirm">Compartilhar</button></div></div></div>`;
+    $('shareCancel').onclick=()=>$('modalRoot').innerHTML='';
+    $('shareConfirm').onclick=async()=>{try{const caption=$('shareCaption').value.trim();const docRef=await addDoc(collection(db,'social_posts'),{text:caption,isShare:true,sharedPostId:p.id,sharedFrom:{...orig,authorId:origAuthorId||p.authorId},likes:[],dislikes:[],sharesCount:0,author:displayNick(me),authorId:me.id,authorRole:roleLabelFromRank(rankOf(me)),authorImg:me.profileImage||'Backprofile.jpg',createdAt:serverTimestamp()});await updateDoc(doc(db,'social_posts',p.id),{sharesCount:increment(1)});if(origAuthorId&&origAuthorId!==me.id)await pushUserNotification(origAuthorId,{text:`${plainNick(me)} compartilhou sua publicação.`,targetPage:'social',targetId:docRef.id});await notifyFollowers(me,`${plainNick(me)} compartilhou uma publicação no Social.`,'social',docRef.id);$('modalRoot').innerHTML='';toast('Publicação compartilhada!');await refreshAll();render();}catch(e){toast('Não foi possível compartilhar: '+(e.code||e.message));}};
   });
+  m.querySelectorAll('[data-poll-vote]').forEach(b=>b.onclick=async()=>{const p=allSocialPosts.find(x=>x.id===b.dataset.pollVote);if(!p?.poll)return;const votes={...(p.pollVotes||{})};if(votes[me.id]!==undefined)return toast('Você já votou nesta enquete.');votes[me.id]=Number(b.dataset.pollOpt);try{await updateDoc(doc(db,'social_posts',p.id),{pollVotes:votes});await refreshAll();render();}catch(e){toast('Não foi possível registrar o voto: '+(e.code||e.message));}});
   m.querySelectorAll('[data-sp-toggle-c]').forEach(b=>{
     b.onclick = ()=>{
       const id = b.dataset.spToggleC;
@@ -2492,7 +2518,7 @@ function renderForumTopicPage(m, topic){
     <section class="card">
       <h3 style="margin:0 0 8px;font-family:'Space Grotesk'">Discussões</h3>
       ${threads.length ? threads.map((th, idx)=>{
-        const cCount = allForumComments.filter(c=>c.threadId===th.id).length;
+        const cCount = allForumComments.filter(c=>c.threadId===th.id && !c.parentId).length;
         return `${idx>0?'<hr class="forum-thread-sep">':''}
         <div class="forum-thread-item" data-th-open="${th.id}">
           <div class="forum-thread-main">
@@ -2811,9 +2837,11 @@ function renderForumThreadPage(m, th){
     openCommentMenuId = null;
     const c = allForumComments.find(x=>x.id===b.dataset.cDel);
     if(!c || !canModForum(c)) return;
-    confirmModal('Apagar comentário','Deseja apagar este comentário?',async()=>{
-      await deleteDoc(doc(db,'forum_comments',c.id));
-      toast('Comentário apagado.');
+    confirmModal('Apagar comentário','Deseja apagar este comentário e todas as respostas vinculadas a ele?',async()=>{
+      const threadComments=allForumComments.filter(x=>x.threadId===c.threadId);
+      const descendants=collectDescendantReplies(c.id,threadComments);
+      await Promise.all([...descendants.map(x=>deleteDoc(doc(db,'forum_comments',x.id))),deleteDoc(doc(db,'forum_comments',c.id))]);
+      toast('Comentário e respostas apagados.');
       await refreshAll(); render();
     },'Apagar',true);
   });
@@ -2970,7 +2998,7 @@ function renderHome(m){
     </div>
     <section class="card">
       <h3 style="margin:0 0 10px;font-family:'Space Grotesk'">Últimos sociais</h3>
-      ${latestSocial.length?`<div class="social-carousel"><div class="social-carousel-track">${[...latestSocial.slice(0,3),...latestSocial.slice(0,3)].map(p=>{const label=p.isShare&&p.sharedFrom?`${nickChipHTML(p.author)} compartilhou uma publicação de ${nickChipHTML(p.sharedFrom.author||'—')}`:`${nickChipHTML(p.author)} postou no Social`;const previewText=p.isShare&&p.sharedFrom?p.sharedFrom.text:p.text;return `<article class="social-carousel-item"><div class="between"><div class="small">${label}</div><span class="small muted">${fmtDate(p.createdAt)}</span></div><div class="social-text" style="margin-top:7px">${safe(previewText||'')}</div></article>`;}).join('')}</div></div>`:'<div class="muted small">Nenhuma postagem no Social ainda.</div>'}
+      ${latestSocial.length?`<div class="social-carousel" id="homeSocialCarousel"><div class="social-carousel-track" id="homeSocialTrack" style="width:100%">${latestSocial.map(p=>{const label=p.isShare&&p.sharedFrom?`${nickChipHTML(p.author)} compartilhou uma publicação de ${nickChipHTML(p.sharedFrom.author||'—')}`:`${nickChipHTML(p.author)} postou no Social`;const previewText=p.isShare&&p.sharedFrom?p.sharedFrom.text:p.text;return `<article class="social-carousel-item"><div class="between"><div class="small">${label}</div><span class="small muted">${fmtDate(p.createdAt)}</span></div><div class="social-text" style="margin-top:7px">${safe(p.text||'')}${p.isShare&&previewText?`<div class="social-share-box" style="margin-top:8px">${safe(previewText)}</div>`:''}</div></article>`;}).join('')}</div></div><div class="social-carousel-dots">${latestSocial.map((p,i)=>`<button type="button" class="social-carousel-dot ${i===0?'active':''}" data-social-slide="${i}" aria-label="Ir para publicação ${i+1}"></button>`).join('')}</div>`:'<div class="muted small">Nenhuma postagem no Social ainda.</div>'}
       <div style="text-align:center;margin-top:12px"><button type="button" class="btn alt sm" data-go="social">Ver tudo →</button></div>
     </section>
     <div class="home-split">
@@ -2995,6 +3023,17 @@ function renderHome(m){
     ${footerHTML()}`;
   m.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go));
   bindSearch('home',$('homeSearchInput'),$('homeSearchDrop'),$('homeChipSlot'));
+  clearInterval(socialCarouselTimer);
+  if(latestSocial.length>1){
+    const track=$('homeSocialTrack'), dots=[...m.querySelectorAll('[data-social-slide]')];
+    socialCarouselIndex=Math.min(socialCarouselIndex,latestSocial.length-1);
+    const showSocialSlide=(index)=>{socialCarouselIndex=(index+latestSocial.length)%latestSocial.length;if(track)track.style.transform=`translateX(-${socialCarouselIndex*100}%)`;dots.forEach((dot,i)=>dot.classList.toggle('active',i===socialCarouselIndex));};
+    dots.forEach(dot=>dot.onclick=()=>{showSocialSlide(Number(dot.dataset.socialSlide));clearInterval(socialCarouselTimer);socialCarouselTimer=setInterval(()=>showSocialSlide(socialCarouselIndex+1),5000);});
+    const carousel=$('homeSocialCarousel');
+    carousel?.addEventListener('mouseenter',()=>clearInterval(socialCarouselTimer));
+    carousel?.addEventListener('mouseleave',()=>{clearInterval(socialCarouselTimer);socialCarouselTimer=setInterval(()=>showSocialSlide(socialCarouselIndex+1),5000);});
+    showSocialSlide(socialCarouselIndex);socialCarouselTimer=setInterval(()=>showSocialSlide(socialCarouselIndex+1),5000);
+  }else if(latestSocial.length===1){socialCarouselIndex=0;}
   const annBody=$('annBody');
   if(annBody){
     annBody.oninput=()=>$('annPrev').innerHTML=renderBB(annBody.value);
@@ -3036,11 +3075,32 @@ async function deleteUserFootprint(user){
   const deletedThreadIds=allForumThreads.filter(x=>x.authorId===uid||deletedTopicIds.includes(x.topicId)).map(x=>x.id);
   deletedTopicIds.forEach(id=>jobs.push(deleteDoc(doc(db,'forum_topics',id))));
   deletedThreadIds.forEach(id=>jobs.push(deleteDoc(doc(db,'forum_threads',id))));
-  allForumComments.filter(x=>x.authorId===uid||deletedThreadIds.includes(x.threadId)).forEach(x=>jobs.push(deleteDoc(doc(db,'forum_comments',x.id))));
+  const deletedForumCommentIds=new Set();
+  for(const comment of allForumComments.filter(x=>x.authorId===uid)){
+    deletedForumCommentIds.add(comment.id);
+    collectDescendantReplies(comment.id,allForumComments).forEach(reply=>deletedForumCommentIds.add(reply.id));
+  }
+  allForumComments.filter(x=>deletedThreadIds.includes(x.threadId)||deletedForumCommentIds.has(x.id)).forEach(x=>jobs.push(deleteDoc(doc(db,'forum_comments',x.id))));
   const deletedPostIds=allSocialPosts.filter(x=>x.authorId===uid).map(x=>x.id);
+  // Reduzir a contagem nas publicações originais dos compartilhamentos removidos.
+  for(const share of allSocialPosts.filter(x=>x.authorId===uid && x.isShare)){
+    const source=getSharedSourcePost(share);
+    if(source && !deletedPostIds.includes(source.id) && Number(source.sharesCount||0)>0) jobs.push(updateDoc(doc(db,'social_posts',source.id),{sharesCount:increment(-1)}));
+  }
   deletedPostIds.forEach(id=>jobs.push(deleteDoc(doc(db,'social_posts',id))));
   allSocialComments.filter(x=>x.authorId===uid||deletedPostIds.includes(x.postId)).forEach(x=>jobs.push(deleteDoc(doc(db,'social_comments',x.id))));
+  allUserRelationships.filter(r=>r.fromId===uid||r.toId===uid).forEach(r=>jobs.push(deleteDoc(doc(db,'user_relationships',r.id))));
   allAnnouncements.filter(x=>x.authorId===uid || String(x.author||'').toLowerCase()===nick).forEach(x=>jobs.push(deleteDoc(doc(db,'announcements',x.id))));
+  // Limpar reações em todas as áreas para que as contagens reflitam apenas usuários ativos.
+  for(const figure of allFigures){
+    const patch={};
+    if(Array.isArray(figure.likes)&&figure.likes.includes(uid))patch.likes=figure.likes.filter(x=>x!==uid);
+    if(Array.isArray(figure.dislikes)&&figure.dislikes.includes(uid))patch.dislikes=figure.dislikes.filter(x=>x!==uid);
+    if(Object.keys(patch).length)jobs.push(updateDoc(doc(db,'figures',figure.id),patch));
+  }
+  for(const handout of allHandouts){
+    if(Array.isArray(handout.likes)&&handout.likes.includes(uid))jobs.push(updateDoc(doc(db,'handouts',handout.id),{likes:handout.likes.filter(x=>x!==uid)}));
+  }
   // Limpar reações, seguidores e menções estruturadas em documentos de terceiros.
   for(const post of allSocialPosts.filter(x=>x.authorId!==uid)){
     const patch={};
@@ -3083,7 +3143,9 @@ function renderUserProfile(m,u,isSelf){
   const iFollow = !isSelf && Array.isArray(me.following) && me.following.includes(u.id);
 
   m.innerHTML=`
-    <section class="card" style="padding:12px"><img src="${safe(u.coverImage||'Backbanner.jpg')}" class="profile-banner" onerror="this.src='Backbanner.jpg'"><div class="profile-top"><img src="${safe(u.profileImage||'Backprofile.jpg')}" class="profile-avatar" onerror="this.src='Backprofile.jpg'"><div class="profile-info-row"><span class="nick-pill">${safe(displayNick(u))}${rankOf(u)>=3&&u.adminBadgeEnabled?'<span class="admin-crown"> 👑</span>':''}</span>${statusPill}<span class="pill amber">${ICONS.medalSvg} Nível ${sStats.level} • ${safe(sStats.title)}</span>${!isSelf?`<button class="btn sm ${iFollow?'alt':''}" id="btnFollowUser">${iFollow?'Seguindo':'Seguir'}</button>`:''}${isSelf?`<button class="btn alt sm" id="btnOpenUserSet">${ICONS.gear} Configurações</button>`:''}${canTrash?`<button class="icon-btn" id="btnTrashUser">${ICONS.trash}</button>`:''}</div></div><div class="row" style="margin:12px 6px 2px;gap:14px"><button type="button" class="follow-stat-btn" id="btnOpenFollowing"><b>${followingIds.length}</b> <span class="muted">seguindo</span></button><button type="button" class="follow-stat-btn" id="btnOpenFollowers"><b>${followersList.length}</b> <span class="muted">seguidores</span></button></div><div style="margin-top:14px"><h3 style="margin:0 0 10px;font-family:'Space Grotesk';font-size:15px">FUNÇÕES</h3>${sealsHTML(u)}</div></section>
+    <section class="card" style="padding:12px"><img src="${safe(u.coverImage||'Backbanner.jpg')}" class="profile-banner" onerror="this.src='Backbanner.jpg'"><div class="profile-top"><img src="${safe(u.profileImage||'Backprofile.jpg')}" class="profile-avatar" onerror="this.src='Backprofile.jpg'"><div class="profile-info-row"><span class="nick-pill">${safe(displayNick(u))}${rankOf(u)>=3&&u.adminBadgeEnabled?'<span class="admin-crown"> 👑</span>':''}${levelBadgeHTML(u)}</span>${statusPill}<span class="pill amber">${ICONS.medalSvg} Nível ${sStats.level} • ${safe(sStats.title)}</span>${!isSelf?`<button class="btn sm ${iFollow?'alt':''}" id="btnFollowUser">${iFollow?'Seguindo':'Seguir'}</button>`:''}${isSelf?`<button class="btn alt sm" id="btnOpenUserSet">${ICONS.gear} Configurações</button>`:''}${canTrash?`<button class="icon-btn" id="btnTrashUser">${ICONS.trash}</button>`:''}</div></div><div class="row" style="margin:12px 6px 2px;gap:14px"><button type="button" class="follow-stat-btn" id="btnOpenFollowing"><b>${followingIds.length}</b> <span class="muted">seguindo</span></button><button type="button" class="follow-stat-btn" id="btnOpenFollowers"><b>${followersList.length}</b> <span class="muted">seguidores</span></button></div><div style="margin-top:14px"><h3 style="margin:0 0 10px;font-family:'Space Grotesk';font-size:15px">FUNÇÕES</h3>${sealsHTML(u)}</div></section>
+    ${!isSelf?`<section class="card"><h3 style="margin:0 0 10px;font-family:'Space Grotesk'">Vínculos</h3><div class="row" style="flex-wrap:wrap">${['Best 🫂','Crush 💘','Love 💍','Demo 👹'].map(v=>`<button type="button" class="btn alt sm" data-rel-request="${safe(v)}">Solicitar ${safe(v)}</button>`).join('')}</div><div class="small muted" style="margin-top:8px">Vínculos só aparecem depois da aceitação dos dois usuários.</div></section>`:''}
+    <section class="card"><h3 style="margin:0 0 10px;font-family:'Space Grotesk'">Vínculos aceitos</h3>${allUserRelationships.filter(r=>r.status==='accepted'&&(r.fromId===u.id||r.toId===u.id)).map(r=>{const other=allUsers.find(x=>x.id===(r.fromId===u.id?r.toId:r.fromId));return other?`<div class="between" style="gap:8px;margin:6px 0"><div><span class="relationship-chip">${safe(r.type)}</span> ${nickChipHTML(displayNick(other))}</div>${(me.id===r.fromId||me.id===r.toId)?`<button type="button" class="btn red sm" data-rel-end="${r.id}">Desfazer vínculo</button>`:''}</div>`:''}).join('')||'<div class="small muted">Nenhum vínculo formado ainda.</div>'}</section>
     <section class="card"><div style="margin-bottom:10px;display:flex;align-items:center;gap:6px">${ICONS.book} <span><b>Bio.:</b> ${safe(u.bio||'Sem biografia definida.')}</span></div><div class="profile-meta-line"><span class="profile-meta-item">${ICONS.cal} Ativo desde ${fmtDate(u.createdAt).split(' ')[0]}</span>${birthFmt?`<span class="profile-meta-item">${ICONS.cake} Nascido em ${safe(birthFmt)}</span>`:''}</div></section>
     <section class="card"><h3 style="margin:0 0 10px;font-family:'Space Grotesk';font-size:15px">EMBLEMAS</h3>${claimedBadges.length ? `<div class="profile-badges-grid">${claimedBadges.map(b=>`<div class="profile-badge-card" title="${safe(b.name)}"><img src="${safe(b.image||'Logo.png')}" class="profile-badge-img" alt="${safe(b.name)}" onerror="this.onerror=null;this.src='Logo.png'"><span class="profile-badge-name">${safe(b.name)}</span></div>`).join('')}</div>` : '<div class="emblem-empty">Sem emblemas adicionais</div>'}</section>
     <section class="card"><h3 style="margin:0 0 12px;font-family:'Space Grotesk';font-size:15px">HISTÓRICO</h3>${approvedReqs.length?approvedReqs.map(r=>`<div class="entry-card" style="box-shadow:none;margin-bottom:10px"><div class="between"><div>${nickChipHTML(r.author)} postou uma <b style="color:${r.type==='Promoção'?'var(--green)':'var(--red)'}">${safe(r.type.toLowerCase())}</b></div><span class="small muted">${fmtDate(r.createdAt)}</span></div>${r.newRole?`<div style="font-weight:800;margin:6px 0">${safe(roleLabelFromRank(ROLE_ORDER[r.oldRole]??0))} → ${safe(roleLabelFromRank(ROLE_ORDER[r.newRole]??0))}</div>`:''}<div class="entry-author-box"><div class="entry-author-mini"><img src="${safe(r.authorImg||'Backprofile.jpg')}" onerror="this.src='Backprofile.jpg'">${nickChipHTML(r.author)}<span>${safe(r.authorRole||'')}</span></div><div><b class="small">Motivo:</b><div style="margin-top:3px;font-size:13px">${safe(r.description||'')}</div></div></div></div>`).join(''):'<div class="muted small">Nenhum registro aprovado no histórico.</div>'}</section>
@@ -3093,7 +3155,16 @@ function renderUserProfile(m,u,isSelf){
   if(canTrash) $('btnTrashUser').onclick=()=>confirmModal('Apagar perfil',`Deseja apagar o perfil de ${displayNick(u)}?`,async()=>{ await deleteUserFootprint(u); toast('Perfil e conteúdos associados apagados.'); await refreshAll(); go('home'); },'Apagar',true);
   $('btnOpenFollowing').onclick = () => openFollowListModal(u, 'following');
   $('btnOpenFollowers').onclick = () => openFollowListModal(u, 'followers');
+  m.querySelectorAll('[data-rel-end]').forEach(b=>b.onclick=()=>{
+    const rel=allUserRelationships.find(x=>x.id===b.dataset.relEnd);
+    if(!rel || rel.status!=='accepted' || ![rel.fromId,rel.toId].includes(me.id)) return;
+    confirmModal('Desfazer vínculo','Tem certeza de que deseja desfazer este vínculo? Ele desaparecerá dos dois perfis. Nenhum anúncio será publicado.',async()=>{
+      await deleteDoc(doc(db,'user_relationships',rel.id));
+      toast('Vínculo desfeito.'); await refreshAll(); render();
+    },'Sim, desfazer',true);
+  });
   if(!isSelf){
+    m.querySelectorAll('[data-rel-request]').forEach(b=>b.onclick=async()=>{const type=b.dataset.relRequest;if(allUserRelationships.some(r=>r.status==='pending'&&r.type===type&&((r.fromId===me.id&&r.toId===u.id)||(r.fromId===u.id&&r.toId===me.id))))return toast('Já existe uma solicitação pendente entre vocês.');if(allUserRelationships.some(r=>r.status==='accepted'&&r.type===type&&((r.fromId===me.id&&r.toId===u.id)||(r.fromId===u.id&&r.toId===me.id))))return toast('Esse vínculo já existe.');try{const ref=await addDoc(collection(db,'user_relationships'),{fromId:me.id,toId:u.id,fromNick:displayNick(me),toNick:displayNick(u),type,status:'pending',createdAt:serverTimestamp()});await pushUserNotification(u.id,{text:`${plainNick(me)} solicitou o vínculo ${type}.`,targetPage:'user',targetId:me.id});toast('Solicitação de vínculo enviada!');await refreshAll();render();}catch(e){toast('Não foi possível solicitar: '+(e.code||e.message));}});
     $('btnFollowUser').onclick = async()=>{
       const curFollowing = Array.isArray(me.following) ? [...me.following] : [];
       const nextFollowing = iFollow ? curFollowing.filter(id=>id!==u.id) : [...curFollowing, u.id];
@@ -3323,12 +3394,12 @@ function renderAdminPanel(m){
       const latestEntry = hist[hist.length - 1];
       const cls = classifyIpEntry(latestEntry, activeUsers, u.id);
       const anyVpn = hist.some(h => classifyIpEntry(h, activeUsers, u.id).isVpn);
-      return `<tr><td><b>${nickChipHTML(displayNick(u))}</b><div class="small muted">${safe(u.email||'')}</div></td><td>${r===4?'<span class="pill">Fundador</span>':`<select data-role-u="${u.id}" ${locked?'disabled':''}>${['member','si','moderator','admin'].map(rk=>`<option value="${rk}" ${u.role===rk?'selected':''}>${roleLabelFromRank(ROLE_ORDER[rk])}</option>`).join('')}</select>`}</td><td><div><b>${safe(u.ip||'—')}</b></div><div class="small muted">${safe(u.provider||'—')} ${safe(u.asn||'')}</div><div class="small muted">${safe(u.location||'—')}</div></td><td><div>${safe(u.device||'—')}</div><div class="small muted">${safe(u.browser||'—')}</div></td><td><span class="pill ${cls.tone}">${cls.badge}</span>${anyVpn?'<div class="small" style="color:var(--red);font-weight:700;margin-top:3px">Histórico com VPN</div>':''}</td><td><span class="pill ${u.status==='banned'?'red':'green'}">${u.status==='banned'?'Banido':'Ativo'}</span></td><td><div class="row"><label class="small">Nível <input type="number" min="1" step="1" style="width:62px" data-level-u="${u.id}" value="${Number(u.manualLevel??getSocialStatsForUser(u.id).level)}" ${locked?'disabled':''}></label><button class="btn alt sm" data-hist-u="${u.id}">Histórico IPs (${hist.length})</button>${!locked?`<button class="btn alt sm" data-ban-u="${u.id}">${u.status==='banned'?'Desbanir':'Banir'}</button><button class="icon-btn" data-del-u="${u.id}">${ICONS.trash}</button>`:''}</div></td></tr>`;
+      return `<tr><td><b>${nickChipHTML(displayNick(u))}</b><div class="small muted">${safe(u.email||'')}</div></td><td>${r===4?'<span class="pill">Fundador</span>':`<select data-role-u="${u.id}" ${locked?'disabled':''}>${['member','si','moderator','admin'].map(rk=>`<option value="${rk}" ${u.role===rk?'selected':''}>${roleLabelFromRank(ROLE_ORDER[rk])}</option>`).join('')}</select>`}</td><td><div><b>${safe(u.ip||'—')}</b></div><div class="small muted">${safe(u.provider||'—')} ${safe(u.asn||'')}</div><div class="small muted">${safe(u.location||'—')}</div></td><td><div>${safe(u.device||'—')}</div><div class="small muted">${safe(u.browser||'—')}</div></td><td><span class="pill ${cls.tone}">${cls.badge}</span>${anyVpn?'<div class="small" style="color:var(--red);font-weight:700;margin-top:3px">Histórico com VPN</div>':''}</td><td><span class="pill ${u.status==='banned'?'red':'green'}">${u.status==='banned'?'Banido':'Ativo'}</span></td><td><div class="row"><label class="small">Nível especial <select data-level-u="${u.id}" style="width:112px" ${locked?'disabled':''}><option value="auto" ${Number(u.manualLevel)===999?'':'selected'}>Automático</option><option value="999" ${Number(u.manualLevel)===999?'selected':''}>999 • God</option></select></label><button class="btn alt sm" data-hist-u="${u.id}">Histórico IPs (${hist.length})</button>${!locked?`<button class="btn alt sm" data-ban-u="${u.id}">${u.status==='banned'?'Desbanir':'Banir'}</button><button class="icon-btn" data-del-u="${u.id}">${ICONS.trash}</button>`:''}</div></td></tr>`;
     }).join('')}</tbody></table></div></section>${footerHTML()}`;
   m.querySelectorAll('[data-app-u]').forEach(b=>b.onclick=async()=>{ await updateDoc(doc(db,'profiles',b.dataset.appU),{approved:true,status:'active'}); toast('Conta aprovada!'); await refreshAll(); render(); });
   m.querySelectorAll('[data-rej-u]').forEach(b=>b.onclick=()=>confirmModal('Reprovar conta','Deseja excluir esta conta pendente?',async()=>{ await deleteDoc(doc(db,'profiles',b.dataset.rejU)); toast('Conta reprovada.'); await refreshAll(); render(); },'Reprovar',true));
   m.querySelectorAll('[data-role-u]').forEach(s=>s.onchange=async()=>{await updateDoc(doc(db,'profiles',s.dataset.roleU),{role:s.value,...(ROLE_ORDER[s.value]<3?{adminBadgeEnabled:false,badges:[]}:{})});toast('Cargo atualizado!');await refreshAll();render();});
-  m.querySelectorAll('[data-level-u]').forEach(inp=>inp.onchange=async()=>{const level=Math.max(1,Math.floor(Number(inp.value)||1));await updateDoc(doc(db,'profiles',inp.dataset.levelU),{manualLevel:level});toast('Nível atualizado!');await refreshAll();render();});
+  m.querySelectorAll('[data-level-u]').forEach(inp=>inp.onchange=async()=>{const level=inp.value==='999'?999:null;await updateDoc(doc(db,'profiles',inp.dataset.levelU),{manualLevel:level});toast(level===999?'Nível God ativado!':'Nível automático restaurado.');await refreshAll();render();});
   m.querySelectorAll('[data-ban-u]').forEach(b=>b.onclick=async()=>{ const u=allUsers.find(x=>x.id===b.dataset.banU); await updateDoc(doc(db,'profiles',u.id),{status:u.status==='banned'?'active':'banned'}); toast('Status atualizado.'); await refreshAll(); render(); });
   m.querySelectorAll('[data-del-u]').forEach(b=>b.onclick=()=>confirmModal('Excluir conta','Deseja excluir permanentemente este perfil do Firestore?',async()=>{ const target=allUsers.find(x=>x.id===b.dataset.delU); if(target) await deleteUserFootprint(target); toast('Perfil e conteúdos associados excluídos.'); await refreshAll(); render(); },'Excluir',true));
   m.querySelectorAll('[data-hist-u]').forEach(b=>b.onclick=()=>openIpHistoryModal(b.dataset.histU));
