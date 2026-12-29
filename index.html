@@ -729,6 +729,34 @@ body.dark .table-wrap{border-color:var(--line)}
   *,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
 }
 
+
+
+/* Catálogo de emblemas — grade responsiva solicitada */
+.badge-catalog-grid{
+  display:grid !important;
+  grid-template-columns:repeat(3,minmax(0,1fr)) !important;
+  gap:16px !important;
+  align-items:stretch;
+}
+.badge-catalog-card{
+  min-width:0;
+  padding:12px;
+  gap:10px;
+}
+.badge-catalog-frame{
+  width:100%;
+  aspect-ratio:1 / 1;
+}
+@media(max-width:760px){
+  .badge-catalog-grid{
+    grid-template-columns:repeat(2,minmax(0,1fr)) !important;
+    gap:12px !important;
+  }
+  .badge-catalog-card{padding:9px;gap:9px}
+  .badge-catalog-frame{padding:7px}
+  .badge-catalog-title{font-size:13px;line-height:1.3}
+  .badge-catalog-meta .pill{font-size:11px;padding:5px 8px}
+}
 </style>
 </head>
 <body>
