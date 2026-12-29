@@ -69,10 +69,11 @@ button.nick-chip:hover{background:var(--pink);color:#fff;border-color:var(--pink
 .search-box{flex:1;max-width:440px;position:relative;min-width:0}
 .search-bar{display:flex;align-items:center;gap:6px;background:var(--panel2);border:1px solid var(--line);border-radius:999px;padding:4px 11px;height:36px;overflow:hidden}
 .search-bar:focus-within{border-color:var(--pink)}
-.search-chip{display:inline-flex;align-items:center;gap:4px;background:var(--pink);color:#fff;font-size:11px;font-weight:800;padding:3px 8px;border-radius:999px;white-space:nowrap;max-width:118px;overflow:hidden;text-overflow:ellipsis}
-.search-chip button{border:0;background:transparent;color:#fff;padding:0;font-weight:800;line-height:1}
+.search-chip{display:inline-flex;align-items:center;gap:4px;background:var(--pink);color:#fff;font-size:11px;font-weight:800;padding:3px 8px;border-radius:999px;white-space:nowrap;max-width:126px;overflow:hidden;text-overflow:ellipsis;flex-shrink:0}
+.search-chip button{border:0;background:transparent;color:#fff;padding:0 1px;font-weight:800;line-height:1;flex-shrink:0}
 .search-bar input{border:0;background:transparent;outline:none;width:100%;min-width:0;font-size:12.5px;padding:0;color:var(--ink)}
-.search-drop{position:absolute;top:42px;left:0;right:0;background:var(--panel);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);padding:10px;z-index:55;max-height:340px;overflow-y:auto}
+.search-drop{position:absolute;top:calc(100% + 6px);left:0;right:0;background:var(--panel);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);padding:10px;z-index:55;max-height:340px;overflow-y:auto}
+.home-search-card{position:relative;z-index:20;overflow:visible}
 .search-choice{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .search-choice button{border:1px solid var(--line);background:var(--panel2);border-radius:12px;padding:10px;font-weight:700;font-size:12px;display:flex;align-items:center;justify-content:center;gap:6px}
 .search-choice button:hover{border-color:var(--pink);color:var(--pink)}
@@ -167,15 +168,9 @@ main{max-width:1040px;margin:0 auto;padding:18px 16px 96px}
 .req-tab-btn.active{background:var(--pink);border-color:var(--pink);color:#fff}
 .entry-card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:15px;margin-bottom:12px;box-shadow:var(--shadow)}
 .entry-head{display:flex;align-items:center;gap:10px;margin-bottom:12px}.entry-head img{width:38px;height:38px;border-radius:50%;object-fit:cover}
-.hist-author-strip{display:flex;align-items:center;gap:10px;background:var(--panel2);border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin-bottom:10px}
-.hist-author-strip img{width:42px;height:42px;border-radius:50%;object-fit:cover;border:2px solid var(--pink);flex-shrink:0}
-.hist-author-meta{display:flex;flex-direction:column;gap:3px;min-width:0}
-.hist-author-role{font-size:11px;font-weight:700;color:var(--muted)}
-.hist-reason-box{background:var(--panel2);border-left:3.5px solid var(--pink);border-radius:12px;padding:11px 14px;margin-top:8px;overflow-wrap:anywhere;word-break:break-word}
-.hist-reason-label{font-size:11.5px;font-weight:800;color:var(--pink);text-transform:uppercase;letter-spacing:.4px;margin-bottom:4px}
-.entry-author-box{display:flex;align-items:flex-start;gap:12px;background:var(--panel2);border:1px solid var(--line);border-radius:14px;padding:12px;margin-top:10px;overflow:hidden}
-.entry-author-box > div:last-child{flex:1;min-width:0;overflow-wrap:anywhere;word-break:break-word}
-.entry-author-mini{display:flex;flex-direction:column;align-items:center;text-align:center;min-width:86px;max-width:112px;flex-shrink:0;gap:4px}
+.entry-author-box{display:flex;align-items:stretch;gap:14px;background:var(--panel2);border:1px solid var(--line);border-radius:14px;padding:12px;margin-top:10px;overflow:hidden}
+.entry-author-box > div:last-child{flex:1;min-width:0;overflow-wrap:anywhere;word-break:break-word;display:flex;flex-direction:column;justify-content:center}
+.entry-author-mini{display:flex;flex-direction:column;align-items:center;text-align:center;min-width:96px;max-width:124px;flex-shrink:0;gap:4px;padding-right:14px;border-right:1px solid rgba(125,116,140,0.24)}
 .entry-author-mini img{width:40px;height:40px;border-radius:50%;object-fit:cover}
 .entry-author-mini span{display:block;font-size:10.5px;color:var(--pink);font-weight:700;line-height:1.2}
 
@@ -224,10 +219,10 @@ table.data th,table.data td{padding:9px 10px;border-bottom:1px solid var(--line)
   .top-actions{gap:1px}
   .ib{width:32px;height:32px}
   .top-user{padding:2px 4px;gap:3px}.top-user img{width:30px;height:30px}
-  .search-box{position:static;flex:1 1 auto}
-  .top .search-drop{left:10px;right:10px;top:66px}
+  .top .search-box{position:static;flex:1 1 auto}
+  header.top .search-drop{left:10px;right:10px;top:66px}
   .search-bar{padding:4px 7px;gap:4px;height:34px}
-  .search-chip{max-width:74px;font-size:10px;padding:2px 6px}
+  .search-chip{max-width:86px;font-size:10px;padding:2px 6px}
   .search-bar input{font-size:11.5px;min-width:0}
 
   .welcome-grid{grid-template-columns:1.18fr .82fr;gap:10px;align-items:center}
@@ -253,7 +248,7 @@ table.data th,table.data td{padding:9px 10px;border-bottom:1px solid var(--line)
   .seal-label{font-size:9.5px}
 
   .entry-author-box{gap:10px;padding:10px}
-  .entry-author-mini{min-width:74px;max-width:96px}
+  .entry-author-mini{min-width:82px;max-width:106px;padding-right:10px}
   .req-header-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
   .req-tab-btn{font-size:10.5px;padding:8px 5px;gap:4px}
 }
@@ -834,7 +829,7 @@ function renderHome(m){
         <div class="welcome-photo-card"><img src="${safe(me.profileImage||'Meuperfil.png')}" onerror="this.src='Backprofile.jpg'" alt=""><span class="pill solid-pink" style="width:100%;justify-content:center;padding:8px;font-size:12px">${roleLabelFromRank(rankOf(me))}</span></div>
       </div>
     </section>
-    <section class="card" style="padding:12px 14px"><div class="search-box" id="homeSearchBox" style="max-width:100%"><div class="search-bar" style="height:42px">${ICONS.search}<span id="homeChipSlot"></span><input id="homeSearchInput" placeholder="Pesquise figura pública ou usuário" autocomplete="off"></div><div id="homeSearchDrop" class="search-drop hide" style="top:48px"></div></div></section>
+    <section class="card home-search-card" style="padding:12px 14px"><div class="search-box" id="homeSearchBox" style="max-width:100%"><div class="search-bar" style="height:42px">${ICONS.search}<span id="homeChipSlot"></span><input id="homeSearchInput" placeholder="Pesquise figura pública ou usuário" autocomplete="off"></div><div id="homeSearchDrop" class="search-drop hide"></div></div></section>
     <div class="stats-grid">
       <div class="stat-card"><div class="stat-top"><div class="stat-ico">${ICONS.users}</div><span>Usuários ativos</span></div><div class="stat-num">${activeUsersCount}</div><div class="stat-sub">Cadastros pendentes não são contabilizados.</div></div>
       <div class="stat-card"><div class="stat-top"><div class="stat-ico">${ICONS.book}</div><span>Figuras registradas</span></div><div class="stat-num">${approvedFigsCount}</div><div class="stat-sub">Aprovadas pelo Setor de Inteligência.</div></div>
@@ -864,20 +859,7 @@ function renderUserProfile(m,u,isSelf){
     <section class="card" style="padding:12px"><img src="${safe(u.coverImage||'Backbanner.jpg')}" class="profile-banner" onerror="this.src='Backbanner.jpg'"><div class="profile-top"><img src="${safe(u.profileImage||'Backprofile.jpg')}" class="profile-avatar" onerror="this.src='Backprofile.jpg'"><div class="profile-info-row"><span class="nick-pill">${safe(displayNick(u))}</span>${statusPill}${isSelf?`<button class="btn alt sm" id="btnOpenUserSet">${ICONS.gear} Configurações</button>`:''}${canTrash?`<button class="icon-btn" id="btnTrashUser">${ICONS.trash}</button>`:''}</div></div><div style="margin-top:16px"><h3 style="margin:0 0 10px;font-family:'Space Grotesk';font-size:15px">FUNÇÕES</h3>${sealsHTML(u)}</div></section>
     <section class="card"><div style="margin-bottom:8px">${ICONS.book} <b>Bio.:</b> ${safe(u.bio||'Sem biografia definida.')}</div><div class="between small muted"><span>${ICONS.cal} Ativo desde ${fmtDate(u.createdAt).split(' ')[0]}</span>${birthFmt?`<span style="display:inline-flex;align-items:center;gap:5px">${ICONS.cake} Nascido em ${safe(birthFmt)}</span>`:''}</div></section>
     <section class="card"><h3 style="margin:0 0 10px;font-family:'Space Grotesk';font-size:15px">EMBLEMAS</h3><div class="emblem-empty">Sem emblemas adicionais</div></section>
-    <section class="card"><h3 style="margin:0 0 12px;font-family:'Space Grotesk';font-size:15px">HISTÓRICO</h3>${approvedReqs.length?approvedReqs.map(r=>`<div class="entry-card" style="box-shadow:none;margin-bottom:10px">
-      <div class="hist-author-strip">
-        <img src="${safe(r.authorImg||'Backprofile.jpg')}" onerror="this.src='Backprofile.jpg'" alt="">
-        <div class="hist-author-meta">
-          <div style="font-size:13px">${nickChipHTML(r.author)} postou uma <b style="color:${r.type==='Promoção'?'var(--green)':'var(--red)'}">${safe(r.type.toLowerCase())}</b></div>
-          <div class="hist-author-role">${safe(r.authorRole||'')} • ${fmtDate(r.createdAt)}</div>
-        </div>
-      </div>
-      ${r.newRole?`<div style="font-weight:800;margin:6px 0 8px;font-size:13.5px">${safe(roleLabelFromRank(ROLE_ORDER[r.oldRole]??0))} → ${safe(roleLabelFromRank(ROLE_ORDER[r.newRole]??0))}</div>`:''}
-      <div class="hist-reason-box">
-        <div class="hist-reason-label">Motivo</div>
-        <div style="font-size:13.5px">${safe(r.description||'')}</div>
-      </div>
-    </div>`).join(''):'<div class="muted small">Nenhum registro aprovado no histórico.</div>'}</section>
+    <section class="card"><h3 style="margin:0 0 12px;font-family:'Space Grotesk';font-size:15px">HISTÓRICO</h3>${approvedReqs.length?approvedReqs.map(r=>`<div class="entry-card" style="box-shadow:none;margin-bottom:10px"><div class="between"><div>${nickChipHTML(r.author)} postou uma <b style="color:${r.type==='Promoção'?'var(--green)':'var(--red)'}">${safe(r.type.toLowerCase())}</b></div><span class="small muted">${fmtDate(r.createdAt)}</span></div>${r.newRole?`<div style="font-weight:800;margin:6px 0">${safe(roleLabelFromRank(ROLE_ORDER[r.oldRole]??0))} → ${safe(roleLabelFromRank(ROLE_ORDER[r.newRole]??0))}</div>`:''}<div class="entry-author-box"><div class="entry-author-mini"><img src="${safe(r.authorImg||'Backprofile.jpg')}" onerror="this.src='Backprofile.jpg'">${nickChipHTML(r.author)}<span>${safe(r.authorRole||'')}</span></div><div><b class="small">Motivo:</b><div style="margin-top:3px;font-size:13px">${safe(r.description||'')}</div></div></div></div>`).join(''):'<div class="muted small">Nenhum registro aprovado no histórico.</div>'}</section>
     ${footerHTML()}`;
   if(isSelf) $('btnOpenUserSet').onclick=()=>go('userSettings');
   if(canTrash) $('btnTrashUser').onclick=()=>confirmModal('Apagar perfil',`Deseja apagar o perfil de ${displayNick(u)}?`,async()=>{ await deleteDoc(doc(db,'profiles',u.id)); toast('Perfil apagado.'); await refreshAll(); go('home'); },'Apagar',true);
