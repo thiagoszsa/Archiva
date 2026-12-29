@@ -71,8 +71,9 @@ button.nick-chip:hover{background:var(--pink);color:#fff;border-color:var(--pink
 .search-box{flex:1;max-width:440px;position:relative;min-width:0}
 .search-bar{display:flex;align-items:center;gap:6px;background:var(--panel2);border:1px solid var(--line);border-radius:999px;padding:4px 11px;height:36px;overflow:hidden}
 .search-bar:focus-within{border-color:var(--pink)}
-.search-chip{display:inline-flex;align-items:center;gap:4px;background:var(--pink);color:#fff;font-size:11px;font-weight:800;padding:3px 8px;border-radius:999px;white-space:nowrap;max-width:126px;overflow:hidden;text-overflow:ellipsis;flex-shrink:0}
-.search-chip button{border:0;background:transparent;color:#fff;padding:0 1px;font-weight:800;line-height:1;flex-shrink:0}
+.search-chip{display:inline-flex;align-items:center;gap:4px;background:var(--pink);color:#fff;font-size:11px;font-weight:800;padding:3px 6px 3px 8px;border-radius:999px;white-space:nowrap;max-width:132px;overflow:hidden;flex-shrink:0}
+.search-chip button{border:0;background:transparent;color:#fff;padding:0;width:14px;height:14px;border-radius:999px;display:inline-flex;align-items:center;justify-content:center;font-weight:800;line-height:1;flex-shrink:0}
+.search-chip button:hover{background:rgba(255,255,255,0.22)}
 .search-bar input{border:0;background:transparent;outline:none;width:100%;min-width:0;font-size:12.5px;padding:0;color:var(--ink)}
 .search-drop{position:absolute;top:calc(100% + 6px);left:0;right:0;background:var(--panel);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);padding:10px;z-index:55;max-height:340px;overflow-y:auto}
 .home-search-card{position:relative;z-index:20;overflow:visible}
@@ -208,7 +209,7 @@ main{max-width:1180px;margin:0 auto;padding:20px 18px 96px}
 .handout-summary{margin:0;color:var(--muted);font-size:13px;line-height:1.45;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
 .handout-foot{margin-top:auto;padding-top:10px;border-top:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
 
-/* Página dedicada de leitura de apostila */
+/* Página dedicada de leitura de apostila / discussão */
 .reader-hero{position:relative;width:100%;aspect-ratio:16/9;max-height:320px;border-radius:18px;overflow:hidden;background:#1a0f2b;border:1px solid var(--line)}
 .reader-hero img{width:100%;height:100%;object-fit:cover;display:block}
 .reader-hero-grad{position:absolute;inset:0;background:linear-gradient(180deg,rgba(12,11,16,0.06) 35%,rgba(12,11,16,0.78) 100%);display:flex;align-items:flex-end;padding:16px 18px}
@@ -220,6 +221,23 @@ main{max-width:1180px;margin:0 auto;padding:20px 18px 96px}
 .reader-author-card{display:flex;align-items:center;gap:14px;flex-wrap:wrap;background:var(--panel2);border:1px solid var(--line);border-radius:16px;padding:14px 16px;margin-top:18px}
 .reader-author-avatar{width:54px;height:54px;border-radius:50%;object-fit:cover;border:2px solid var(--pink);flex-shrink:0}
 .reader-author-meta{display:flex;flex-direction:column;gap:4px;min-width:0;flex:1}
+
+/* Fórum */
+.forum-topic-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+@media(max-width:760px){.forum-topic-grid{grid-template-columns:minmax(0,1fr)}}
+.forum-topic-card{background:var(--panel);border:1px solid var(--line);border-radius:18px;overflow:hidden;box-shadow:var(--shadow);display:flex;flex-direction:column}
+.forum-topic-banner{position:relative;width:100%;aspect-ratio:16/9;max-height:168px;background:#1a0f2b;overflow:hidden}
+.forum-topic-banner img{width:100%;height:100%;object-fit:cover;display:block;filter:brightness(.76)}
+.forum-topic-body{padding:14px 16px 16px;display:flex;flex-direction:column;gap:8px;flex:1}
+.forum-topic-title{margin:0;font:800 18px 'Space Grotesk',sans-serif;line-height:1.2}
+.forum-topic-desc{margin:0;color:var(--muted);font-size:13px;line-height:1.45;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.forum-thread-item{padding:14px 4px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;cursor:pointer;border-radius:12px}
+.forum-thread-item:hover{background:var(--panel2)}
+.forum-thread-sep{height:1px;background:var(--line);border:0;margin:0}
+.comment-card{background:var(--panel2);border:1px solid var(--line);border-radius:16px;padding:13px 14px;margin-bottom:10px}
+.comment-replies{margin-top:10px;padding-left:14px;border-left:2px solid rgba(240,78,168,0.35);display:flex;flex-direction:column;gap:8px}
+.reply-card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.pager-bar{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;margin-top:14px}
 
 /* BBCode */
 .bb-bar{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:8px;align-items:center}.bb-btn{border:1px solid var(--line);background:var(--panel2);color:var(--ink);border-radius:8px;padding:5px 8px;font-size:12px;font-weight:700}
@@ -274,7 +292,7 @@ table.data th{color:var(--muted);font-size:10.5px;text-transform:uppercase;lette
   .top .search-box{position:static;flex:1 1 auto}
   header.top .search-drop{left:10px;right:10px;top:66px}
   .search-bar{padding:4px 6px;gap:3px;height:32px}
-  .search-chip{max-width:72px;font-size:9.5px;padding:2px 5px}
+  .search-chip{max-width:88px;font-size:10px;padding:2px 5px 2px 7px}
   .search-bar input{font-size:11px;min-width:0}
 
   .welcome-grid{grid-template-columns:1.18fr .82fr;gap:10px;align-items:center}
@@ -457,6 +475,7 @@ const ICONS = {
   cake:'<svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M20 21v-8a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8"/><path d="M4 16s.5-1 2-1 2.5 2 4 2 2.5-2 4-2 2.5 2 4 2 2-1 2-1"/><path d="M2 21h20"/><path d="M7 8v3M12 8v3M17 8v3M7 4h.01M12 4h.01M17 4h.01"/></svg>',
   stamp:'<svg class="ico" viewBox="0 0 24 24"><path d="M5 20h14M12 4a3 3 0 0 1 3 3c0 2-1.5 3-1.5 5h-3C10.5 10 9 9 9 7a3 3 0 0 1 3-3z"/><rect x="5" y="13" width="14" height="4" rx="1"/></svg>',
   book:'<svg class="ico" viewBox="0 0 24 24"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2V5z"/><path d="M6 19h13"/></svg>',
+  chat:'<svg class="ico" viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>',
   up:'<svg class="ico" viewBox="0 0 24 24"><path d="M12 19V5M5 12l7-7 7 7"/></svg>',
   down:'<svg class="ico" viewBox="0 0 24 24"><path d="M12 5v14M5 12l7 7 7-7"/></svg>',
   warn:'<svg class="ico" viewBox="0 0 24 24"><path d="M12 3L2.5 20h19L12 3z"/><path d="M12 9v5M12 17h.01"/></svg>',
@@ -488,6 +507,7 @@ const ROLE_ORDER = { member:0, si:1, moderator:2, admin:3, founder:4 };
 const REQ_TYPES = ['Cadastro','Histórico','Promoção','Advertência','Rebaixamento','Banimento'];
 const REQ_ICONS = { Cadastro:ICONS.stamp, Histórico:ICONS.book, Promoção:ICONS.up, Advertência:ICONS.warn, Rebaixamento:ICONS.down, Banimento:ICONS.ban };
 const HANDOUT_CATEGORIES = ['Política','História','Geografia','Economia','LGBTQIAPN+','Diversos'];
+const FORUM_CATEGORIES = ['Pets','Política','LGBTQIAPN+','Geografia','História','Entretenimento','Doméstico','Moda','Pautas','Diversos'];
 const HANDOUT_BAND_COLORS = {
   'Política':'var(--pink)',
   'História':'var(--violet)',
@@ -499,25 +519,31 @@ const HANDOUT_BAND_COLORS = {
 
 const ROUTE_TO_PAGE = {
   '/home':'home', '/perfil':'myprofile', '/configuracoes':'userSettings',
-  '/requerimentos':'req', '/apostilas':'handouts', '/painel-si':'si', '/admin':'admin'
+  '/requerimentos':'req', '/apostilas':'handouts', '/forum':'forum',
+  '/painel-si':'si', '/admin':'admin'
 };
 const PAGE_TO_ROUTE = {
   home:'#/home', myprofile:'#/perfil', userSettings:'#/configuracoes',
-  req:'#/requerimentos', handouts:'#/apostilas', si:'#/painel-si', admin:'#/admin'
+  req:'#/requerimentos', handouts:'#/apostilas', forum:'#/forum',
+  si:'#/painel-si', admin:'#/admin'
 };
 
 let authUser = null, me = null, registeringNow = false;
 let allUsers = [], allFigures = [], allRequests = [], allAnnouncements = [], allHandouts = [];
+let allForumTopics = [], allForumThreads = [], allForumComments = [];
 let currentPage = 'home', previousPage = 'home';
 let currentReqType = sessionStorage.getItem('archiva-req-type') || 'Cadastro';
 let siTab = sessionStorage.getItem('archiva-si-tab') || 'Promoção';
 let handoutCategory = sessionStorage.getItem('archiva-handout-cat') || 'Todas';
 let handoutSearch = '';
+let forumTopicPage = 1, forumCommentPage = 1, forumCategoryFilter = 'Todas';
 let reqMenuOpen = false;
 let searchModes = { top: null, home: null };
 let viewingUser = sessionStorage.getItem('archiva-view-user') || null;
 let viewingFigure = sessionStorage.getItem('archiva-view-fig') || null;
 let viewingHandout = sessionStorage.getItem('archiva-view-handout') || null;
+let viewingForumTopic = sessionStorage.getItem('archiva-view-forum-topic') || null;
+let viewingForumThread = sessionStorage.getItem('archiva-view-forum-thread') || null;
 let clientNet = {
   ip:'desconhecido', provider:'desconhecido', asn:'', location:'Desconhecido',
   countryCode:'', vpn:false, vpnLevel:'none', vpnReasons:[],
@@ -549,10 +575,12 @@ const fmtBirthDate = v => { const m = String(v||'').match(/^(\d{4})-(\d{2})-(\d{
 const heroDateStr = () => { const dias=['DOM','SEG','TER','QUA','QUI','SEX','SÁB'], meses=['Jan','Fev','Mar','Abr','Mai','Jun','Jul','Ago','Set','Out','Nov','Dez'], d=new Date(), p=n=>String(n).padStart(2,'0'); return `${dias[d.getDay()]}, ${p(d.getDate())} ${meses[d.getMonth()]} ${d.getFullYear()} • ${p(d.getHours())}:${p(d.getMinutes())}`; };
 const fmtActiveTime = mins => { mins=Number(mins||0); return mins<60 ? `${Math.max(1,Math.round(mins))}min` : `${(mins/60).toFixed(1)}h`; };
 const canManageHandouts = () => rankOf(me) >= 3;
+const canModForum = item => Boolean(me && (item?.authorId === me.id || rankOf(me) >= 2));
 const calcReadTime = text => {
   const words = String(text||'').trim().split(/\s+/).filter(Boolean).length;
   return `${Math.max(1, Math.ceil(words / 180))} min de leitura`;
 };
+const tsMillis = ts => ts?.toMillis ? ts.toMillis() : (Number(ts) || 0);
 
 const VPN_KEYWORDS = [
   'hern labs','as205016','vpn','nordvpn','expressvpn','surfshark','proton','mullvad','cyberghost',
@@ -777,6 +805,8 @@ function parseHashRoute(){
   if(head === '/usuario' && parts[1]){ viewingUser = decodeURIComponent(parts[1]); sessionStorage.setItem('archiva-view-user', viewingUser); return { page:'user' }; }
   if(head === '/figura' && parts[1]){ viewingFigure = decodeURIComponent(parts[1]); sessionStorage.setItem('archiva-view-fig', viewingFigure); return { page:'figure' }; }
   if(head === '/apostila' && parts[1]){ viewingHandout = decodeURIComponent(parts[1]); sessionStorage.setItem('archiva-view-handout', viewingHandout); return { page:'handout' }; }
+  if(head === '/forum' && parts[1]?.toLowerCase() === 'topico' && parts[2]){ viewingForumTopic = decodeURIComponent(parts[2]); sessionStorage.setItem('archiva-view-forum-topic', viewingForumTopic); return { page:'forumTopic' }; }
+  if(head === '/forum' && parts[1]?.toLowerCase() === 'discussao' && parts[2]){ viewingForumThread = decodeURIComponent(parts[2]); sessionStorage.setItem('archiva-view-forum-thread', viewingForumThread); return { page:'forumThread' }; }
   if(head === '/requerimentos' && parts[1]){
     const match = REQ_TYPES.find(t=>t.toLowerCase()===decodeURIComponent(parts[1]).toLowerCase());
     if(match){ currentReqType = match; sessionStorage.setItem('archiva-req-type', currentReqType); }
@@ -789,6 +819,8 @@ function pageToHash(page){
   if(page === 'user' && viewingUser) return `#/usuario/${encodeURIComponent(viewingUser)}`;
   if(page === 'figure' && viewingFigure) return `#/figura/${encodeURIComponent(viewingFigure)}`;
   if(page === 'handout' && viewingHandout) return `#/apostila/${encodeURIComponent(viewingHandout)}`;
+  if(page === 'forumTopic' && viewingForumTopic) return `#/forum/topico/${encodeURIComponent(viewingForumTopic)}`;
+  if(page === 'forumThread' && viewingForumThread) return `#/forum/discussao/${encodeURIComponent(viewingForumThread)}`;
   if(page === 'req') return `#/requerimentos/${encodeURIComponent(currentReqType.toLowerCase())}`;
   return PAGE_TO_ROUTE[page] || '#/home';
 }
@@ -882,12 +914,15 @@ function toggleTheme(){ localStorage.setItem('archiva-theme',localStorage.getIte
 
 async function refreshAll(){
   try{
-    const [uS,fS,rS,aS,hS] = await Promise.all([
+    const [uS,fS,rS,aS,hS,ftS,fthS,fcS] = await Promise.all([
       getDocs(collection(db,'profiles')),
       getDocs(collection(db,'figures')),
       getDocs(query(collection(db,'requests'),orderBy('createdAt','desc'))),
       getDocs(query(collection(db,'announcements'),orderBy('createdAt','desc'))),
-      getDocs(collection(db,'handouts')).catch(()=>({docs:[]}))
+      getDocs(collection(db,'handouts')).catch(()=>({docs:[]})),
+      getDocs(collection(db,'forum_topics')).catch(()=>({docs:[]})),
+      getDocs(collection(db,'forum_threads')).catch(()=>({docs:[]})),
+      getDocs(collection(db,'forum_comments')).catch(()=>({docs:[]}))
     ]);
     allUsers = uS.docs.map(d=>({id:d.id,...d.data()}));
     allFigures = fS.docs.map(d=>({id:d.id,...d.data()}));
@@ -898,10 +933,11 @@ async function refreshAll(){
       if(pa !== pb) return pb - pa;
       const oa = Number(a.order ?? 999999), ob = Number(b.order ?? 999999);
       if(oa !== ob) return oa - ob;
-      const ta = a.createdAt?.toMillis ? a.createdAt.toMillis() : (a.createdAt || 0);
-      const tb = b.createdAt?.toMillis ? b.createdAt.toMillis() : (b.createdAt || 0);
-      return tb - ta;
+      return tsMillis(b.createdAt) - tsMillis(a.createdAt);
     });
+    allForumTopics = (ftS.docs || []).map(d=>({id:d.id,...d.data()})).sort((a,b)=>tsMillis(b.createdAt)-tsMillis(a.createdAt));
+    allForumThreads = (fthS.docs || []).map(d=>({id:d.id,...d.data()})).sort((a,b)=>tsMillis(b.createdAt)-tsMillis(a.createdAt));
+    allForumComments = (fcS.docs || []).map(d=>({id:d.id,...d.data()})).sort((a,b)=>tsMillis(a.createdAt)-tsMillis(b.createdAt));
     if(authUser){
       const fresh = allUsers.find(u=>u.id===authUser.uid);
       if(fresh){
@@ -1014,7 +1050,8 @@ function renderDrawer(){
     <button class="nav ${currentPage==='myprofile'?'on':''}" data-go="myprofile">${ICONS.user}<span>Perfil</span></button>
     <button class="nav ${reqMenuOpen?'open':''}" id="toggleReqMenu">${ICONS.clipboard}<span>Requerimentos</span><span class="chev">${ICONS.chevron}</span></button>
     <div class="sub-nav ${reqMenuOpen?'':'hide'}">${REQ_TYPES.map(t=>`<button class="nav ${currentPage==='req'&&currentReqType===t?'on':''}" data-req="${t}">${REQ_ICONS[t]}<span>${t}</span></button>`).join('')}</div>
-    <button class="nav ${(currentPage==='handouts'||currentPage==='handout')?'on':''}" data-go="handouts">${ICONS.book}<span>Apostilas</span></button>`;
+    <button class="nav ${(currentPage==='handouts'||currentPage==='handout')?'on':''}" data-go="handouts">${ICONS.book}<span>Apostilas</span></button>
+    <button class="nav ${['forum','forumTopic','forumThread'].includes(currentPage)?'on':''}" data-go="forum">${ICONS.chat}<span>Fórum</span></button>`;
   if(r>=1) html += `<button class="nav ${currentPage==='si'?'on':''}" data-go="si">${ICONS.shield}<span>Painel do SI</span></button>`;
   if(r>=3) html += `<button class="nav ${currentPage==='admin'?'on':''}" data-go="admin">${ICONS.gear}<span>Painel do Admin</span></button>`;
   $('drawerNav').innerHTML = html;
@@ -1025,7 +1062,7 @@ function renderDrawer(){
 function openDrawer(){ closeUserDropdown(); renderDrawer(); $('drawer').classList.add('open'); $('drawerBack').classList.remove('hide'); }
 function closeDrawer(){ $('drawer').classList.remove('open'); $('drawerBack').classList.add('hide'); }
 
-function bindSearch(prefix, inputEl, dropEl, chipSlotEl, isTop=false){
+function bindSearch(prefix, inputEl, dropEl, chipSlotEl){
   const isMobile = () => window.innerWidth <= 600;
   const renderDrop = ()=>{
     const q = inputEl.value.trim().toLowerCase();
@@ -1051,9 +1088,9 @@ function bindSearch(prefix, inputEl, dropEl, chipSlotEl, isTop=false){
   const renderChip = ()=>{
     const mode = searchModes[prefix];
     if(!mode){ chipSlotEl.innerHTML=''; inputEl.placeholder='Pesquise figura pública ou usuário'; return; }
-    const label = mode==='figure' ? (isTop && isMobile() ? 'Figura' : 'Figura pública') : 'Usuário';
+    const label = mode==='figure' ? (isMobile() ? 'Figura' : 'Figura pública') : 'Usuário';
     const nextMode = mode==='figure' ? 'user' : 'figure';
-    const nextLabel = nextMode==='figure' ? 'Figura pública' : 'Usuário';
+    const nextLabel = nextMode==='figure' ? (isMobile() ? 'Figura' : 'Figura pública') : 'Usuário';
     chipSlotEl.innerHTML=`<span class="search-chip" title="Clique em × para trocar para ${nextLabel}">${label} <button type="button" id="clrChip_${prefix}" aria-label="Alternar para ${nextLabel}">×</button></span>`;
     inputEl.placeholder='Digite o nome...';
     chipSlotEl.querySelector('button').onclick=e=>{ e.stopPropagation(); searchModes[prefix]=nextMode; inputEl.value=''; renderChip(); inputEl.focus(); renderDrop(); };
@@ -1096,6 +1133,20 @@ function insertBB(ta,o,c=''){ const s=ta.selectionStart,e=ta.selectionEnd,sel=ta
 function bbToolbarHTML(id){
   const colors=['#e6399b','#7c3aed','#239b74','#d64568','#3b82f6'];
   return `<div class="bb-bar" data-bb="${id}">${[['B','[b]','[/b]'],['I','[i]','[/i]'],['U','[u]','[/u]'],['S','[s]','[/s]'],['Esq','[left]','[/left]'],['Centro','[center]','[/center]'],['Dir','[right]','[/right]'],['Just','[justify]','[/justify]'],['“ ”','[quote]','[/quote]'],['Linha','[hr]',''],['Tabela','[table][tr][td]','[/td][/tr][/table]'],['A+','[size=18]','[/size]']].map(x=>`<button type="button" class="bb-btn" data-o="${x[1]}" data-c="${x[2]}">${x[0]}</button>`).join('')}${colors.map(c=>`<span class="color-dot" style="background:${c}" data-o="[color=${c}]" data-c="[/color]"></span>`).join('')}</div>`;
+}
+
+function pagerHTML(page, totalItems, perPage, attrName){
+  const totalPages = Math.max(1, Math.ceil(totalItems / perPage));
+  if(totalPages <= 1) return '';
+  let btns = '';
+  for(let p = 1; p <= totalPages; p++){
+    btns += `<button type="button" class="btn sm ${p===page?'':'alt'}" data-${attrName}="${p}">${p}</button>`;
+  }
+  return `<div class="pager-bar">
+    <button type="button" class="btn alt sm" data-${attrName}="${Math.max(1,page-1)}" ${page<=1?'disabled':''}>← Anterior</button>
+    ${btns}
+    <button type="button" class="btn alt sm" data-${attrName}="${Math.min(totalPages,page+1)}" ${page>=totalPages?'disabled':''}>Próxima →</button>
+  </div>`;
 }
 
 function footerHTML(){
@@ -1148,6 +1199,9 @@ function render(){
   else if(currentPage==='req') renderReqPage(m);
   else if(currentPage==='handouts') renderHandoutsPage(m);
   else if(currentPage==='handout'){ const h=allHandouts.find(x=>x.id===viewingHandout); if(!h){ m.innerHTML=`<div class="back-bar"><button type="button" class="back-btn" id="btnBackHandouts">${ICONS.back} Voltar para Apostilas</button></div><div class="card">Apostila não encontrada.</div>`+footerHTML(); $('btnBackHandouts').onclick=()=>go('handouts'); } else renderHandoutReaderPage(m,h); }
+  else if(currentPage==='forum') renderForumPage(m);
+  else if(currentPage==='forumTopic'){ const t=allForumTopics.find(x=>x.id===viewingForumTopic); if(!t){ go('forum'); return; } renderForumTopicPage(m,t); }
+  else if(currentPage==='forumThread'){ const th=allForumThreads.find(x=>x.id===viewingForumThread); if(!th){ go('forum'); return; } renderForumThreadPage(m,th); }
   else if(currentPage==='si') renderSIPanel(m);
   else if(currentPage==='admin') renderAdminPanel(m);
   if($('btnGoBack')) $('btnGoBack').onclick = () => { if(currentPage==='handout') go('handouts'); else if(history.length > 1) history.back(); else go('home'); };
@@ -1194,6 +1248,7 @@ function openHandoutEditorModal(existing = null){
       }else{
         await addDoc(collection(db,'handouts'), {
           ...payload,
+          likes: [],
           author: displayNick(me),
           authorId: me.id,
           authorRole: roleLabelFromRank(rankOf(me)),
@@ -1216,6 +1271,8 @@ function renderHandoutReaderPage(m, h){
   const authorRole = h.authorRole || (authorUser ? roleLabelFromRank(rankOf(authorUser)) : 'Membro');
   const bannerSrc = (h.bannerImage || '').trim() || 'Backbanner.jpg';
   const dateLabel = fmtDate(h.updatedAt || h.createdAt);
+  const likes = Array.isArray(h.likes) ? h.likes : [];
+  const iLiked = likes.includes(me.id);
 
   m.innerHTML=`
     <div class="back-bar between">
@@ -1243,6 +1300,10 @@ function renderHandoutReaderPage(m, h){
       <div class="reader-body">${renderBB(h.content||h.summary||'')}</div>
       ${renderSourcesHTML(h.sources)}
 
+      <div class="row" style="margin-top:16px">
+        <button type="button" class="btn sm ${iLiked?'green':'alt'}" id="btnLikeHandout">${ICONS.thumbUp} Curtir (${likes.length})</button>
+      </div>
+
       <div class="reader-author-card">
         <img src="${safe(authorImg)}" class="reader-author-avatar" alt="${safe(h.author||'Autor')}" onerror="this.onerror=null;this.src='Backprofile.jpg'">
         <div class="reader-author-meta">
@@ -1258,6 +1319,413 @@ function renderHandoutReaderPage(m, h){
 
   $('btnBackHandouts').onclick = () => go('handouts');
   if(canEdit) $('btnEditReaderHandout').onclick = () => openHandoutEditorModal(h);
+  $('btnLikeHandout').onclick = async()=>{
+    const nextLikes = iLiked ? likes.filter(id=>id!==me.id) : [...likes, me.id];
+    await updateDoc(doc(db,'handouts',h.id), { likes: nextLikes });
+    await refreshAll();
+    render();
+  };
+}
+
+/* Fórum */
+function openForumTopicModal(existing = null){
+  const isEdit = Boolean(existing);
+  if(isEdit && !canModForum(existing)) return toast('Sem permissão para editar este tópico.');
+  $('modalRoot').innerHTML=`<div class="modal-back"><div class="modal">
+    <h3 style="margin:0 0 12px;font-family:'Space Grotesk'">${isEdit?'Editar tópico':'Novo tópico'}</h3>
+    <div class="field"><label>Nome do tópico:</label><input class="input" id="ftName" placeholder="Ex: Debates da Semana" value="${safe(existing?.name||'')}"></div>
+    <div class="field"><label>Categoria:</label><select id="ftCat">${FORUM_CATEGORIES.map(c=>`<option ${existing?.category===c?'selected':''}>${c}</option>`).join('')}</select></div>
+    <div class="field"><label>Descrição:</label><textarea id="ftDesc" style="min-height:76px" placeholder="Sobre o que é este tópico...">${safe(existing?.description||'')}</textarea></div>
+    <div class="field"><label>Banner (padrão: Backbanner.jpg):</label><input class="input" id="ftBanner" placeholder="Backbanner.jpg ou URL" value="${safe(existing?.bannerImage||'')}"></div>
+    <div class="row" style="justify-content:flex-end"><button class="btn alt" id="ftCancel">Cancelar</button><button class="btn" id="ftSave">${isEdit?'Salvar':'Criar tópico'}</button></div>
+  </div></div>`;
+  $('ftCancel').onclick = () => $('modalRoot').innerHTML='';
+  $('ftSave').onclick = async()=>{
+    const name = $('ftName').value.trim();
+    const category = $('ftCat').value;
+    const description = $('ftDesc').value.trim();
+    const bannerImage = $('ftBanner').value.trim() || 'Backbanner.jpg';
+    if(!name || !description) return toast('Preencha o nome e a descrição do tópico.');
+    const payload = { name, category, description, bannerImage, updatedAt: serverTimestamp() };
+    try{
+      if(isEdit){
+        await updateDoc(doc(db,'forum_topics',existing.id), payload);
+        toast('Tópico atualizado!');
+      }else{
+        await addDoc(collection(db,'forum_topics'), {
+          ...payload,
+          author: displayNick(me),
+          authorId: me.id,
+          authorRole: roleLabelFromRank(rankOf(me)),
+          authorImg: me.profileImage || 'Backprofile.jpg',
+          createdAt: serverTimestamp()
+        });
+        toast('Tópico criado!');
+        forumTopicPage = 1;
+      }
+      $('modalRoot').innerHTML='';
+      await refreshAll();
+      render();
+    }catch(e){ toast('Erro: '+e.message); }
+  };
+}
+
+function openForumThreadModal(topic, existing = null){
+  const isEdit = Boolean(existing);
+  if(isEdit && !canModForum(existing)) return toast('Sem permissão para editar esta discussão.');
+  $('modalRoot').innerHTML=`<div class="modal-back"><div class="modal">
+    <h3 style="margin:0 0 12px;font-family:'Space Grotesk'">${isEdit?'Editar discussão':'Nova discussão'}</h3>
+    <div class="field"><label>Título:</label><input class="input" id="fthTitle" placeholder="Título da discussão" value="${safe(existing?.title||'')}"></div>
+    <div class="field"><label>Conteúdo:</label>${bbToolbarHTML('fthBody')}<textarea id="fthBody" placeholder="Escreva sua discussão (suporta BBCode)...">${safe(existing?.content||'')}</textarea><div class="bb-preview" id="fthPrev">${renderBB(existing?.content||'')}</div></div>
+    <div class="row" style="justify-content:flex-end"><button class="btn alt" id="fthCancel">Cancelar</button><button class="btn" id="fthSave">${isEdit?'Salvar':'Publicar discussão'}</button></div>
+  </div></div>`;
+  const ta = $('fthBody');
+  ta.oninput = () => $('fthPrev').innerHTML = renderBB(ta.value);
+  document.querySelectorAll('[data-bb="fthBody"] [data-o]').forEach(btn=>btn.onclick=()=>insertBB(ta,btn.dataset.o,btn.dataset.c));
+  $('fthCancel').onclick = () => $('modalRoot').innerHTML='';
+  $('fthSave').onclick = async()=>{
+    const title = $('fthTitle').value.trim();
+    const content = ta.value.trim();
+    if(!title || !content) return toast('Preencha o título e o conteúdo.');
+    try{
+      if(isEdit){
+        await updateDoc(doc(db,'forum_threads',existing.id), { title, content, updatedAt: serverTimestamp() });
+        toast('Discussão atualizada!');
+      }else{
+        await addDoc(collection(db,'forum_threads'), {
+          topicId: topic.id,
+          title, content,
+          likes: [], dislikes: [],
+          author: displayNick(me),
+          authorId: me.id,
+          authorRole: roleLabelFromRank(rankOf(me)),
+          authorImg: me.profileImage || 'Backprofile.jpg',
+          createdAt: serverTimestamp()
+        });
+        toast('Discussão publicada!');
+      }
+      $('modalRoot').innerHTML='';
+      await refreshAll();
+      render();
+    }catch(e){ toast('Erro: '+e.message); }
+  };
+}
+
+function renderForumPage(m){
+  const filtered = allForumTopics.filter(t => forumCategoryFilter === 'Todas' || t.category === forumCategoryFilter);
+  const perPage = 10;
+  const totalPages = Math.max(1, Math.ceil(filtered.length / perPage));
+  if(forumTopicPage > totalPages) forumTopicPage = totalPages;
+  const slice = filtered.slice((forumTopicPage - 1) * perPage, forumTopicPage * perPage);
+
+  m.innerHTML=`
+    ${backBarHTML()}
+    <section class="card banner-card">
+      <div class="handout-banner">
+        <img src="Backbanner.jpg" alt="Fórum ARCHIVA" onerror="this.style.display='none'">
+        <div class="handout-banner-overlay">
+          <div>
+            <div style="display:flex;align-items:center;gap:8px;font:800 22px 'Space Grotesk',sans-serif;color:#fff">${ICONS.chat} Fórum • Tópicos & Debates</div>
+            <div class="small" style="color:rgba(243,238,252,0.85);margin-top:3px">Qualquer membro pode criar tópicos e iniciar discussões.</div>
+          </div>
+          <button class="btn" id="btnNewForumTopic">${ICONS.plus} Novo Tópico</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="handout-filter-bar">
+        <div class="handout-pills">
+          ${['Todas',...FORUM_CATEGORIES].map(c=>`<button type="button" class="handout-pill ${forumCategoryFilter===c?'active':''}" data-fcat="${c}">${c}</button>`).join('')}
+        </div>
+        <span class="small muted">${filtered.length} tópico(s)</span>
+      </div>
+
+      ${slice.length ? `<div class="forum-topic-grid">${slice.map(t=>{
+        const threadCount = allForumThreads.filter(th=>th.topicId===t.id).length;
+        const bannerSrc = (t.bannerImage||'').trim() || 'Backbanner.jpg';
+        return `<article class="forum-topic-card">
+          <div class="forum-topic-banner"><img src="${safe(bannerSrc)}" alt="${safe(t.name)}" onerror="this.onerror=null;this.src='Backbanner.jpg'"></div>
+          <div class="forum-topic-body">
+            <div class="between">
+              <span class="pill">${safe(t.category||'Diversos')}</span>
+              <span class="small muted">${threadCount} discussão(ões)</span>
+            </div>
+            <h3 class="forum-topic-title">${safe(t.name)}</h3>
+            <p class="forum-topic-desc">${safe(t.description||'')}</p>
+            <div class="handout-foot">
+              <span class="small muted">Por ${safe(t.author||'—')}</span>
+              <div class="row">
+                ${canModForum(t)?`<button type="button" class="icon-btn" data-ft-edit="${t.id}" title="Editar">${ICONS.edit}</button><button type="button" class="icon-btn" data-ft-del="${t.id}" title="Apagar">${ICONS.trash}</button>`:''}
+                <button type="button" class="btn alt sm" data-ft-open="${t.id}">Abrir tópico →</button>
+              </div>
+            </div>
+          </div>
+        </article>`;
+      }).join('')}</div>` : '<div class="emblem-empty">Nenhum tópico criado ainda. Clique em "Novo Tópico" para começar!</div>'}
+
+      ${pagerHTML(forumTopicPage, filtered.length, perPage, 'ftpage')}
+    </section>
+    ${footerHTML()}`;
+
+  $('btnNewForumTopic').onclick = () => openForumTopicModal(null);
+  m.querySelectorAll('[data-fcat]').forEach(b=>b.onclick=()=>{ forumCategoryFilter = b.dataset.fcat; forumTopicPage = 1; render(); });
+  m.querySelectorAll('[data-ft-open]').forEach(b=>b.onclick=()=>{ viewingForumTopic = b.dataset.ftOpen; sessionStorage.setItem('archiva-view-forum-topic', viewingForumTopic); go('forumTopic'); });
+  m.querySelectorAll('[data-ft-edit]').forEach(b=>b.onclick=()=>{ const t = allForumTopics.find(x=>x.id===b.dataset.ftEdit); if(t) openForumTopicModal(t); });
+  m.querySelectorAll('[data-ft-del]').forEach(b=>b.onclick=()=>{
+    const t = allForumTopics.find(x=>x.id===b.dataset.ftDel);
+    if(!t || !canModForum(t)) return;
+    confirmModal('Apagar tópico',`Deseja apagar "${t.name}"?`,async()=>{
+      await deleteDoc(doc(db,'forum_topics',t.id));
+      toast('Tópico apagado.');
+      await refreshAll();
+      render();
+    },'Apagar',true);
+  });
+  m.querySelectorAll('[data-ftpage]').forEach(b=>b.onclick=()=>{ forumTopicPage = Number(b.dataset.ftpage); render(); });
+}
+
+function renderForumTopicPage(m, topic){
+  const bannerSrc = (topic.bannerImage||'').trim() || 'Backbanner.jpg';
+  const threads = allForumThreads.filter(th=>th.topicId===topic.id);
+
+  m.innerHTML=`
+    <div class="back-bar between">
+      <button type="button" class="back-btn" id="btnBackForum">${ICONS.back} Voltar ao Fórum</button>
+      <button type="button" class="btn sm" id="btnNewForumThread">${ICONS.plus} Nova discussão</button>
+    </div>
+
+    <section class="card banner-card">
+      <div class="reader-hero" style="max-height:220px">
+        <img src="${safe(bannerSrc)}" alt="${safe(topic.name)}" onerror="this.onerror=null;this.src='Backbanner.jpg'">
+        <div class="reader-hero-grad">
+          <div class="row"><span class="pill solid-pink">${safe(topic.category||'Diversos')}</span><span class="pill" style="background:rgba(21,19,29,0.82);color:#fff">${threads.length} discussão(ões)</span></div>
+        </div>
+      </div>
+      <div style="margin-top:14px">
+        <h1 class="reader-title">${safe(topic.name)}</h1>
+        <p class="muted" style="margin:8px 0 0">${safe(topic.description||'')}</p>
+      </div>
+    </section>
+
+    <section class="card">
+      <h3 style="margin:0 0 8px;font-family:'Space Grotesk'">Discussões</h3>
+      ${threads.length ? threads.map((th, idx)=>{
+        const cCount = allForumComments.filter(c=>c.threadId===th.id).length;
+        return `${idx>0?'<hr class="forum-thread-sep">':''}
+        <div class="forum-thread-item" data-th-open="${th.id}">
+          <div style="min-width:0;flex:1">
+            <div style="font-weight:800;font-size:15.5px">${safe(th.title)}</div>
+            <div class="row small muted" style="margin-top:5px">
+              ${nickChipHTML(th.author||'—')}
+              <span class="pill">${safe(th.authorRole||'Membro')}</span>
+              <span>• ${fmtDate(th.createdAt)}</span>
+              <span>• ${cCount} comentário(s)</span>
+            </div>
+          </div>
+          <div class="row" onclick="event.stopPropagation()">
+            ${canModForum(th)?`<button type="button" class="icon-btn" data-th-edit="${th.id}" title="Editar">${ICONS.edit}</button><button type="button" class="icon-btn" data-th-del="${th.id}" title="Apagar">${ICONS.trash}</button>`:''}
+            <button type="button" class="btn alt sm" data-th-open="${th.id}">Ler →</button>
+          </div>
+        </div>`;
+      }).join('') : '<div class="emblem-empty">Nenhuma discussão neste tópico ainda. Seja o primeiro a iniciar uma!</div>'}
+    </section>
+    ${footerHTML()}`;
+
+  $('btnBackForum').onclick = () => go('forum');
+  $('btnNewForumThread').onclick = () => openForumThreadModal(topic, null);
+  m.querySelectorAll('[data-th-open]').forEach(el=>el.onclick=()=>{ viewingForumThread = el.dataset.thOpen; forumCommentPage = 1; sessionStorage.setItem('archiva-view-forum-thread', viewingForumThread); go('forumThread'); });
+  m.querySelectorAll('[data-th-edit]').forEach(b=>b.onclick=()=>{ const th = allForumThreads.find(x=>x.id===b.dataset.thEdit); if(th) openForumThreadModal(topic, th); });
+  m.querySelectorAll('[data-th-del]').forEach(b=>b.onclick=()=>{
+    const th = allForumThreads.find(x=>x.id===b.dataset.thDel);
+    if(!th || !canModForum(th)) return;
+    confirmModal('Apagar discussão',`Deseja apagar "${th.title}"?`,async()=>{
+      await deleteDoc(doc(db,'forum_threads',th.id));
+      toast('Discussão apagada.');
+      await refreshAll();
+      render();
+    },'Apagar',true);
+  });
+}
+
+function renderForumThreadPage(m, th){
+  const topic = allForumTopics.find(t=>t.id===th.topicId);
+  const bannerSrc = (topic?.bannerImage||'').trim() || 'Backbanner.jpg';
+  const authorUser = allUsers.find(u=>u.id===th.authorId) || findUserByNick(th.author);
+  const authorImg = th.authorImg || authorUser?.profileImage || 'Backprofile.jpg';
+  const authorRole = th.authorRole || (authorUser ? roleLabelFromRank(rankOf(authorUser)) : 'Membro');
+  const likes = Array.isArray(th.likes)?th.likes:[], dislikes = Array.isArray(th.dislikes)?th.dislikes:[];
+  const iLiked = likes.includes(me.id), iDisliked = dislikes.includes(me.id);
+
+  const threadComments = allForumComments.filter(c=>c.threadId===th.id && !c.parentId);
+  const perPage = 10;
+  const totalPages = Math.max(1, Math.ceil(threadComments.length / perPage));
+  if(forumCommentPage > totalPages) forumCommentPage = totalPages;
+  const pageComments = threadComments.slice((forumCommentPage-1)*perPage, forumCommentPage*perPage);
+
+  m.innerHTML=`
+    <div class="back-bar between">
+      <button type="button" class="back-btn" id="btnBackTopic">${ICONS.back} Voltar ao Tópico</button>
+      ${canModForum(th)?`<div class="row"><button type="button" class="btn alt sm" id="btnEditThread">${ICONS.edit} Editar</button><button type="button" class="btn red sm" id="btnDelThread">${ICONS.trash} Apagar</button></div>`:''}
+    </div>
+
+    <article class="card">
+      <div class="reader-hero">
+        <img src="${safe(bannerSrc)}" alt="${safe(topic?.name||th.title)}" onerror="this.onerror=null;this.src='Backbanner.jpg'">
+        <div class="reader-hero-grad">
+          <div class="row">
+            <span class="pill solid-pink">${safe(topic?.category||'Fórum')}</span>
+            ${topic?`<span class="pill" style="background:rgba(21,19,29,0.82);color:#fff">${safe(topic.name)}</span>`:''}
+          </div>
+        </div>
+      </div>
+
+      <div style="margin-top:16px">
+        <h1 class="reader-title">${safe(th.title)}</h1>
+      </div>
+
+      <hr class="reader-sep">
+
+      <div class="reader-body">${renderBB(th.content||'')}</div>
+
+      <div class="row" style="margin-top:16px">
+        <button type="button" class="btn sm ${iLiked?'green':'alt'}" id="btnLikeThread">${ICONS.thumbUp} ${likes.length}</button>
+        <button type="button" class="btn sm ${iDisliked?'red':'alt'}" id="btnDislikeThread">${ICONS.thumbDown} ${dislikes.length}</button>
+      </div>
+
+      <div class="reader-author-card">
+        <img src="${safe(authorImg)}" class="reader-author-avatar" alt="${safe(th.author||'Autor')}" onerror="this.onerror=null;this.src='Backprofile.jpg'">
+        <div class="reader-author-meta">
+          <div class="row">${nickChipHTML(th.author||'—')}<span class="pill">${safe(authorRole)}</span></div>
+          <div class="small muted">Publicado em ${safe(fmtDate(th.updatedAt||th.createdAt))}</div>
+        </div>
+      </div>
+    </article>
+
+    <section class="card">
+      <h3 style="margin:0 0 12px;font-family:'Space Grotesk'">Comentários (${threadComments.length})</h3>
+      <div class="field">
+        <textarea id="newCommentInput" style="min-height:76px" placeholder="Escreva um comentário..."></textarea>
+        <div class="row" style="justify-content:flex-end;margin-top:8px"><button type="button" class="btn sm" id="btnSendComment">${ICONS.send} Comentar</button></div>
+      </div>
+
+      ${pageComments.length ? pageComments.map(c=>{
+        const cLikes = Array.isArray(c.likes)?c.likes:[], cDislikes = Array.isArray(c.dislikes)?c.dislikes:[];
+        const replies = allForumComments.filter(r=>r.parentId===c.id);
+        return `<div class="comment-card">
+          <div class="between">
+            <div class="row">${nickChipHTML(c.author||'—')}<span class="pill">${safe(c.authorRole||'Membro')}</span><span class="small muted">${fmtDate(c.createdAt)}</span></div>
+            ${canModForum(c)?`<div class="row"><button type="button" class="icon-btn" data-c-edit="${c.id}" title="Editar">${ICONS.edit}</button><button type="button" class="icon-btn" data-c-del="${c.id}" title="Apagar">${ICONS.trash}</button></div>`:''}
+          </div>
+          <div style="margin-top:8px;font-size:13.5px;white-space:pre-line;overflow-wrap:anywhere">${safe(c.text||'')}</div>
+          <div class="row" style="margin-top:8px">
+            <button type="button" class="btn alt sm ${cLikes.includes(me.id)?'green':''}" data-c-like="${c.id}">${ICONS.thumbUp} ${cLikes.length}</button>
+            <button type="button" class="btn alt sm ${cDislikes.includes(me.id)?'red':''}" data-c-dislike="${c.id}">${ICONS.thumbDown} ${cDislikes.length}</button>
+            <button type="button" class="btn alt sm" data-c-reply-toggle="${c.id}">Responder</button>
+          </div>
+          <div id="replyBox_${c.id}" class="hide" style="margin-top:8px">
+            <input class="input" id="replyInput_${c.id}" placeholder="Escreva sua resposta...">
+            <div class="row" style="justify-content:flex-end;margin-top:6px"><button type="button" class="btn sm" data-c-reply-send="${c.id}">Enviar resposta</button></div>
+          </div>
+          ${replies.length ? `<div class="comment-replies">${replies.map(r=>{
+            const rLikes = Array.isArray(r.likes)?r.likes:[], rDislikes = Array.isArray(r.dislikes)?r.dislikes:[];
+            return `<div class="reply-card">
+              <div class="between">
+                <div class="row">${nickChipHTML(r.author||'—')}<span class="pill">${safe(r.authorRole||'Membro')}</span><span class="small muted">${fmtDate(r.createdAt)}</span></div>
+                ${canModForum(r)?`<div class="row"><button type="button" class="icon-btn" data-c-edit="${r.id}" title="Editar">${ICONS.edit}</button><button type="button" class="icon-btn" data-c-del="${r.id}" title="Apagar">${ICONS.trash}</button></div>`:''}
+              </div>
+              <div style="margin-top:6px;font-size:13px;white-space:pre-line;overflow-wrap:anywhere">${safe(r.text||'')}</div>
+              <div class="row" style="margin-top:6px">
+                <button type="button" class="btn alt sm ${rLikes.includes(me.id)?'green':''}" data-c-like="${r.id}">${ICONS.thumbUp} ${rLikes.length}</button>
+                <button type="button" class="btn alt sm ${rDislikes.includes(me.id)?'red':''}" data-c-dislike="${r.id}">${ICONS.thumbDown} ${rDislikes.length}</button>
+              </div>
+            </div>`;
+          }).join('')}</div>` : ''}
+        </div>`;
+      }).join('') : '<div class="muted small">Nenhum comentário ainda.</div>'}
+
+      ${pagerHTML(forumCommentPage, threadComments.length, perPage, 'fcpage')}
+    </section>
+    ${footerHTML()}`;
+
+  $('btnBackTopic').onclick = () => { viewingForumTopic = th.topicId; sessionStorage.setItem('archiva-view-forum-topic', viewingForumTopic); go('forumTopic'); };
+  if($('btnEditThread')) $('btnEditThread').onclick = () => openForumThreadModal(topic, th);
+  if($('btnDelThread')) $('btnDelThread').onclick = () => confirmModal('Apagar discussão',`Deseja apagar "${th.title}"?`,async()=>{ await deleteDoc(doc(db,'forum_threads',th.id)); toast('Discussão apagada.'); await refreshAll(); go('forumTopic'); },'Apagar',true);
+
+  $('btnLikeThread').onclick = async()=>{
+    const nl = iLiked ? likes.filter(id=>id!==me.id) : [...likes, me.id];
+    const nd = dislikes.filter(id=>id!==me.id);
+    await updateDoc(doc(db,'forum_threads',th.id), { likes:nl, dislikes:nd });
+    await refreshAll(); render();
+  };
+  $('btnDislikeThread').onclick = async()=>{
+    const nd = iDisliked ? dislikes.filter(id=>id!==me.id) : [...dislikes, me.id];
+    const nl = likes.filter(id=>id!==me.id);
+    await updateDoc(doc(db,'forum_threads',th.id), { likes:nl, dislikes:nd });
+    await refreshAll(); render();
+  };
+
+  $('btnSendComment').onclick = async()=>{
+    const text = $('newCommentInput').value.trim();
+    if(!text) return toast('Escreva um comentário.');
+    await addDoc(collection(db,'forum_comments'), {
+      threadId: th.id, parentId: null, text,
+      likes: [], dislikes: [],
+      author: displayNick(me), authorId: me.id, authorRole: roleLabelFromRank(rankOf(me)),
+      createdAt: serverTimestamp()
+    });
+    toast('Comentário publicado!');
+    await refreshAll(); render();
+  };
+
+  m.querySelectorAll('[data-c-reply-toggle]').forEach(b=>b.onclick=()=>$('replyBox_'+b.dataset.cReplyToggle).classList.toggle('hide'));
+  m.querySelectorAll('[data-c-reply-send]').forEach(b=>b.onclick=async()=>{
+    const pid = b.dataset.cReplySend;
+    const text = ($('replyInput_'+pid)?.value||'').trim();
+    if(!text) return toast('Escreva uma resposta.');
+    await addDoc(collection(db,'forum_comments'), {
+      threadId: th.id, parentId: pid, text,
+      likes: [], dislikes: [],
+      author: displayNick(me), authorId: me.id, authorRole: roleLabelFromRank(rankOf(me)),
+      createdAt: serverTimestamp()
+    });
+    toast('Resposta enviada!');
+    await refreshAll(); render();
+  });
+
+  m.querySelectorAll('[data-c-like]').forEach(b=>b.onclick=async()=>{
+    const c = allForumComments.find(x=>x.id===b.dataset.cLike); if(!c) return;
+    const l = Array.isArray(c.likes)?c.likes:[], d = Array.isArray(c.dislikes)?c.dislikes:[];
+    const nl = l.includes(me.id)?l.filter(id=>id!==me.id):[...l,me.id];
+    const nd = d.filter(id=>id!==me.id);
+    await updateDoc(doc(db,'forum_comments',c.id),{likes:nl,dislikes:nd});
+    await refreshAll(); render();
+  });
+  m.querySelectorAll('[data-c-dislike]').forEach(b=>b.onclick=async()=>{
+    const c = allForumComments.find(x=>x.id===b.dataset.cDislike); if(!c) return;
+    const l = Array.isArray(c.likes)?c.likes:[], d = Array.isArray(c.dislikes)?c.dislikes:[];
+    const nd = d.includes(me.id)?d.filter(id=>id!==me.id):[...d,me.id];
+    const nl = l.filter(id=>id!==me.id);
+    await updateDoc(doc(db,'forum_comments',c.id),{likes:nl,dislikes:nd});
+    await refreshAll(); render();
+  });
+  m.querySelectorAll('[data-c-edit]').forEach(b=>b.onclick=()=>{
+    const c = allForumComments.find(x=>x.id===b.dataset.cEdit);
+    if(!c || !canModForum(c)) return;
+    $('modalRoot').innerHTML=`<div class="modal-back"><div class="modal"><h3>Editar comentário</h3><textarea id="edCTxt">${safe(c.text||'')}</textarea><div class="row" style="justify-content:flex-end;margin-top:10px"><button class="btn alt" id="edCC">Cancelar</button><button class="btn" id="edCS">Salvar</button></div></div></div>`;
+    $('edCC').onclick=()=>$('modalRoot').innerHTML='';
+    $('edCS').onclick=async()=>{ const txt=$('edCTxt').value.trim(); if(!txt) return; await updateDoc(doc(db,'forum_comments',c.id),{text:txt,updatedAt:serverTimestamp()}); $('modalRoot').innerHTML=''; toast('Comentário atualizado!'); await refreshAll(); render(); };
+  });
+  m.querySelectorAll('[data-c-del]').forEach(b=>b.onclick=()=>{
+    const c = allForumComments.find(x=>x.id===b.dataset.cDel);
+    if(!c || !canModForum(c)) return;
+    confirmModal('Apagar comentário','Deseja apagar este comentário?',async()=>{
+      await deleteDoc(doc(db,'forum_comments',c.id));
+      toast('Comentário apagado.');
+      await refreshAll(); render();
+    },'Apagar',true);
+  });
+  m.querySelectorAll('[data-fcpage]').forEach(b=>b.onclick=()=>{ forumCommentPage = Number(b.dataset.fcpage); render(); });
 }
 
 async function moveHandoutOrder(handoutId, delta){
@@ -1316,6 +1784,7 @@ function renderHandoutsPage(m){
 
       ${filtered.length ? `<div class="handout-grid">${filtered.map(h=>{
         const band = HANDOUT_BAND_COLORS[h.category] || 'var(--pink)';
+        const likesCount = Array.isArray(h.likes)?h.likes.length:0;
         return `<article class="handout-card ${h.pinned?'pinned':''}" style="--band:${band}">
           <div class="between">
             <div class="row">
@@ -1334,7 +1803,7 @@ function renderHandoutsPage(m){
             <button type="button" class="icon-btn" data-h-del="${h.id}" title="Apagar">${ICONS.trash}</button>
           </div>`:''}
           <div class="handout-foot">
-            <span class="small muted">Por ${safe(h.author||'—')} • ${fmtDate(h.updatedAt||h.createdAt).split(' ')[0]}</span>
+            <span class="small muted">Por ${safe(h.author||'—')} • ${ICONS.thumbUp} ${likesCount}</span>
             <button type="button" class="btn alt sm" data-h-open="${h.id}">Ler Apostila →</button>
           </div>
         </article>`;
@@ -1412,7 +1881,7 @@ function renderHome(m){
       </div>
     </div>
     ${footerHTML()}`;
-  bindSearch('home',$('homeSearchInput'),$('homeSearchDrop'),$('homeChipSlot'),false);
+  bindSearch('home',$('homeSearchInput'),$('homeSearchDrop'),$('homeChipSlot'));
   const annBody=$('annBody');
   if(annBody){
     annBody.oninput=()=>$('annPrev').innerHTML=renderBB(annBody.value);
@@ -1765,7 +2234,7 @@ $('notifBtn').onclick=openNotificationsModal;
 
 window.addEventListener('hashchange',()=>{ if(!me) return; const route = parseHashRoute(); go(route.page, { syncHash:false }); });
 
-bindSearch('top',$('topSearchInput'),$('topSearchDrop'),$('searchChipSlot'),true);
+bindSearch('top',$('topSearchInput'),$('topSearchDrop'),$('searchChipSlot'));
 document.addEventListener('click',e=>{
   if(!e.target.closest('#topSearchBox')) $('topSearchDrop').classList.add('hide');
   const hs=$('homeSearchDrop');
