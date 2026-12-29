@@ -180,20 +180,24 @@ main{max-width:1180px;margin:0 auto;padding:20px 18px 96px}
 .seal-label{font-size:11px;font-weight:700;color:var(--muted);line-height:1.2}
 .emblem-empty{background:var(--panel2);border:1px dashed var(--line);border-radius:14px;padding:18px;text-align:center;color:var(--muted);font-size:13px}
 
-/* Emblemas no perfil: pelo menos 5 por linha com quebra automática */
-.profile-badges-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
-@media(max-width:680px){.profile-badges-grid{grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}}
-.profile-badge-card{background:var(--panel2);border:1px solid var(--line);border-radius:14px;padding:8px;display:flex;flex-direction:column;align-items:center;text-align:center;gap:6px}
-.profile-badge-img{width:100%;max-width:74px;aspect-ratio:1/1;border-radius:12px;object-fit:cover;background:var(--panel);border:1px solid var(--line)}
-.profile-badge-name{font-size:11px;font-weight:700;line-height:1.2;overflow-wrap:anywhere}
+/* Emblemas: 8 colunas no computador e 5 no celular */
+.profile-badges-grid{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:10px}
+@media(max-width:760px){.profile-badges-grid{grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}}
+.profile-badge-card{min-width:0;background:var(--panel2);border:1px solid var(--line);border-radius:14px;padding:7px;display:flex;flex-direction:column;align-items:center;text-align:center;gap:6px}
+.profile-badge-img{display:block;width:100%;aspect-ratio:1/1;border-radius:10px;object-fit:contain;background:var(--panel);border:1px solid var(--line);cursor:zoom-in}
+.profile-badge-name{width:100%;font-size:11px;font-weight:700;line-height:1.2;overflow-wrap:anywhere}
 
 /* Catálogo de Emblemas */
-.badge-catalog-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px}
-@media(max-width:960px){.badge-catalog-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
-@media(max-width:560px){.badge-catalog-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
-.badge-catalog-card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:12px;box-shadow:var(--shadow);display:flex;flex-direction:column;align-items:center;text-align:center;gap:8px;position:relative}
-.badge-catalog-img{width:100%;max-width:118px;aspect-ratio:1/1;border-radius:16px;object-fit:cover;background:var(--panel2);border:1.5px solid var(--line)}
-.badge-catalog-title{font-weight:800;font-size:13.5px;line-height:1.25;overflow-wrap:anywhere}
+.badge-catalog-grid{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:12px}
+@media(max-width:760px){.badge-catalog-grid{grid-template-columns:repeat(5,minmax(0,1fr));gap:7px}}
+.badge-catalog-card{min-width:0;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:8px;box-shadow:var(--shadow);display:flex;flex-direction:column;align-items:center;text-align:center;gap:7px;position:relative}
+.badge-catalog-img{display:block;width:100%;max-width:none;aspect-ratio:1/1;border-radius:11px;object-fit:contain;background:var(--panel2);border:1.5px solid var(--line);cursor:zoom-in}
+.badge-catalog-title{width:100%;font-weight:800;font-size:12px;line-height:1.2;overflow-wrap:anywhere}
+.badge-preview-back{position:fixed;inset:0;z-index:150;background:rgba(12,10,18,.78);display:flex;align-items:center;justify-content:center;padding:22px;cursor:zoom-out}
+.badge-preview-content{width:min( min(82vw, 620px), 100%);max-height:88vh;display:flex;flex-direction:column;align-items:center;gap:10px}
+.badge-preview-img{display:block;width:min(82vw, 620px);height:min(82vw, 620px, 76vh);aspect-ratio:1/1;object-fit:contain;background:var(--panel);border:1px solid rgba(255,255,255,.35);border-radius:18px;box-shadow:0 18px 55px rgba(0,0,0,.4)}
+.badge-preview-title{color:#fff;font-weight:800;text-align:center;font-size:15px;text-shadow:0 1px 4px rgba(0,0,0,.5)}
+.badge-preview-hint{color:rgba(255,255,255,.78);font-size:11px;text-align:center}
 
 /* Social */
 .social-level-card{background:linear-gradient(135deg,var(--violet-soft),var(--panel2));border:1px solid var(--line);border-radius:18px;padding:15px 16px;margin-bottom:14px}
@@ -1675,6 +1679,22 @@ function bindSocialCardEvents(m){
   });
 }
 
+/* Pré-visualização ampliada de emblemas */
+function openBadgePreview(image, name){
+  const root = $('modalRoot');
+  if(!root) return;
+  root.innerHTML = `<div class="badge-preview-back" role="button" aria-label="Fechar pré-visualização">
+    <div class="badge-preview-content">
+      <img class="badge-preview-img" src="${safe(image||'Logo.png')}" alt="${safe(name||'Emblema')}" onerror="this.onerror=null;this.src='Logo.png'">
+      <div class="badge-preview-title">${safe(name||'Emblema')}</div>
+      <div class="badge-preview-hint">Toque fora da imagem para voltar</div>
+    </div>
+  </div>`;
+  const backdrop = root.querySelector('.badge-preview-back');
+  backdrop.addEventListener('click', () => { root.innerHTML=''; });
+  backdrop.querySelector('.badge-preview-content').addEventListener('click', e => e.stopPropagation());
+}
+
 /* ==================== EMBLEMAS ==================== */
 function openBadgeModal(existing = null){
   if(!canManageBadges()) return toast('Apenas Admin e Fundador podem gerenciar emblemas.');
@@ -1769,6 +1789,7 @@ function renderBadgesPage(m){
     </section>
     ${footerHTML()}`;
 
+  m.querySelectorAll('.badge-catalog-img').forEach(img=>img.addEventListener('click',()=>openBadgePreview(img.src,img.alt)));
   if($('btnEditBadgesBanner')) $('btnEditBadgesBanner').onclick = () => openBannerEditorModal('badges');
   if($('btnAddBadge')) $('btnAddBadge').onclick = () => openBadgeModal(null);
   m.querySelectorAll('[data-edit-badge]').forEach(btn=>btn.onclick=()=>{ const b=allBadges.find(x=>x.id===btn.dataset.editBadge); if(b) openBadgeModal(b); });
@@ -2659,6 +2680,7 @@ function renderUserProfile(m,u,isSelf){
     <section class="card"><h3 style="margin:0 0 10px;font-family:'Space Grotesk';font-size:15px">EMBLEMAS</h3>${claimedBadges.length ? `<div class="profile-badges-grid">${claimedBadges.map(b=>`<div class="profile-badge-card" title="${safe(b.name)}"><img src="${safe(b.image||'Logo.png')}" class="profile-badge-img" alt="${safe(b.name)}" onerror="this.onerror=null;this.src='Logo.png'"><span class="profile-badge-name">${safe(b.name)}</span></div>`).join('')}</div>` : '<div class="emblem-empty">Sem emblemas adicionais</div>'}</section>
     <section class="card"><h3 style="margin:0 0 12px;font-family:'Space Grotesk';font-size:15px">HISTÓRICO</h3>${approvedReqs.length?approvedReqs.map(r=>`<div class="entry-card" style="box-shadow:none;margin-bottom:10px"><div class="between"><div>${nickChipHTML(r.author)} postou uma <b style="color:${r.type==='Promoção'?'var(--green)':'var(--red)'}">${safe(r.type.toLowerCase())}</b></div><span class="small muted">${fmtDate(r.createdAt)}</span></div>${r.newRole?`<div style="font-weight:800;margin:6px 0">${safe(roleLabelFromRank(ROLE_ORDER[r.oldRole]??0))} → ${safe(roleLabelFromRank(ROLE_ORDER[r.newRole]??0))}</div>`:''}<div class="entry-author-box"><div class="entry-author-mini"><img src="${safe(r.authorImg||'Backprofile.jpg')}" onerror="this.src='Backprofile.jpg'">${nickChipHTML(r.author)}<span>${safe(r.authorRole||'')}</span></div><div><b class="small">Motivo:</b><div style="margin-top:3px;font-size:13px">${safe(r.description||'')}</div></div></div></div>`).join(''):'<div class="muted small">Nenhum registro aprovado no histórico.</div>'}</section>
     ${footerHTML()}`;
+  m.querySelectorAll('.profile-badge-img').forEach(img=>img.addEventListener('click',()=>openBadgePreview(img.src,img.alt)));
   if(isSelf) $('btnOpenUserSet').onclick=()=>go('userSettings');
   if(canTrash) $('btnTrashUser').onclick=()=>confirmModal('Apagar perfil',`Deseja apagar o perfil de ${displayNick(u)}?`,async()=>{ await deleteDoc(doc(db,'profiles',u.id)); toast('Perfil apagado.'); await refreshAll(); go('home'); },'Apagar',true);
   $('btnOpenFollowing').onclick = () => openFollowListModal(u, 'following');
