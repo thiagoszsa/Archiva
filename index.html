@@ -1479,23 +1479,28 @@ function renderSocialPage(m){
   $('btnPublishSocial').onclick = async()=>{
     const text = $('socialPostInput').value.trim();
     if(!text) return toast('Escreva algo antes de publicar.');
-    const docRef = await addDoc(collection(db,'social_posts'), {
-      text,
-      isShare: false,
-      sharedFrom: null,
-      likes: [],
-      dislikes: [],
-      sharesCount: 0,
-      author: displayNick(me),
-      authorId: me.id,
-      authorRole: roleLabelFromRank(rankOf(me)),
-      authorImg: me.profileImage || 'Backprofile.jpg',
-      createdAt: serverTimestamp()
-    });
-    await notifyFollowers(me, `${plainNick(me)} postou no Social.`, 'social', docRef.id);
-    toast('Postagem publicada! +10 pontos.');
-    await refreshAll();
-    render();
+    try {
+      const docRef = await addDoc(collection(db,'social_posts'), {
+        text,
+        isShare: false,
+        sharedFrom: null,
+        likes: [],
+        dislikes: [],
+        sharesCount: 0,
+        author: displayNick(me),
+        authorId: me.id,
+        authorRole: roleLabelFromRank(rankOf(me)),
+        authorImg: me.profileImage || 'Backprofile.jpg',
+        createdAt: serverTimestamp()
+      });
+      await notifyFollowers(me, `${plainNick(me)} postou no Social.`, 'social', docRef.id);
+      toast('Postagem publicada! +10 pontos.');
+      await refreshAll();
+      render();
+    } catch(e) {
+      console.error('Erro ao publicar no Social:', e);
+      toast('Não foi possível publicar: ' + (e.code || e.message || 'erro desconhecido'));
+    }
   };
   $('socialSearchInput').oninput = e => {
     socialSearchNick = e.target.value;
@@ -1693,16 +1698,21 @@ function openBadgeModal(existing = null){
     const status = $('bAvail').value;
     if(!name) return toast('Informe o nome do emblema.');
     const payload = { name, image, price, status, updatedAt:serverTimestamp() };
-    if(isEdit){
-      await updateDoc(doc(db,'badges',existing.id), payload);
-      toast('Emblema atualizado!');
-    }else{
-      await addDoc(collection(db,'badges'), { ...payload, claimedBy:[], createdAt:serverTimestamp() });
-      toast('Emblema adicionado ao catálogo!');
-      badgesPage = 1;
+    try {
+      if(isEdit){
+        await updateDoc(doc(db,'badges',existing.id), payload);
+        toast('Emblema atualizado!');
+      }else{
+        await addDoc(collection(db,'badges'), { ...payload, claimedBy:[], createdAt:serverTimestamp() });
+        toast('Emblema adicionado ao catálogo!');
+        badgesPage = 1;
+      }
+      $('modalRoot').innerHTML='';
+      await refreshAll(); render();
+    } catch(e) {
+      console.error('Erro ao salvar emblema:', e);
+      toast('Não foi possível salvar o emblema: ' + (e.code || e.message || 'erro desconhecido'));
     }
-    $('modalRoot').innerHTML='';
-    await refreshAll(); render();
   };
 }
 
