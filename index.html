@@ -208,6 +208,19 @@ main{max-width:1180px;margin:0 auto;padding:20px 18px 96px}
 .handout-summary{margin:0;color:var(--muted);font-size:13px;line-height:1.45;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
 .handout-foot{margin-top:auto;padding-top:10px;border-top:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
 
+/* Página dedicada de leitura de apostila */
+.reader-hero{position:relative;width:100%;aspect-ratio:16/9;max-height:320px;border-radius:18px;overflow:hidden;background:#1a0f2b;border:1px solid var(--line)}
+.reader-hero img{width:100%;height:100%;object-fit:cover;display:block}
+.reader-hero-grad{position:absolute;inset:0;background:linear-gradient(180deg,rgba(12,11,16,0.06) 35%,rgba(12,11,16,0.78) 100%);display:flex;align-items:flex-end;padding:16px 18px}
+.reader-title{margin:0;font:800 clamp(24px,4vw,36px) 'Space Grotesk',sans-serif;line-height:1.12;letter-spacing:-.3px}
+.reader-sep{height:1px;background:linear-gradient(90deg,var(--pink),var(--violet),transparent);border:0;margin:18px 0;opacity:.75}
+.reader-body{font-size:15px;line-height:1.72;overflow-wrap:anywhere}
+.reader-body blockquote{margin:12px 0;padding:10px 14px;border-left:3.5px solid var(--pink);background:var(--panel2);border-radius:8px}
+.reader-body table{width:100%;border-collapse:collapse;margin:12px 0}.reader-body td,.reader-body th{border:1px solid var(--line);padding:8px 10px}
+.reader-author-card{display:flex;align-items:center;gap:14px;flex-wrap:wrap;background:var(--panel2);border:1px solid var(--line);border-radius:16px;padding:14px 16px;margin-top:18px}
+.reader-author-avatar{width:54px;height:54px;border-radius:50%;object-fit:cover;border:2px solid var(--pink);flex-shrink:0}
+.reader-author-meta{display:flex;flex-direction:column;gap:4px;min-width:0;flex:1}
+
 /* BBCode */
 .bb-bar{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:8px;align-items:center}.bb-btn{border:1px solid var(--line);background:var(--panel2);color:var(--ink);border-radius:8px;padding:5px 8px;font-size:12px;font-weight:700}
 .bb-btn:hover{border-color:var(--pink);color:var(--pink)}.color-dot{width:18px;height:18px;border-radius:50%;border:2px solid var(--panel);box-shadow:0 0 0 1px var(--line);cursor:pointer}
@@ -291,6 +304,7 @@ table.data th{color:var(--muted);font-size:10.5px;text-transform:uppercase;lette
   .req-header-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
   .req-tab-btn{font-size:10.5px;padding:8px 5px;gap:4px}
   .handout-banner{height:155px}
+  .reader-hero{max-height:210px;border-radius:14px}
 }
 </style>
 </head>
@@ -503,6 +517,7 @@ let reqMenuOpen = false;
 let searchModes = { top: null, home: null };
 let viewingUser = sessionStorage.getItem('archiva-view-user') || null;
 let viewingFigure = sessionStorage.getItem('archiva-view-fig') || null;
+let viewingHandout = sessionStorage.getItem('archiva-view-handout') || null;
 let clientNet = {
   ip:'desconhecido', provider:'desconhecido', asn:'', location:'Desconhecido',
   countryCode:'', vpn:false, vpnLevel:'none', vpnReasons:[],
@@ -761,6 +776,7 @@ function parseHashRoute(){
   const head = '/' + parts[0].toLowerCase();
   if(head === '/usuario' && parts[1]){ viewingUser = decodeURIComponent(parts[1]); sessionStorage.setItem('archiva-view-user', viewingUser); return { page:'user' }; }
   if(head === '/figura' && parts[1]){ viewingFigure = decodeURIComponent(parts[1]); sessionStorage.setItem('archiva-view-fig', viewingFigure); return { page:'figure' }; }
+  if(head === '/apostila' && parts[1]){ viewingHandout = decodeURIComponent(parts[1]); sessionStorage.setItem('archiva-view-handout', viewingHandout); return { page:'handout' }; }
   if(head === '/requerimentos' && parts[1]){
     const match = REQ_TYPES.find(t=>t.toLowerCase()===decodeURIComponent(parts[1]).toLowerCase());
     if(match){ currentReqType = match; sessionStorage.setItem('archiva-req-type', currentReqType); }
@@ -772,6 +788,7 @@ function parseHashRoute(){
 function pageToHash(page){
   if(page === 'user' && viewingUser) return `#/usuario/${encodeURIComponent(viewingUser)}`;
   if(page === 'figure' && viewingFigure) return `#/figura/${encodeURIComponent(viewingFigure)}`;
+  if(page === 'handout' && viewingHandout) return `#/apostila/${encodeURIComponent(viewingHandout)}`;
   if(page === 'req') return `#/requerimentos/${encodeURIComponent(currentReqType.toLowerCase())}`;
   return PAGE_TO_ROUTE[page] || '#/home';
 }
@@ -997,7 +1014,7 @@ function renderDrawer(){
     <button class="nav ${currentPage==='myprofile'?'on':''}" data-go="myprofile">${ICONS.user}<span>Perfil</span></button>
     <button class="nav ${reqMenuOpen?'open':''}" id="toggleReqMenu">${ICONS.clipboard}<span>Requerimentos</span><span class="chev">${ICONS.chevron}</span></button>
     <div class="sub-nav ${reqMenuOpen?'':'hide'}">${REQ_TYPES.map(t=>`<button class="nav ${currentPage==='req'&&currentReqType===t?'on':''}" data-req="${t}">${REQ_ICONS[t]}<span>${t}</span></button>`).join('')}</div>
-    <button class="nav ${currentPage==='handouts'?'on':''}" data-go="handouts">${ICONS.book}<span>Apostilas</span></button>`;
+    <button class="nav ${(currentPage==='handouts'||currentPage==='handout')?'on':''}" data-go="handouts">${ICONS.book}<span>Apostilas</span></button>`;
   if(r>=1) html += `<button class="nav ${currentPage==='si'?'on':''}" data-go="si">${ICONS.shield}<span>Painel do SI</span></button>`;
   if(r>=3) html += `<button class="nav ${currentPage==='admin'?'on':''}" data-go="admin">${ICONS.gear}<span>Painel do Admin</span></button>`;
   $('drawerNav').innerHTML = html;
@@ -1130,9 +1147,10 @@ function render(){
   else if(currentPage==='figureSettings'){ const f=allFigures.find(x=>x.id===viewingFigure); if(!f){ go('home'); return; } renderFigureSettings(m,f); }
   else if(currentPage==='req') renderReqPage(m);
   else if(currentPage==='handouts') renderHandoutsPage(m);
+  else if(currentPage==='handout'){ const h=allHandouts.find(x=>x.id===viewingHandout); if(!h){ m.innerHTML=`<div class="back-bar"><button type="button" class="back-btn" id="btnBackHandouts">${ICONS.back} Voltar para Apostilas</button></div><div class="card">Apostila não encontrada.</div>`+footerHTML(); $('btnBackHandouts').onclick=()=>go('handouts'); } else renderHandoutReaderPage(m,h); }
   else if(currentPage==='si') renderSIPanel(m);
   else if(currentPage==='admin') renderAdminPanel(m);
-  if($('btnGoBack')) $('btnGoBack').onclick = () => { if(history.length > 1) history.back(); else go('home'); };
+  if($('btnGoBack')) $('btnGoBack').onclick = () => { if(currentPage==='handout') go('handouts'); else if(history.length > 1) history.back(); else go('home'); };
   bindGlobalNickLinks();
 }
 
@@ -1143,6 +1161,7 @@ function openHandoutEditorModal(existing = null){
   $('modalRoot').innerHTML=`<div class="modal-back"><div class="modal">
     <h3 style="margin:0 0 12px;font-family:'Space Grotesk'">${isEdit ? 'Editar apostila' : 'Nova apostila'}</h3>
     <div class="field"><label>Título:</label><input class="input" id="hTitle" placeholder="Ex: Esquerda" value="${safe(existing?.title||'')}"></div>
+    <div class="field"><label>Banner da página de leitura (opcional — padrão: Backbanner.jpg):</label><input class="input" id="hBanner" placeholder="Ex: 1000324581.jpg ou https://..." value="${safe(existing?.bannerImage||'')}"></div>
     <div class="field"><label>Categoria:</label><select id="hCat">${HANDOUT_CATEGORIES.map(c=>`<option ${existing?.category===c?'selected':''}>${c}</option>`).join('')}</select></div>
     <div class="field"><label>Resumo curto (aparece no card):</label><textarea id="hSummary" style="min-height:68px" placeholder="Resumo breve para a grade...">${safe(existing?.summary||'')}</textarea></div>
     <div class="field"><label>Conteúdo completo (suporta BBCode):</label>${bbToolbarHTML('hContent')}<textarea id="hContent" placeholder="Escreva o conteúdo completo da apostila...">${safe(existing?.content||'')}</textarea><div class="bb-preview" id="hPrev">${renderBB(existing?.content||'')}</div></div>
@@ -1159,6 +1178,7 @@ function openHandoutEditorModal(existing = null){
   $('hCancel').onclick = () => $('modalRoot').innerHTML='';
   $('hSave').onclick = async()=>{
     const title = $('hTitle').value.trim();
+    const bannerImage = $('hBanner').value.trim() || 'Backbanner.jpg';
     const category = $('hCat').value;
     const summary = $('hSummary').value.trim();
     const content = ta.value.trim();
@@ -1166,13 +1186,20 @@ function openHandoutEditorModal(existing = null){
     const order = Number($('hOrder').value || 1);
     const pinned = $('hPinned').checked;
     if(!title || !content) return toast('Preencha o título e o conteúdo da apostila.');
-    const payload = { title, category, summary: summary || content.slice(0, 180), content, sources, order, pinned, updatedAt: serverTimestamp() };
+    const payload = { title, bannerImage, category, summary: summary || content.slice(0, 180), content, sources, order, pinned, updatedAt: serverTimestamp() };
     try{
       if(isEdit){
         await updateDoc(doc(db,'handouts',existing.id), payload);
         toast('Apostila atualizada!');
       }else{
-        await addDoc(collection(db,'handouts'), { ...payload, author: displayNick(me), authorId: me.id, createdAt: serverTimestamp() });
+        await addDoc(collection(db,'handouts'), {
+          ...payload,
+          author: displayNick(me),
+          authorId: me.id,
+          authorRole: roleLabelFromRank(rankOf(me)),
+          authorImg: me.profileImage || 'Backprofile.jpg',
+          createdAt: serverTimestamp()
+        });
         toast('Apostila publicada!');
       }
       $('modalRoot').innerHTML='';
@@ -1182,22 +1209,55 @@ function openHandoutEditorModal(existing = null){
   };
 }
 
-function openHandoutReaderModal(h){
+function renderHandoutReaderPage(m, h){
   const canEdit = canManageHandouts();
-  $('modalRoot').innerHTML=`<div class="modal-back"><div class="modal" style="width:min(700px,100%)">
-    <div class="between" style="margin-bottom:10px">
-      <div class="row"><span class="pill">${safe(h.category||'Diversos')}</span>${h.pinned?'<span class="pill amber">Fixada</span>':''}<span class="small muted">${safe(calcReadTime(h.content||h.summary))}</span></div>
-      <button class="btn alt sm" id="hClose">Fechar</button>
+  const authorUser = allUsers.find(u=>u.id===h.authorId) || findUserByNick(h.author);
+  const authorImg = h.authorImg || authorUser?.profileImage || 'Backprofile.jpg';
+  const authorRole = h.authorRole || (authorUser ? roleLabelFromRank(rankOf(authorUser)) : 'Membro');
+  const bannerSrc = (h.bannerImage || '').trim() || 'Backbanner.jpg';
+  const dateLabel = fmtDate(h.updatedAt || h.createdAt);
+
+  m.innerHTML=`
+    <div class="back-bar between">
+      <button type="button" class="back-btn" id="btnBackHandouts">${ICONS.back} Voltar para Apostilas</button>
+      ${canEdit?`<button type="button" class="btn alt sm" id="btnEditReaderHandout">${ICONS.edit} Editar apostila</button>`:''}
     </div>
-    <h2 style="margin:0 0 8px;font-family:'Space Grotesk'">${safe(h.title)}</h2>
-    <div class="small muted" style="margin-bottom:14px">Por ${nickChipHTML(h.author||'—')} • ${fmtDate(h.updatedAt||h.createdAt)}</div>
-    <div class="bb-preview" style="border-style:solid;padding:14px">${renderBB(h.content||h.summary||'')}</div>
-    ${renderSourcesHTML(h.sources)}
-    ${canEdit?`<div class="row" style="justify-content:flex-end;margin-top:14px"><button class="btn alt sm" id="hModalEdit">${ICONS.edit} Editar</button></div>`:''}
-  </div></div>`;
-  $('hClose').onclick = () => $('modalRoot').innerHTML='';
-  if(canEdit) $('hModalEdit').onclick = () => { $('modalRoot').innerHTML=''; openHandoutEditorModal(h); };
-  bindGlobalNickLinks();
+    <article class="card">
+      <div class="reader-hero">
+        <img src="${safe(bannerSrc)}" alt="${safe(h.title)}" onerror="this.onerror=null;this.src='Backbanner.jpg'">
+        <div class="reader-hero-grad">
+          <div class="row">
+            <span class="pill solid-pink">${safe(h.category||'Diversos')}</span>
+            ${h.pinned?'<span class="pill amber">Fixada</span>':''}
+            <span class="pill" style="background:rgba(21,19,29,0.82);color:#fff">${safe(calcReadTime(h.content||h.summary))}</span>
+          </div>
+        </div>
+      </div>
+
+      <div style="margin-top:16px">
+        <h1 class="reader-title">${safe(h.title)}</h1>
+      </div>
+
+      <hr class="reader-sep">
+
+      <div class="reader-body">${renderBB(h.content||h.summary||'')}</div>
+      ${renderSourcesHTML(h.sources)}
+
+      <div class="reader-author-card">
+        <img src="${safe(authorImg)}" class="reader-author-avatar" alt="${safe(h.author||'Autor')}" onerror="this.onerror=null;this.src='Backprofile.jpg'">
+        <div class="reader-author-meta">
+          <div class="row">
+            ${nickChipHTML(h.author||'—')}
+            <span class="pill">${safe(authorRole)}</span>
+          </div>
+          <div class="small muted">Publicado em ${safe(dateLabel)}</div>
+        </div>
+      </div>
+    </article>
+    ${footerHTML()}`;
+
+  $('btnBackHandouts').onclick = () => go('handouts');
+  if(canEdit) $('btnEditReaderHandout').onclick = () => openHandoutEditorModal(h);
 }
 
 async function moveHandoutOrder(handoutId, delta){
@@ -1296,8 +1356,9 @@ function renderHandoutsPage(m){
   };
   if($('btnNewHandout')) $('btnNewHandout').onclick = () => openHandoutEditorModal(null);
   m.querySelectorAll('[data-h-open]').forEach(btn=>btn.onclick=()=>{
-    const h = allHandouts.find(x=>x.id===btn.dataset.hOpen);
-    if(h) openHandoutReaderModal(h);
+    viewingHandout = btn.dataset.hOpen;
+    sessionStorage.setItem('archiva-view-handout', viewingHandout);
+    go('handout');
   });
   m.querySelectorAll('[data-h-edit]').forEach(btn=>btn.onclick=()=>{
     const h = allHandouts.find(x=>x.id===btn.dataset.hEdit);
