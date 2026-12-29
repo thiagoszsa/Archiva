@@ -157,6 +157,12 @@ main{max-width:1180px;margin:0 auto;padding:20px 18px 96px}
   .welcome-photo-card img{max-height:220px}
 }
 
+/* Atalhos rápidos na Home */
+.shortcut-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.shortcut-btn{border:1px solid var(--line);background:var(--panel2);color:var(--ink);border-radius:14px;padding:11px 12px;display:flex;align-items:center;gap:9px;font-weight:800;font-size:12.5px;text-align:left;transition:transform .14s,border-color .14s,color .14s}
+.shortcut-btn:hover{border-color:var(--pink);color:var(--pink);transform:translateY(-1px)}
+.shortcut-ico{width:30px;height:30px;border-radius:10px;background:var(--violet-soft);color:var(--pink);display:inline-flex;align-items:center;justify-content:center;flex-shrink:0}
+
 /* Profile & Figure */
 .profile-banner{width:100%;aspect-ratio:16/9;max-height:220px;border-radius:16px;object-fit:cover;display:block;background:#241436}
 .profile-top{display:flex;align-items:center;gap:14px;margin-top:-32px;padding:0 12px;flex-wrap:wrap}
@@ -165,12 +171,36 @@ main{max-width:1180px;margin:0 auto;padding:20px 18px 96px}
 .nick-pill{background:var(--pink);color:#fff;font-weight:800;font-size:14.5px;padding:5px 15px;border-radius:999px;display:inline-flex;align-items:center;gap:6px}
 .profile-meta-line{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;font-size:12px;color:var(--muted)}
 .profile-meta-item{display:inline-flex;align-items:center;gap:5px;line-height:1.2}
+.follow-stat-btn{border:0;background:transparent;padding:0;color:var(--ink);font-size:13px;font-weight:700;display:inline-flex;align-items:center;gap:4px}
+.follow-stat-btn:hover{color:var(--pink)}
 .seal-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
 .seal-item{display:flex;flex-direction:column;align-items:center;text-align:center;gap:5px}
 .seal-box{width:100%;max-width:140px;border-radius:14px;background:var(--panel2);border:1.5px solid var(--line);display:grid;place-items:center;padding:8px;aspect-ratio:1/1}
 .seal-box img{width:100%;height:100%;object-fit:contain}
 .seal-label{font-size:11px;font-weight:700;color:var(--muted);line-height:1.2}
 .emblem-empty{background:var(--panel2);border:1px dashed var(--line);border-radius:14px;padding:18px;text-align:center;color:var(--muted);font-size:13px}
+
+/* Emblemas no perfil: pelo menos 5 por linha com quebra automática */
+.profile-badges-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
+@media(max-width:680px){.profile-badges-grid{grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}}
+.profile-badge-card{background:var(--panel2);border:1px solid var(--line);border-radius:14px;padding:8px;display:flex;flex-direction:column;align-items:center;text-align:center;gap:6px}
+.profile-badge-img{width:100%;max-width:74px;aspect-ratio:1/1;border-radius:12px;object-fit:cover;background:var(--panel);border:1px solid var(--line)}
+.profile-badge-name{font-size:11px;font-weight:700;line-height:1.2;overflow-wrap:anywhere}
+
+/* Catálogo de Emblemas */
+.badge-catalog-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px}
+@media(max-width:960px){.badge-catalog-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:560px){.badge-catalog-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.badge-catalog-card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:12px;box-shadow:var(--shadow);display:flex;flex-direction:column;align-items:center;text-align:center;gap:8px;position:relative}
+.badge-catalog-img{width:100%;max-width:118px;aspect-ratio:1/1;border-radius:16px;object-fit:cover;background:var(--panel2);border:1.5px solid var(--line)}
+.badge-catalog-title{font-weight:800;font-size:13.5px;line-height:1.25;overflow-wrap:anywhere}
+
+/* Social */
+.social-level-card{background:linear-gradient(135deg,var(--violet-soft),var(--panel2));border:1px solid var(--line);border-radius:18px;padding:15px 16px;margin-bottom:14px}
+.social-level-bar{width:100%;height:10px;border-radius:999px;background:rgba(125,116,140,0.22);overflow:hidden;margin-top:8px}
+.social-level-fill{height:100%;border-radius:999px;background:linear-gradient(90deg,var(--pink),var(--violet));transition:width .25s ease}
+.social-share-box{margin-top:8px;padding:11px 12px;border-radius:14px;background:var(--panel2);border:1px dashed var(--line)}
+.social-share-label{font-size:11.5px;font-weight:800;color:var(--pink);margin-bottom:6px;display:flex;align-items:center;gap:5px}
 
 /* Requests & SI & History */
 .banner-card{padding:12px}
@@ -512,6 +542,9 @@ const ICONS = {
   stamp:'<svg class="ico" viewBox="0 0 24 24"><path d="M5 20h14M12 4a3 3 0 0 1 3 3c0 2-1.5 3-1.5 5h-3C10.5 10 9 9 9 7a3 3 0 0 1 3-3z"/><rect x="5" y="13" width="14" height="4" rx="1"/></svg>',
   book:'<svg class="ico" viewBox="0 0 24 24"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2V5z"/><path d="M6 19h13"/></svg>',
   chat:'<svg class="ico" viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>',
+  share:'<svg class="ico ico-sm" viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/></svg>',
+  award:'<svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="8" r="6"/><path d="m15.477 12.89 1.515 8.526a.5.5 0 0 1-.81.47l-3.58-2.687a1 1 0 0 0-1.197 0l-3.586 2.686a.5.5 0 0 1-.81-.469l1.514-8.526"/></svg>',
+  medalSvg:'<svg class="ico" viewBox="0 0 24 24" style="color:var(--amber)"><circle cx="12" cy="14" r="6" fill="currentColor" opacity=".18"/><circle cx="12" cy="14" r="6"/><path d="M8.5 3h3l1.5 5h-3zM12.5 3h3l-1.5 5h-2.2z"/></svg>',
   replyBubble:'<svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>',
   dots:'<svg class="ico ico-sm" viewBox="0 0 24 24"><circle cx="12" cy="5" r="1.6" fill="currentColor"/><circle cx="12" cy="12" r="1.6" fill="currentColor"/><circle cx="12" cy="19" r="1.6" fill="currentColor"/></svg>',
   up:'<svg class="ico" viewBox="0 0 24 24"><path d="M12 19V5M5 12l7-7 7 7"/></svg>',
@@ -555,26 +588,41 @@ const HANDOUT_BAND_COLORS = {
   'Diversos':'var(--amber)'
 };
 
+const SOCIAL_LEVEL_TITLES = {
+  1: 'Antissocial',
+  2: 'Introvertido',
+  3: 'Extrovertido',
+  4: 'Tagarela',
+  5: 'Papagaio'
+};
+
 const ROUTE_TO_PAGE = {
   '/home':'home', '/perfil':'myprofile', '/configuracoes':'userSettings',
   '/requerimentos':'req', '/apostilas':'handouts', '/forum':'forum',
+  '/social':'social', '/emblemas':'badges',
   '/painel-si':'si', '/admin':'admin'
 };
 const PAGE_TO_ROUTE = {
   home:'#/home', myprofile:'#/perfil', userSettings:'#/configuracoes',
   req:'#/requerimentos', handouts:'#/apostilas', forum:'#/forum',
+  social:'#/social', badges:'#/emblemas',
   si:'#/painel-si', admin:'#/admin'
 };
 
 let authUser = null, me = null, registeringNow = false;
 let allUsers = [], allFigures = [], allRequests = [], allAnnouncements = [], allHandouts = [];
 let allForumTopics = [], allForumThreads = [], allForumComments = [];
+let allSocialPosts = [], allSocialComments = [], allBadges = [];
+let siteBanners = { socialBanner: 'Backbanner.jpg', badgesBanner: 'Backbanner.jpg' };
+
 let currentPage = 'home', previousPage = 'home';
 let currentReqType = sessionStorage.getItem('archiva-req-type') || 'Cadastro';
 let siTab = sessionStorage.getItem('archiva-si-tab') || 'Promoção';
 let handoutCategory = sessionStorage.getItem('archiva-handout-cat') || 'Todas';
 let handoutSearch = '';
 let forumTopicPage = 1, forumCommentPage = 1, forumCategoryFilter = 'Todas';
+let socialSearchNick = '', socialPage = 1, openSocialMenuId = null, expandedSocialComments = new Set();
+let badgesPage = 1;
 let expandedRoots = new Set();
 let openCommentMenuId = null;
 let reqMenuOpen = false;
@@ -616,12 +664,86 @@ const fmtBirthDate = v => { const m = String(v||'').match(/^(\d{4})-(\d{2})-(\d{
 const heroDateStr = () => { const dias=['DOM','SEG','TER','QUA','QUI','SEX','SÁB'], meses=['Jan','Fev','Mar','Abr','Mai','Jun','Jul','Ago','Set','Out','Nov','Dez'], d=new Date(), p=n=>String(n).padStart(2,'0'); return `${dias[d.getDay()]}, ${p(d.getDate())} ${meses[d.getMonth()]} ${d.getFullYear()} • ${p(d.getHours())}:${p(d.getMinutes())}`; };
 const fmtActiveTime = mins => { mins=Number(mins||0); return mins<60 ? `${Math.max(1,Math.round(mins))}min` : `${(mins/60).toFixed(1)}h`; };
 const canManageHandouts = () => rankOf(me) >= 3;
+const canManageBadges = () => rankOf(me) >= 3;
+const canManageSocialBanner = () => rankOf(me) >= 3;
 const canModForum = item => Boolean(me && (item?.authorId === me.id || rankOf(me) >= 2));
+const canModSocial = item => Boolean(me && (item?.authorId === me.id || rankOf(me) >= 2));
 const calcReadTime = text => {
   const words = String(text||'').trim().split(/\s+/).filter(Boolean).length;
   return `${Math.max(1, Math.ceil(words / 180))} min de leitura`;
 };
 const tsMillis = ts => ts?.toMillis ? ts.toMillis() : (Number(ts) || 0);
+
+function getSocialStatsForUser(userId){
+  const ownPostsCount = allSocialPosts.filter(p => p.authorId === userId && !p.isShare).length;
+  const points = ownPostsCount * 10;
+  const level = Math.min(5, Math.max(1, Math.floor(points / 50) + 1));
+  const title = SOCIAL_LEVEL_TITLES[level] || 'Antissocial';
+  const currentFloor = (level - 1) * 50;
+  const progressInLevel = level >= 5 ? 50 : (points - currentFloor);
+  const pct = level >= 5 ? 100 : Math.min(100, Math.round((progressInLevel / 50) * 100));
+  return { ownPostsCount, points, level, title, progressInLevel, pct };
+}
+
+/* ==================== NOTIFICAÇÕES & SEGUIR ==================== */
+async function pushUserNotification(targetUserId, payload){
+  if(!targetUserId) return;
+  const target = allUsers.find(u => u.id === targetUserId);
+  const existing = Array.isArray(target?.notifications) ? [...target.notifications] : [];
+  const notif = {
+    id: payload.id || `${Date.now()}_${Math.random().toString(36).slice(2,7)}`,
+    text: payload.text,
+    date: nowStr(),
+    read: false,
+    targetPage: payload.targetPage || 'home',
+    targetId: payload.targetId || null,
+    announcementId: payload.announcementId || null
+  };
+  await updateDoc(doc(db,'profiles',targetUserId), { notifications: [...existing, notif].slice(-120) }).catch(()=>{});
+}
+
+async function notifyFollowers(actorUser, text, targetPage, targetId = null){
+  if(!actorUser?.id) return;
+  const followers = allUsers.filter(u => u.approved && u.id !== actorUser.id && Array.isArray(u.following) && u.following.includes(actorUser.id));
+  await Promise.all(followers.map(f => pushUserNotification(f.id, { text, targetPage, targetId })));
+}
+
+async function notifyAllApprovedAnnouncement(announcementId, title){
+  const recipients = allUsers.filter(u => u.approved);
+  const text = `Novo comunicado oficial: ${title}`;
+  await Promise.all(recipients.map(u => pushUserNotification(u.id, {
+    id: `ann_${announcementId}_${u.id}`,
+    text,
+    targetPage: 'home',
+    announcementId
+  })));
+}
+
+async function removeAnnouncementNotifications(announcementId){
+  if(!announcementId) return;
+  const affected = allUsers.filter(u => Array.isArray(u.notifications) && u.notifications.some(n => n.announcementId === announcementId));
+  await Promise.all(affected.map(u => {
+    const filtered = (u.notifications || []).filter(n => n.announcementId !== announcementId);
+    return updateDoc(doc(db,'profiles',u.id), { notifications: filtered }).catch(()=>{});
+  }));
+}
+
+function getFollowersOf(userId){
+  return allUsers.filter(u => u.approved && Array.isArray(u.following) && u.following.includes(userId));
+}
+
+function openFollowListModal(userObj, mode){
+  const isFollowingList = mode === 'following';
+  const list = isFollowingList
+    ? (Array.isArray(userObj.following) ? userObj.following.map(id => allUsers.find(u=>u.id===id)).filter(Boolean) : [])
+    : getFollowersOf(userObj.id);
+  $('modalRoot').innerHTML=`<div class="modal-back"><div class="modal">
+    <div class="between" style="margin-bottom:12px"><h3 style="margin:0;font-family:'Space Grotesk'">${isFollowingList?'Seguindo':'Seguidores'} • ${safe(displayNick(userObj))}</h3><button class="btn alt sm" id="flClose">Fechar</button></div>
+    ${list.length ? list.map(u=>`<div class="search-item" data-fl-user="${u.id}"><img src="${safe(u.profileImage||'Backprofile.jpg')}" onerror="this.src='Backprofile.jpg'"><div><b>${safe(displayNick(u))}</b><div class="small muted">${roleLabelFromRank(rankOf(u))}</div></div></div>`).join('') : `<div class="muted small">Nenhum usuário aqui.</div>`}
+  </div></div>`;
+  $('flClose').onclick = () => $('modalRoot').innerHTML='';
+  document.querySelectorAll('[data-fl-user]').forEach(el=>el.onclick=()=>{ $('modalRoot').innerHTML=''; viewingUser=el.dataset.flUser; sessionStorage.setItem('archiva-view-user',viewingUser); go('user'); });
+}
 
 const VPN_KEYWORDS = [
   'hern labs','as205016','vpn','nordvpn','expressvpn','surfshark','proton','mullvad','cyberghost',
@@ -955,7 +1077,7 @@ function toggleTheme(){ localStorage.setItem('archiva-theme',localStorage.getIte
 
 async function refreshAll(){
   try{
-    const [uS,fS,rS,aS,hS,ftS,fthS,fcS] = await Promise.all([
+    const [uS,fS,rS,aS,hS,ftS,fthS,fcS,spS,scS,bS,cfgSnap] = await Promise.all([
       getDocs(collection(db,'profiles')),
       getDocs(collection(db,'figures')),
       getDocs(query(collection(db,'requests'),orderBy('createdAt','desc'))),
@@ -963,7 +1085,11 @@ async function refreshAll(){
       getDocs(collection(db,'handouts')).catch(()=>({docs:[]})),
       getDocs(collection(db,'forum_topics')).catch(()=>({docs:[]})),
       getDocs(collection(db,'forum_threads')).catch(()=>({docs:[]})),
-      getDocs(collection(db,'forum_comments')).catch(()=>({docs:[]}))
+      getDocs(collection(db,'forum_comments')).catch(()=>({docs:[]})),
+      getDocs(collection(db,'social_posts')).catch(()=>({docs:[]})),
+      getDocs(collection(db,'social_comments')).catch(()=>({docs:[]})),
+      getDocs(collection(db,'badges')).catch(()=>({docs:[]})),
+      getDoc(doc(db,'site_config','banners')).catch(()=>null)
     ]);
     allUsers = uS.docs.map(d=>({id:d.id,...d.data()}));
     allFigures = fS.docs.map(d=>({id:d.id,...d.data()}));
@@ -979,6 +1105,16 @@ async function refreshAll(){
     allForumTopics = (ftS.docs || []).map(d=>({id:d.id,...d.data()})).sort((a,b)=>tsMillis(b.createdAt)-tsMillis(a.createdAt));
     allForumThreads = (fthS.docs || []).map(d=>({id:d.id,...d.data()})).sort((a,b)=>tsMillis(b.createdAt)-tsMillis(a.createdAt));
     allForumComments = (fcS.docs || []).map(d=>({id:d.id,...d.data()})).sort((a,b)=>tsMillis(a.createdAt)-tsMillis(b.createdAt));
+    allSocialPosts = (spS.docs || []).map(d=>({id:d.id,...d.data()})).sort((a,b)=>tsMillis(b.createdAt)-tsMillis(a.createdAt));
+    allSocialComments = (scS.docs || []).map(d=>({id:d.id,...d.data()})).sort((a,b)=>tsMillis(a.createdAt)-tsMillis(b.createdAt));
+    allBadges = (bS.docs || []).map(d=>({id:d.id,...d.data()})).sort((a,b)=>tsMillis(b.createdAt)-tsMillis(a.createdAt));
+    if(cfgSnap?.exists()){
+      const cd = cfgSnap.data();
+      siteBanners = {
+        socialBanner: cd.socialBanner || 'Backbanner.jpg',
+        badgesBanner: cd.badgesBanner || 'Backbanner.jpg'
+      };
+    }
     if(authUser){
       const fresh = allUsers.find(u=>u.id===authUser.uid);
       if(fresh){
@@ -1047,7 +1183,7 @@ async function handleRegister(){
     const ipHistory = buildIpHistory(null, net);
     await setDoc(doc(db,'profiles',cred.user.uid),{
       nick, nickLower:nick.toLowerCase(), email,
-      role:'member', badges:[], status:'active', approved:false,
+      role:'member', badges:[], following:[], status:'active', approved:false,
       bio:'', birthDate:'', profileImage:'Backprofile.jpg', coverImage:'Backbanner.jpg',
       createdAt:serverTimestamp(),
       ip:net.ip, provider:net.provider, asn:net.asn, location:net.location, countryCode:net.countryCode,
@@ -1089,6 +1225,8 @@ function renderDrawer(){
   let html = `
     <button class="nav ${currentPage==='home'?'on':''}" data-go="home">${ICONS.home}<span>Início</span></button>
     <button class="nav ${currentPage==='myprofile'?'on':''}" data-go="myprofile">${ICONS.user}<span>Perfil</span></button>
+    <button class="nav ${currentPage==='social'?'on':''}" data-go="social">${ICONS.share}<span>Social</span></button>
+    <button class="nav ${currentPage==='badges'?'on':''}" data-go="badges">${ICONS.award}<span>Emblemas</span></button>
     <button class="nav ${reqMenuOpen?'open':''}" id="toggleReqMenu">${ICONS.clipboard}<span>Requerimentos</span><span class="chev">${ICONS.chevron}</span></button>
     <div class="sub-nav ${reqMenuOpen?'':'hide'}">${REQ_TYPES.map(t=>`<button class="nav ${currentPage==='req'&&currentReqType===t?'on':''}" data-req="${t}">${REQ_ICONS[t]}<span>${t}</span></button>`).join('')}</div>
     <button class="nav ${(currentPage==='handouts'||currentPage==='handout')?'on':''}" data-go="handouts">${ICONS.book}<span>Apostilas</span></button>
@@ -1217,6 +1355,7 @@ function bindGlobalNickLinks(){
 function go(page, { syncHash = true } = {}){
   closeUserDropdown();
   openCommentMenuId = null;
+  openSocialMenuId = null;
   if(page !== currentPage) previousPage = currentPage;
   currentPage = page;
   if(syncHash){
@@ -1244,12 +1383,405 @@ function render(){
   else if(currentPage==='forum') renderForumPage(m);
   else if(currentPage==='forumTopic'){ const t=allForumTopics.find(x=>x.id===viewingForumTopic); if(!t){ go('forum'); return; } renderForumTopicPage(m,t); }
   else if(currentPage==='forumThread'){ const th=allForumThreads.find(x=>x.id===viewingForumThread); if(!th){ go('forum'); return; } renderForumThreadPage(m,th); }
+  else if(currentPage==='social') renderSocialPage(m);
+  else if(currentPage==='badges') renderBadgesPage(m);
   else if(currentPage==='si') renderSIPanel(m);
   else if(currentPage==='admin') renderAdminPanel(m);
   if($('btnGoBack')) $('btnGoBack').onclick = () => { if(currentPage==='handout') go('handouts'); else if(history.length > 1) history.back(); else go('home'); };
   bindGlobalNickLinks();
 }
 
+/* ==================== SOCIAL ==================== */
+function openBannerEditorModal(kind){
+  if(!canManageSocialBanner()) return toast('Apenas Admin e Fundador podem alterar o banner.');
+  const isSocial = kind === 'social';
+  const cur = isSocial ? (siteBanners.socialBanner || 'Backbanner.jpg') : (siteBanners.badgesBanner || 'Backbanner.jpg');
+  $('modalRoot').innerHTML=`<div class="modal-back"><div class="modal">
+    <h3 style="margin:0 0 12px;font-family:'Space Grotesk'">Alterar banner • ${isSocial?'Social':'Emblemas'}</h3>
+    <div class="field"><label>Arquivo no GitHub ou URL da imagem:</label><input class="input" id="banInp" value="${safe(cur)}" placeholder="Backbanner.jpg"></div>
+    <div class="row" style="justify-content:flex-end"><button class="btn alt" id="banC">Cancelar</button><button class="btn" id="banS">Salvar banner</button></div>
+  </div></div>`;
+  $('banC').onclick=()=>$('modalRoot').innerHTML='';
+  $('banS').onclick=async()=>{
+    const val = $('banInp').value.trim() || 'Backbanner.jpg';
+    const next = { ...siteBanners, [isSocial?'socialBanner':'badgesBanner']: val };
+    await setDoc(doc(db,'site_config','banners'), next, { merge:true });
+    siteBanners = next;
+    $('modalRoot').innerHTML='';
+    toast('Banner atualizado!');
+    render();
+  };
+}
+
+function renderSocialPage(m){
+  const stats = getSocialStatsForUser(me.id);
+  const q = socialSearchNick.trim().toLowerCase();
+  const filtered = allSocialPosts.filter(p => !q || (p.author||'').toLowerCase().includes(q) || plainNick(findUserByNick(p.author)||{nick:p.author}).toLowerCase().includes(q));
+  const perPage = 10;
+  const totalPages = Math.max(1, Math.ceil(filtered.length / perPage));
+  if(socialPage > totalPages) socialPage = totalPages;
+  const slice = filtered.slice((socialPage - 1) * perPage, socialPage * perPage);
+  const bannerSrc = siteBanners.socialBanner || 'Backbanner.jpg';
+
+  m.innerHTML=`
+    ${backBarHTML()}
+    <section class="card banner-card">
+      <div class="handout-banner">
+        <img src="${safe(bannerSrc)}" alt="Banner Social" onerror="this.onerror=null;this.src='Backbanner.jpg'">
+        <div class="handout-banner-overlay">
+          <div>
+            <div style="display:flex;align-items:center;gap:8px;font:800 22px 'Space Grotesk',sans-serif;color:#fff">${ICONS.share} Social • Mural de Postagens</div>
+            <div class="small" style="color:rgba(243,238,252,0.85);margin-top:3px">Poste novidades, compartilhe ideias e suba de nível.</div>
+          </div>
+          ${canManageSocialBanner()?`<button class="btn alt sm" id="btnEditSocialBanner">${ICONS.edit} Alterar banner</button>`:''}
+        </div>
+      </div>
+    </section>
+
+    <section class="social-level-card">
+      <div class="between">
+        <div class="row" style="gap:8px">
+          ${ICONS.medalSvg}
+          <div>
+            <div style="font-weight:800;font-size:15px">Nível ${stats.level} • ${safe(stats.title)}</div>
+            <div class="small muted">${stats.points} pontos (${stats.ownPostsCount} postagem(ns) originais • +10 pts por postagem)</div>
+          </div>
+        </div>
+        <span class="pill solid-pink">${stats.level >= 5 ? 'Nível Máximo (5/5)' : `${stats.progressInLevel}/50 pts p/ Nível ${stats.level+1}`}</span>
+      </div>
+      <div class="social-level-bar"><div class="social-level-fill" style="width:${stats.pct}%"></div></div>
+    </section>
+
+    <section class="card">
+      <div class="field">
+        <label>Qual é a boa, ${safe(plainNick(me))}?</label>
+        <textarea id="socialPostInput" style="min-height:82px" placeholder="Escreva uma postagem para o mural..."></textarea>
+        <div class="row" style="justify-content:flex-end;margin-top:8px">
+          <button class="btn sm" id="btnPublishSocial">${ICONS.send} Publicar</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="between" style="margin-bottom:12px">
+        <h3 style="margin:0;font-family:'Space Grotesk'">Postagens (${filtered.length})</h3>
+        <div style="min-width:220px;flex:0 1 280px">
+          <input class="input" id="socialSearchInput" placeholder="Buscar postagens por nick..." value="${safe(socialSearchNick)}">
+        </div>
+      </div>
+
+      ${slice.length ? slice.map(p => renderSocialPostCard(p)).join('') : '<div class="emblem-empty">Nenhuma postagem encontrada.</div>'}
+      ${pagerHTML(socialPage, filtered.length, perPage, 'spage')}
+    </section>
+    ${footerHTML()}`;
+
+  if($('btnEditSocialBanner')) $('btnEditSocialBanner').onclick = () => openBannerEditorModal('social');
+  $('btnPublishSocial').onclick = async()=>{
+    const text = $('socialPostInput').value.trim();
+    if(!text) return toast('Escreva algo antes de publicar.');
+    const docRef = await addDoc(collection(db,'social_posts'), {
+      text,
+      isShare: false,
+      sharedFrom: null,
+      likes: [],
+      dislikes: [],
+      sharesCount: 0,
+      author: displayNick(me),
+      authorId: me.id,
+      authorRole: roleLabelFromRank(rankOf(me)),
+      authorImg: me.profileImage || 'Backprofile.jpg',
+      createdAt: serverTimestamp()
+    });
+    await notifyFollowers(me, `${plainNick(me)} postou no Social.`, 'social', docRef.id);
+    toast('Postagem publicada! +10 pontos.');
+    await refreshAll();
+    render();
+  };
+  $('socialSearchInput').oninput = e => {
+    socialSearchNick = e.target.value;
+    socialPage = 1;
+    const pos = e.target.selectionStart;
+    render();
+    const inp = $('socialSearchInput');
+    if(inp){ inp.focus(); inp.setSelectionRange(pos, pos); }
+  };
+  bindSocialCardEvents(m);
+  m.querySelectorAll('[data-spage]').forEach(b=>b.onclick=()=>{ socialPage = Number(b.dataset.spage); render(); });
+}
+
+function renderSocialPostCard(p){
+  const u = allUsers.find(x=>x.id===p.authorId) || findUserByNick(p.author);
+  const avatar = p.authorImg || u?.profileImage || 'Backprofile.jpg';
+  const pStats = getSocialStatsForUser(p.authorId);
+  const likes = Array.isArray(p.likes)?p.likes:[], dislikes = Array.isArray(p.dislikes)?p.dislikes:[];
+  const iLiked = likes.includes(me.id), iDisliked = dislikes.includes(me.id);
+  const comments = allSocialComments.filter(c=>c.postId===p.id);
+  const isCommentsOpen = expandedSocialComments.has(p.id);
+  const isMenuOpen = openSocialMenuId === p.id;
+  const orig = p.sharedFrom;
+
+  return `<article class="entry-card" style="box-shadow:none;margin-bottom:12px">
+    <div class="entry-head">
+      <img src="${safe(avatar)}" onerror="this.src='Backprofile.jpg'">
+      <div class="grow">
+        <div class="row" style="gap:6px">
+          ${nickChipHTML(p.author||'—')}
+          <span class="pill">${safe(p.authorRole||'Membro')}</span>
+          <span class="pill amber">Nv.${pStats.level} • ${safe(pStats.title)}</span>
+        </div>
+        <div class="small muted">${fmtDate(p.createdAt)}</div>
+      </div>
+      ${canModSocial(p)?`<div class="social-more-wrap" onclick="event.stopPropagation()">
+        <button type="button" class="social-dots-btn" data-sp-menu="${p.id}" title="Mais opções">${ICONS.dots}</button>
+        <div class="social-menu ${isMenuOpen?'':'hide'}">
+          ${!p.isShare?`<button type="button" data-sp-edit="${p.id}">${ICONS.edit} Editar</button>`:''}
+          <button type="button" class="danger" data-sp-del="${p.id}">${ICONS.trash} Apagar</button>
+        </div>
+      </div>`:''}
+    </div>
+
+    ${p.isShare && orig ? `
+      <div style="font-weight:700;font-size:13px;margin-bottom:6px">${nickChipHTML(p.author)} compartilhou uma publicação</div>
+      <div class="social-share-box">
+        <div class="social-share-label">${ICONS.share} Publicação original de ${nickChipHTML(orig.author||'—')} • ${safe(orig.date||'')}</div>
+        <div class="social-text" style="margin-top:0">${safe(orig.text||'')}</div>
+      </div>
+    ` : `<div class="social-text">${safe(p.text||'')}</div>`}
+
+    <div class="social-actions" style="margin-top:10px">
+      <button type="button" class="social-act-btn ${iLiked?'active-like':''}" data-sp-like="${p.id}">${ICONS.thumbUp} ${likes.length}</button>
+      <button type="button" class="social-act-btn ${iDisliked?'active-dislike':''}" data-sp-dislike="${p.id}">${ICONS.thumbDown} ${dislikes.length}</button>
+      <button type="button" class="social-act-btn" data-sp-share="${p.id}">${ICONS.share} Compartilhar (${Number(p.sharesCount||0)})</button>
+      <button type="button" class="social-act-btn" data-sp-toggle-c="${p.id}">${ICONS.replyBubble} Comentar (${comments.length})</button>
+    </div>
+
+    <div class="${isCommentsOpen?'':'hide'}" style="margin-top:10px;padding-top:10px;border-top:1px solid var(--line)">
+      <div class="row" style="gap:6px;margin-bottom:8px">
+        <input class="input" id="scInp_${p.id}" placeholder="Escreva um comentário..." style="flex:1">
+        <button type="button" class="btn sm" data-sp-send-c="${p.id}">${ICONS.send}</button>
+      </div>
+      ${comments.map(c=>{
+        const cu = allUsers.find(x=>x.id===c.authorId) || findUserByNick(c.author);
+        return `<div class="social-reply-item">
+          <div class="social-comment-row">
+            <img src="${safe(c.authorImg||cu?.profileImage||'Backprofile.jpg')}" class="social-avatar sm" onerror="this.src='Backprofile.jpg'">
+            <div class="social-body">
+              <div class="social-meta">${nickChipHTML(c.author||'—')}<span class="small muted">${fmtDate(c.createdAt)}</span></div>
+              <div class="social-text">${safe(c.text||'')}</div>
+            </div>
+          </div>
+        </div>`;
+      }).join('')}
+    </div>
+  </article>`;
+}
+
+function bindSocialCardEvents(m){
+  m.querySelectorAll('[data-sp-menu]').forEach(b=>b.onclick=e=>{
+    e.stopPropagation();
+    const id = b.dataset.spMenu;
+    openSocialMenuId = openSocialMenuId === id ? null : id;
+    render();
+  });
+  m.querySelectorAll('[data-sp-edit]').forEach(b=>b.onclick=()=>{
+    openSocialMenuId = null;
+    const p = allSocialPosts.find(x=>x.id===b.dataset.spEdit);
+    if(!p || !canModSocial(p)) return;
+    $('modalRoot').innerHTML=`<div class="modal-back"><div class="modal"><h3>Editar postagem</h3><textarea id="edSpTxt">${safe(p.text||'')}</textarea><div class="row" style="justify-content:flex-end;margin-top:10px"><button class="btn alt" id="edSpC">Cancelar</button><button class="btn" id="edSpS">Salvar</button></div></div></div>`;
+    $('edSpC').onclick=()=>$('modalRoot').innerHTML='';
+    $('edSpS').onclick=async()=>{
+      const txt = $('edSpTxt').value.trim(); if(!txt) return;
+      await updateDoc(doc(db,'social_posts',p.id),{ text:txt, updatedAt:serverTimestamp() });
+      $('modalRoot').innerHTML=''; toast('Postagem atualizada!'); await refreshAll(); render();
+    };
+  });
+  m.querySelectorAll('[data-sp-del]').forEach(b=>b.onclick=()=>{
+    openSocialMenuId = null;
+    const p = allSocialPosts.find(x=>x.id===b.dataset.spDel);
+    if(!p || !canModSocial(p)) return;
+    confirmModal('Apagar postagem','Deseja apagar esta postagem do Social?',async()=>{
+      await deleteDoc(doc(db,'social_posts',p.id));
+      toast('Postagem apagada.'); await refreshAll(); render();
+    },'Apagar',true);
+  });
+  m.querySelectorAll('[data-sp-like]').forEach(b=>b.onclick=async()=>{
+    const p = allSocialPosts.find(x=>x.id===b.dataset.spLike); if(!p) return;
+    const l = Array.isArray(p.likes)?p.likes:[], d = Array.isArray(p.dislikes)?p.dislikes:[];
+    const alreadyLiked = l.includes(me.id);
+    const nl = alreadyLiked?l.filter(id=>id!==me.id):[...l,me.id];
+    const nd = d.filter(id=>id!==me.id);
+    await updateDoc(doc(db,'social_posts',p.id),{likes:nl,dislikes:nd});
+    if(!alreadyLiked && p.authorId && p.authorId !== me.id){
+      await pushUserNotification(p.authorId, { text: `${plainNick(me)} curtiu sua publicação.`, targetPage:'social', targetId:p.id });
+    }
+    await refreshAll(); render();
+  });
+  m.querySelectorAll('[data-sp-dislike]').forEach(b=>b.onclick=async()=>{
+    const p = allSocialPosts.find(x=>x.id===b.dataset.spDislike); if(!p) return;
+    const l = Array.isArray(p.likes)?p.likes:[], d = Array.isArray(p.dislikes)?p.dislikes:[];
+    const nd = d.includes(me.id)?d.filter(id=>id!==me.id):[...d,me.id];
+    const nl = l.filter(id=>id!==me.id);
+    await updateDoc(doc(db,'social_posts',p.id),{likes:nl,dislikes:nd});
+    await refreshAll(); render();
+  });
+  m.querySelectorAll('[data-sp-share]').forEach(b=>b.onclick=async()=>{
+    const p = allSocialPosts.find(x=>x.id===b.dataset.spShare); if(!p) return;
+    const orig = p.isShare && p.sharedFrom ? p.sharedFrom : { author:p.author, text:p.text, date:fmtDate(p.createdAt) };
+    const origAuthorId = p.isShare && p.sharedFrom?.authorId ? p.sharedFrom.authorId : p.authorId;
+    const docRef = await addDoc(collection(db,'social_posts'),{
+      text:'',
+      isShare:true,
+      sharedFrom:{ ...orig, authorId: origAuthorId || p.authorId },
+      likes:[], dislikes:[], sharesCount:0,
+      author:displayNick(me), authorId:me.id, authorRole:roleLabelFromRank(rankOf(me)),
+      authorImg:me.profileImage||'Backprofile.jpg',
+      createdAt:serverTimestamp()
+    });
+    await updateDoc(doc(db,'social_posts',p.id),{ sharesCount: Number(p.sharesCount||0) + 1 }).catch(()=>{});
+    if(origAuthorId && origAuthorId !== me.id){
+      await pushUserNotification(origAuthorId, { text: `${plainNick(me)} compartilhou sua publicação.`, targetPage:'social', targetId:docRef.id });
+    }
+    await notifyFollowers(me, `${plainNick(me)} compartilhou uma publicação no Social.`, 'social', docRef.id);
+    toast('Publicação compartilhada no seu Social!');
+    await refreshAll(); render();
+  });
+  m.querySelectorAll('[data-sp-toggle-c]').forEach(b=>{
+    b.onclick = ()=>{
+      const id = b.dataset.spToggleC;
+      if(expandedSocialComments.has(id)) expandedSocialComments.delete(id); else expandedSocialComments.add(id);
+      render();
+    };
+  });
+  m.querySelectorAll('[data-sp-send-c]').forEach(b=>{
+    b.onclick = async()=>{
+      const id = b.dataset.spSendC;
+      const inp = $('scInp_'+id);
+      const text = (inp?.value||'').trim();
+      if(!text) return toast('Escreva um comentário.');
+      await addDoc(collection(db,'social_comments'),{
+        postId:id, text,
+        author:displayNick(me), authorId:me.id, authorImg:me.profileImage||'Backprofile.jpg',
+        createdAt:serverTimestamp()
+      });
+      expandedSocialComments.add(id);
+      toast('Comentário publicado!');
+      await refreshAll(); render();
+    };
+  });
+}
+
+/* ==================== EMBLEMAS ==================== */
+function openBadgeModal(existing = null){
+  if(!canManageBadges()) return toast('Apenas Admin e Fundador podem gerenciar emblemas.');
+  const isEdit = Boolean(existing);
+  $('modalRoot').innerHTML=`<div class="modal-back"><div class="modal">
+    <h3 style="margin:0 0 12px;font-family:'Space Grotesk'">${isEdit?'Editar emblema':'Adicionar emblema'}</h3>
+    <div class="field"><label>Nome do emblema:</label><input class="input" id="bName" value="${safe(existing?.name||'')}" placeholder="Ex: Pioneiro ARCHIVA"></div>
+    <div class="field"><label>Imagem (arquivo no GitHub ou URL — 1024x1024):</label><input class="input" id="bImg" value="${safe(existing?.image||'')}" placeholder="Ex: emblema_pioneiro.png"></div>
+    <div class="field"><label>Preço (0 = gratuito):</label><input class="input" id="bPrice" type="number" min="0" value="${Number(existing?.price ?? 0)}"></div>
+    <div class="field"><label>Disponibilidade:</label><select id="bAvail">
+      <option value="available" ${(existing?.status||'available')==='available'?'selected':''}>Disponível</option>
+      <option value="sold_out" ${existing?.status==='sold_out'?'selected':''}>Esgotado</option>
+    </select></div>
+    <div class="row" style="justify-content:flex-end"><button class="btn alt" id="bCancel">Cancelar</button><button class="btn" id="bSave">${isEdit?'Salvar alterações':'Adicionar emblema'}</button></div>
+  </div></div>`;
+  $('bCancel').onclick=()=>$('modalRoot').innerHTML='';
+  $('bSave').onclick=async()=>{
+    const name = $('bName').value.trim();
+    const image = $('bImg').value.trim() || 'Logo.png';
+    const price = Math.max(0, Number($('bPrice').value || 0));
+    const status = $('bAvail').value;
+    if(!name) return toast('Informe o nome do emblema.');
+    const payload = { name, image, price, status, updatedAt:serverTimestamp() };
+    if(isEdit){
+      await updateDoc(doc(db,'badges',existing.id), payload);
+      toast('Emblema atualizado!');
+    }else{
+      await addDoc(collection(db,'badges'), { ...payload, claimedBy:[], createdAt:serverTimestamp() });
+      toast('Emblema adicionado ao catálogo!');
+      badgesPage = 1;
+    }
+    $('modalRoot').innerHTML='';
+    await refreshAll(); render();
+  };
+}
+
+function renderBadgesPage(m){
+  const canManage = canManageBadges();
+  const perPage = 10;
+  const totalPages = Math.max(1, Math.ceil(allBadges.length / perPage));
+  if(badgesPage > totalPages) badgesPage = totalPages;
+  const slice = allBadges.slice((badgesPage - 1) * perPage, badgesPage * perPage);
+  const bannerSrc = siteBanners.badgesBanner || 'Backbanner.jpg';
+
+  m.innerHTML=`
+    ${backBarHTML()}
+    <section class="card banner-card">
+      <div class="handout-banner">
+        <img src="${safe(bannerSrc)}" alt="Banner Emblemas" onerror="this.onerror=null;this.src='Backbanner.jpg'">
+        <div class="handout-banner-overlay">
+          <div>
+            <div style="display:flex;align-items:center;gap:8px;font:800 22px 'Space Grotesk',sans-serif;color:#fff">${ICONS.award} Catálogo de Emblemas</div>
+            <div class="small" style="color:rgba(243,238,252,0.85);margin-top:3px">Resgate gratuito (1 por conta) • Resolução padrão 1024×1024.</div>
+          </div>
+          <div class="row">
+            ${canManage?`<button class="btn alt sm" id="btnEditBadgesBanner">${ICONS.edit} Alterar banner</button><button class="btn sm" id="btnAddBadge">${ICONS.plus} Adicionar emblema</button>`:''}
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="card">
+      ${slice.length ? `<div class="badge-catalog-grid">${slice.map(b=>{
+        const claimed = Array.isArray(b.claimedBy) ? b.claimedBy : [];
+        const already = claimed.includes(me.id);
+        const soldOut = b.status === 'sold_out';
+        return `<article class="badge-catalog-card">
+          <img src="${safe(b.image||'Logo.png')}" class="badge-catalog-img" alt="${safe(b.name)}" width="1024" height="1024" onerror="this.onerror=null;this.src='Logo.png'">
+          <div class="badge-catalog-title">${safe(b.name)}</div>
+          <div class="row" style="gap:4px;justify-content:center">
+            <span class="pill ${soldOut?'red':'green'}">${soldOut?'Esgotado':'Disponível'}</span>
+            <span class="pill">${Number(b.price||0)===0?'Grátis':`${Number(b.price)} pts`}</span>
+          </div>
+          ${already
+            ? `<button class="btn alt sm" disabled style="width:100%">Resgatado</button>`
+            : (soldOut
+              ? `<button class="btn alt sm" disabled style="width:100%">Esgotado</button>`
+              : `<button class="btn sm" data-claim-badge="${b.id}" style="width:100%">Resgatar</button>`)
+          }
+          ${canManage?`<div class="row" style="gap:6px;margin-top:2px">
+            <button type="button" class="icon-btn" data-edit-badge="${b.id}" title="Editar">${ICONS.edit}</button>
+            <button type="button" class="icon-btn" data-del-badge="${b.id}" title="Apagar">${ICONS.trash}</button>
+          </div>`:''}
+        </article>`;
+      }).join('')}</div>` : '<div class="emblem-empty">Nenhum emblema cadastrado no catálogo ainda.</div>'}
+      ${pagerHTML(badgesPage, allBadges.length, perPage, 'bpage')}
+    </section>
+    ${footerHTML()}`;
+
+  if($('btnEditBadgesBanner')) $('btnEditBadgesBanner').onclick = () => openBannerEditorModal('badges');
+  if($('btnAddBadge')) $('btnAddBadge').onclick = () => openBadgeModal(null);
+  m.querySelectorAll('[data-edit-badge]').forEach(btn=>btn.onclick=()=>{ const b=allBadges.find(x=>x.id===btn.dataset.editBadge); if(b) openBadgeModal(b); });
+  m.querySelectorAll('[data-del-badge]').forEach(btn=>btn.onclick=()=>{
+    const b=allBadges.find(x=>x.id===btn.dataset.delBadge); if(!b) return;
+    confirmModal('Apagar emblema',`Deseja apagar "${b.name}" do catálogo? Ele também sumirá dos perfis dos usuários.`,async()=>{
+      await deleteDoc(doc(db,'badges',b.id));
+      toast('Emblema apagado.'); await refreshAll(); render();
+    },'Apagar',true);
+  });
+  m.querySelectorAll('[data-claim-badge]').forEach(btn=>btn.onclick=async()=>{
+    const b=allBadges.find(x=>x.id===btn.dataset.claimBadge); if(!b) return;
+    if(b.status==='sold_out') return toast('Este emblema está esgotado.');
+    const claimed = Array.isArray(b.claimedBy)?b.claimedBy:[];
+    if(claimed.includes(me.id)) return toast('Você já resgatou este emblema.');
+    await updateDoc(doc(db,'badges',b.id),{ claimedBy:[...claimed, me.id] });
+    toast(`Emblema "${b.name}" resgatado!`);
+    await refreshAll(); render();
+  });
+  m.querySelectorAll('[data-bpage]').forEach(b=>b.onclick=()=>{ badgesPage = Number(b.dataset.bpage); render(); });
+}
+
+/* ==================== APOSTILAS ==================== */
 function openHandoutEditorModal(existing = null){
   if(!canManageHandouts()) return toast('Apenas Admin e Fundador podem gerenciar apostilas.');
   const isEdit = Boolean(existing);
@@ -1288,7 +1820,7 @@ function openHandoutEditorModal(existing = null){
         await updateDoc(doc(db,'handouts',existing.id), payload);
         toast('Apostila atualizada!');
       }else{
-        await addDoc(collection(db,'handouts'), {
+        const docRef = await addDoc(collection(db,'handouts'), {
           ...payload,
           likes: [],
           author: displayNick(me),
@@ -1297,6 +1829,7 @@ function openHandoutEditorModal(existing = null){
           authorImg: me.profileImage || 'Backprofile.jpg',
           createdAt: serverTimestamp()
         });
+        await notifyFollowers(me, `${plainNick(me)} publicou a apostila "${title}".`, 'handout', docRef.id);
         toast('Apostila publicada!');
       }
       $('modalRoot').innerHTML='';
@@ -1394,7 +1927,7 @@ function openForumTopicModal(existing = null){
         await updateDoc(doc(db,'forum_topics',existing.id), payload);
         toast('Tópico atualizado!');
       }else{
-        await addDoc(collection(db,'forum_topics'), {
+        const docRef = await addDoc(collection(db,'forum_topics'), {
           ...payload,
           author: displayNick(me),
           authorId: me.id,
@@ -1402,6 +1935,7 @@ function openForumTopicModal(existing = null){
           authorImg: me.profileImage || 'Backprofile.jpg',
           createdAt: serverTimestamp()
         });
+        await notifyFollowers(me, `${plainNick(me)} criou o tópico "${name}" no Fórum.`, 'forumTopic', docRef.id);
         toast('Tópico criado!');
         forumTopicPage = 1;
       }
@@ -1434,7 +1968,7 @@ function openForumThreadModal(topic, existing = null){
         await updateDoc(doc(db,'forum_threads',existing.id), { title, content, updatedAt: serverTimestamp() });
         toast('Discussão atualizada!');
       }else{
-        await addDoc(collection(db,'forum_threads'), {
+        const docRef = await addDoc(collection(db,'forum_threads'), {
           topicId: topic.id,
           title, content,
           likes: [], dislikes: [],
@@ -1444,6 +1978,7 @@ function openForumThreadModal(topic, existing = null){
           authorImg: me.profileImage || 'Backprofile.jpg',
           createdAt: serverTimestamp()
         });
+        await notifyFollowers(me, `${plainNick(me)} iniciou a discussão "${title}" no Fórum.`, 'forumThread', docRef.id);
         toast('Discussão publicada!');
       }
       $('modalRoot').innerHTML='';
@@ -1831,6 +2366,14 @@ function renderForumThreadPage(m, th){
       authorImg: me.profileImage || 'Backprofile.jpg',
       createdAt: serverTimestamp()
     });
+    const parentComment = threadAllComments.find(x=>x.id===pid);
+    if(parentComment?.authorId && parentComment.authorId !== me.id){
+      await pushUserNotification(parentComment.authorId, {
+        text: `${plainNick(me)} respondeu seu comentário em um fórum.`,
+        targetPage: 'forumThread',
+        targetId: th.id
+      });
+    }
     expandedRoots.add(rootId);
     toast('Resposta enviada!');
     await refreshAll(); render();
@@ -2005,6 +2548,8 @@ function renderHome(m){
   const activeUsersCount=allUsers.filter(u=>u.approved&&u.status==='active').length;
   const approvedFigsCount=allFigures.filter(f=>f.approved!==false).length;
   const recentMoves=allRequests.filter(r=>r.status==='approved').slice(0,5);
+  const latestSocial = allSocialPosts.slice(0,5);
+
   m.innerHTML=`
     <section class="card">
       <div class="row" style="margin-bottom:8px"><span class="pill green"><span class="dot"></span> Ambiente operacional</span>${rankOf(me)>=1?'<span class="pill green"><span class="dot"></span> Permissão administrativa</span>':''}</div>
@@ -2020,22 +2565,71 @@ function renderHome(m){
       <div class="stat-card"><div class="stat-top"><div class="stat-ico">${ICONS.megaphone}</div><span>Comunicados oficiais</span></div><div class="stat-num">${allAnnouncements.length}</div><div class="stat-sub">Comunicados apagados não são contabilizados.</div></div>
     </div>
     <div class="home-split">
-      <section class="card" style="margin-bottom:0"><h3 style="margin:0 0 10px;font-family:'Space Grotesk'">Movimentações recentes</h3>${recentMoves.length?recentMoves.map(r=>{ const sym=['Promoção','Cadastro'].includes(r.type)?'+':(['Rebaixamento','Advertência','Banimento'].includes(r.type)?'−':'•'); const col=sym==='+'?'var(--green)':sym==='−'?'var(--red)':'var(--blue)'; const isUserSubject=['Promoção','Advertência','Rebaixamento','Banimento'].includes(r.type); const subjHtml = isUserSubject ? nickChipHTML(r.subject) : figureHTML(r.subject); return `<div style="padding:8px 0;border-bottom:1px solid var(--line);font-size:13.5px"><b style="color:${col};font-size:16px;margin-right:6px">${sym}</b>${subjHtml} — <span class="muted">${safe(r.type.toLowerCase())}</span></div>`; }).join(''):'<div class="muted small">Nenhuma movimentação recente.</div>'}</section>
+      <div>
+        <section class="card">
+          <h3 style="margin:0 0 10px;font-family:'Space Grotesk'">Atalhos</h3>
+          <div class="shortcut-grid">
+            <button type="button" class="shortcut-btn" data-go="handouts"><span class="shortcut-ico">${ICONS.book}</span><span>Apostilas</span></button>
+            <button type="button" class="shortcut-btn" data-go="forum"><span class="shortcut-ico">${ICONS.chat}</span><span>Fórum</span></button>
+            <button type="button" class="shortcut-btn" data-go="social"><span class="shortcut-ico">${ICONS.share}</span><span>Social</span></button>
+            <button type="button" class="shortcut-btn" data-go="badges"><span class="shortcut-ico">${ICONS.award}</span><span>Emblemas</span></button>
+          </div>
+        </section>
+        <section class="card" style="margin-bottom:0"><h3 style="margin:0 0 10px;font-family:'Space Grotesk'">Movimentações recentes</h3>${recentMoves.length?recentMoves.map(r=>{ const sym=['Promoção','Cadastro'].includes(r.type)?'+':(['Rebaixamento','Advertência','Banimento'].includes(r.type)?'−':'•'); const col=sym==='+'?'var(--green)':sym==='−'?'var(--red)':'var(--blue)'; const isUserSubject=['Promoção','Advertência','Rebaixamento','Banimento'].includes(r.type); const subjHtml = isUserSubject ? nickChipHTML(r.subject) : figureHTML(r.subject); return `<div style="padding:8px 0;border-bottom:1px solid var(--line);font-size:13.5px"><b style="color:${col};font-size:16px;margin-right:6px">${sym}</b>${subjHtml} — <span class="muted">${safe(r.type.toLowerCase())}</span></div>`; }).join(''):'<div class="muted small">Nenhuma movimentação recente.</div>'}</section>
+      </div>
       <div>
         ${rankOf(me)>=3?`<section class="card"><h3 style="margin:0 0 10px;font-family:'Space Grotesk';display:flex;align-items:center;gap:6px">${ICONS.megaphone} Publicar comunicado oficial</h3><div class="field"><input class="input" id="annTitle" placeholder="Insira seu título aqui"></div>${bbToolbarHTML('annBody')}<div class="field"><textarea id="annBody" placeholder="Insira o conteúdo aqui (suporta BBCode)"></textarea></div><div class="bb-preview" id="annPrev"><span class="muted small">Pré-visualização...</span></div><div class="row" style="justify-content:flex-end;margin-top:10px"><button class="btn" id="btnPubAnn">${ICONS.send} Publicar</button></div></section>`:''}
-        <section class="card" style="margin-bottom:0"><h3 style="margin:0 0 10px;font-family:'Space Grotesk'">Comunicados oficiais</h3>${allAnnouncements.length?allAnnouncements.map(a=>`<div class="entry-card" style="box-shadow:none;margin-bottom:10px"><div class="between" style="margin-bottom:6px"><b>${safe(a.title)}</b>${rankOf(me)>=3?`<div class="row"><button class="icon-btn" data-edit-ann="${a.id}">${ICONS.edit}</button><button class="icon-btn" data-del-ann="${a.id}">${ICONS.trash}</button></div>`:''}</div><div class="bb-preview" style="border:0;background:transparent;padding:0">${renderBB(a.body||'')}</div><div class="small muted" style="margin-top:8px">Postado por ${nickChipHTML(a.author)} • ${fmtDate(a.createdAt)}</div></div>`).join(''):'<div class="muted small">Nenhum comunicado publicado ainda.</div>'}</section>
+        <section class="card"><h3 style="margin:0 0 10px;font-family:'Space Grotesk'">Comunicados oficiais</h3>${allAnnouncements.length?allAnnouncements.map(a=>`<div class="entry-card" style="box-shadow:none;margin-bottom:10px"><div class="between" style="margin-bottom:6px"><b>${safe(a.title)}</b>${rankOf(me)>=3?`<div class="row"><button class="icon-btn" data-edit-ann="${a.id}">${ICONS.edit}</button><button class="icon-btn" data-del-ann="${a.id}">${ICONS.trash}</button></div>`:''}</div><div class="bb-preview" style="border:0;background:transparent;padding:0">${renderBB(a.body||'')}</div><div class="small muted" style="margin-top:8px">Postado por ${nickChipHTML(a.author)} • ${fmtDate(a.createdAt)}</div></div>`).join(''):'<div class="muted small">Nenhum comunicado publicado ainda.</div>'}</section>
+        <section class="card" style="margin-bottom:0">
+          <div class="between" style="margin-bottom:10px">
+            <h3 style="margin:0;font-family:'Space Grotesk'">Últimos sociais</h3>
+            <button type="button" class="btn alt sm" data-go="social">Ver tudo →</button>
+          </div>
+          ${latestSocial.length ? latestSocial.map(p=>{
+            const label = p.isShare && p.sharedFrom
+              ? `${nickChipHTML(p.author)} compartilhou uma publicação de ${nickChipHTML(p.sharedFrom.author||'—')}`
+              : `${nickChipHTML(p.author)} postou no Social`;
+            const previewText = p.isShare && p.sharedFrom ? p.sharedFrom.text : p.text;
+            return `<div style="padding:10px 0;border-bottom:1px solid var(--line)">
+              <div class="between"><div class="small">${label}</div><span class="small muted">${fmtDate(p.createdAt)}</span></div>
+              <div class="social-text" style="margin-top:4px">${safe(previewText||'')}</div>
+            </div>`;
+          }).join('') : '<div class="muted small">Nenhuma postagem no Social ainda.</div>'}
+        </section>
       </div>
     </div>
     ${footerHTML()}`;
+  m.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go));
   bindSearch('home',$('homeSearchInput'),$('homeSearchDrop'),$('homeChipSlot'));
   const annBody=$('annBody');
   if(annBody){
     annBody.oninput=()=>$('annPrev').innerHTML=renderBB(annBody.value);
     document.querySelectorAll('[data-bb="annBody"] [data-o]').forEach(btn=>btn.onclick=()=>insertBB(annBody,btn.dataset.o,btn.dataset.c));
-    $('btnPubAnn').onclick=async()=>{ const title=$('annTitle').value.trim(),body=annBody.value.trim(); if(!title||!body) return toast('Preencha título e conteúdo.'); try{ await addDoc(collection(db,'announcements'),{title,body,author:displayNick(me),createdAt:serverTimestamp()}); toast('Comunicado publicado!'); await refreshAll(); render(); }catch(e){ toast('Erro: '+e.message); } };
+    $('btnPubAnn').onclick=async()=>{
+      const title=$('annTitle').value.trim(),body=annBody.value.trim();
+      if(!title||!body) return toast('Preencha título e conteúdo.');
+      try{
+        const docRef = await addDoc(collection(db,'announcements'),{title,body,author:displayNick(me),createdAt:serverTimestamp()});
+        await notifyAllApprovedAnnouncement(docRef.id, title);
+        toast('Comunicado publicado!'); await refreshAll(); render();
+      }catch(e){ toast('Erro: '+e.message); }
+    };
   }
-  m.querySelectorAll('[data-del-ann]').forEach(b=>b.onclick=()=>confirmModal('Apagar comunicado','Deseja apagar este comunicado oficial?',async()=>{ await deleteDoc(doc(db,'announcements',b.dataset.delAnn)); toast('Comunicado apagado.'); await refreshAll(); render(); },'Apagar',true));
-  m.querySelectorAll('[data-edit-ann]').forEach(b=>b.onclick=()=>{ const a=allAnnouncements.find(x=>x.id===b.dataset.editAnn); $('modalRoot').innerHTML=`<div class="modal-back"><div class="modal"><h3>Editar comunicado</h3><div class="field"><label>Título</label><input class="input" id="edAnnT" value="${safe(a.title)}"></div><div class="field"><label>Conteúdo</label><textarea id="edAnnB">${safe(a.body)}</textarea></div><div class="row" style="justify-content:flex-end"><button class="btn alt" id="edAnnC">Cancelar</button><button class="btn" id="edAnnS">Salvar</button></div></div></div>`; $('edAnnC').onclick=()=>$('modalRoot').innerHTML=''; $('edAnnS').onclick=async()=>{ await updateDoc(doc(db,'announcements',a.id),{title:$('edAnnT').value,body:$('edAnnB').value}); $('modalRoot').innerHTML=''; toast('Comunicado atualizado.'); await refreshAll(); render(); }; });
+  m.querySelectorAll('[data-del-ann]').forEach(b=>b.onclick=()=>confirmModal('Apagar comunicado','Deseja apagar este comunicado oficial?',async()=>{
+    const id = b.dataset.delAnn;
+    await deleteDoc(doc(db,'announcements',id));
+    await removeAnnouncementNotifications(id);
+    toast('Comunicado apagado.'); await refreshAll(); render();
+  },'Apagar',true));
+  m.querySelectorAll('[data-edit-ann]').forEach(b=>b.onclick=()=>{
+    const a=allAnnouncements.find(x=>x.id===b.dataset.editAnn);
+    $('modalRoot').innerHTML=`<div class="modal-back"><div class="modal"><h3>Editar comunicado</h3><div class="field"><label>Título</label><input class="input" id="edAnnT" value="${safe(a.title)}"></div><div class="field"><label>Conteúdo</label><textarea id="edAnnB">${safe(a.body)}</textarea></div><div class="row" style="justify-content:flex-end"><button class="btn alt" id="edAnnC">Cancelar</button><button class="btn" id="edAnnS">Salvar</button></div></div></div>`;
+    $('edAnnC').onclick=()=>$('modalRoot').innerHTML='';
+    $('edAnnS').onclick=async()=>{
+      await updateDoc(doc(db,'announcements',a.id),{title:$('edAnnT').value,body:$('edAnnB').value});
+      $('modalRoot').innerHTML=''; toast('Comunicado atualizado.'); await refreshAll(); render();
+    };
+  });
 }
 
 function renderUserProfile(m,u,isSelf){
@@ -2043,14 +2637,37 @@ function renderUserProfile(m,u,isSelf){
   const statusPill=u.status==='banned'?'<span class="pill red"><span class="dot"></span> STATUS: BANIDO</span>':'<span class="pill green"><span class="dot"></span> STATUS: ATIVO</span>';
   const canTrash=rankOf(me)>=3&&!isSelf&&canActOnTarget('Banimento',u);
   const birthFmt = fmtBirthDate(u.birthDate);
+  const claimedBadges = allBadges.filter(b => Array.isArray(b.claimedBy) && b.claimedBy.includes(u.id));
+  const sStats = getSocialStatsForUser(u.id);
+  const followingIds = Array.isArray(u.following) ? u.following : [];
+  const followersList = getFollowersOf(u.id);
+  const iFollow = !isSelf && Array.isArray(me.following) && me.following.includes(u.id);
+
   m.innerHTML=`
-    <section class="card" style="padding:12px"><img src="${safe(u.coverImage||'Backbanner.jpg')}" class="profile-banner" onerror="this.src='Backbanner.jpg'"><div class="profile-top"><img src="${safe(u.profileImage||'Backprofile.jpg')}" class="profile-avatar" onerror="this.src='Backprofile.jpg'"><div class="profile-info-row"><span class="nick-pill">${safe(displayNick(u))}</span>${statusPill}${isSelf?`<button class="btn alt sm" id="btnOpenUserSet">${ICONS.gear} Configurações</button>`:''}${canTrash?`<button class="icon-btn" id="btnTrashUser">${ICONS.trash}</button>`:''}</div></div><div style="margin-top:16px"><h3 style="margin:0 0 10px;font-family:'Space Grotesk';font-size:15px">FUNÇÕES</h3>${sealsHTML(u)}</div></section>
+    <section class="card" style="padding:12px"><img src="${safe(u.coverImage||'Backbanner.jpg')}" class="profile-banner" onerror="this.src='Backbanner.jpg'"><div class="profile-top"><img src="${safe(u.profileImage||'Backprofile.jpg')}" class="profile-avatar" onerror="this.src='Backprofile.jpg'"><div class="profile-info-row"><span class="nick-pill">${safe(displayNick(u))}</span>${statusPill}<span class="pill amber">${ICONS.medalSvg} Nível ${sStats.level} • ${safe(sStats.title)}</span>${!isSelf?`<button class="btn sm ${iFollow?'alt':''}" id="btnFollowUser">${iFollow?'Seguindo':'Seguir'}</button>`:''}${isSelf?`<button class="btn alt sm" id="btnOpenUserSet">${ICONS.gear} Configurações</button>`:''}${canTrash?`<button class="icon-btn" id="btnTrashUser">${ICONS.trash}</button>`:''}</div></div><div class="row" style="margin:12px 6px 2px;gap:14px"><button type="button" class="follow-stat-btn" id="btnOpenFollowing"><b>${followingIds.length}</b> <span class="muted">seguindo</span></button><button type="button" class="follow-stat-btn" id="btnOpenFollowers"><b>${followersList.length}</b> <span class="muted">seguidores</span></button></div><div style="margin-top:14px"><h3 style="margin:0 0 10px;font-family:'Space Grotesk';font-size:15px">FUNÇÕES</h3>${sealsHTML(u)}</div></section>
     <section class="card"><div style="margin-bottom:10px;display:flex;align-items:center;gap:6px">${ICONS.book} <span><b>Bio.:</b> ${safe(u.bio||'Sem biografia definida.')}</span></div><div class="profile-meta-line"><span class="profile-meta-item">${ICONS.cal} Ativo desde ${fmtDate(u.createdAt).split(' ')[0]}</span>${birthFmt?`<span class="profile-meta-item">${ICONS.cake} Nascido em ${safe(birthFmt)}</span>`:''}</div></section>
-    <section class="card"><h3 style="margin:0 0 10px;font-family:'Space Grotesk';font-size:15px">EMBLEMAS</h3><div class="emblem-empty">Sem emblemas adicionais</div></section>
+    <section class="card"><h3 style="margin:0 0 10px;font-family:'Space Grotesk';font-size:15px">EMBLEMAS</h3>${claimedBadges.length ? `<div class="profile-badges-grid">${claimedBadges.map(b=>`<div class="profile-badge-card" title="${safe(b.name)}"><img src="${safe(b.image||'Logo.png')}" class="profile-badge-img" alt="${safe(b.name)}" onerror="this.onerror=null;this.src='Logo.png'"><span class="profile-badge-name">${safe(b.name)}</span></div>`).join('')}</div>` : '<div class="emblem-empty">Sem emblemas adicionais</div>'}</section>
     <section class="card"><h3 style="margin:0 0 12px;font-family:'Space Grotesk';font-size:15px">HISTÓRICO</h3>${approvedReqs.length?approvedReqs.map(r=>`<div class="entry-card" style="box-shadow:none;margin-bottom:10px"><div class="between"><div>${nickChipHTML(r.author)} postou uma <b style="color:${r.type==='Promoção'?'var(--green)':'var(--red)'}">${safe(r.type.toLowerCase())}</b></div><span class="small muted">${fmtDate(r.createdAt)}</span></div>${r.newRole?`<div style="font-weight:800;margin:6px 0">${safe(roleLabelFromRank(ROLE_ORDER[r.oldRole]??0))} → ${safe(roleLabelFromRank(ROLE_ORDER[r.newRole]??0))}</div>`:''}<div class="entry-author-box"><div class="entry-author-mini"><img src="${safe(r.authorImg||'Backprofile.jpg')}" onerror="this.src='Backprofile.jpg'">${nickChipHTML(r.author)}<span>${safe(r.authorRole||'')}</span></div><div><b class="small">Motivo:</b><div style="margin-top:3px;font-size:13px">${safe(r.description||'')}</div></div></div></div>`).join(''):'<div class="muted small">Nenhum registro aprovado no histórico.</div>'}</section>
     ${footerHTML()}`;
   if(isSelf) $('btnOpenUserSet').onclick=()=>go('userSettings');
   if(canTrash) $('btnTrashUser').onclick=()=>confirmModal('Apagar perfil',`Deseja apagar o perfil de ${displayNick(u)}?`,async()=>{ await deleteDoc(doc(db,'profiles',u.id)); toast('Perfil apagado.'); await refreshAll(); go('home'); },'Apagar',true);
+  $('btnOpenFollowing').onclick = () => openFollowListModal(u, 'following');
+  $('btnOpenFollowers').onclick = () => openFollowListModal(u, 'followers');
+  if(!isSelf){
+    $('btnFollowUser').onclick = async()=>{
+      const curFollowing = Array.isArray(me.following) ? [...me.following] : [];
+      const nextFollowing = iFollow ? curFollowing.filter(id=>id!==u.id) : [...curFollowing, u.id];
+      await updateDoc(doc(db,'profiles',me.id), { following: nextFollowing });
+      if(!iFollow){
+        await pushUserNotification(u.id, { text: `${plainNick(me)} seguiu você.`, targetPage:'user', targetId:me.id });
+        toast(`Você agora segue ${plainNick(u)}.`);
+      }else{
+        toast(`Você deixou de seguir ${plainNick(u)}.`);
+      }
+      await refreshAll();
+      render();
+    };
+  }
 }
 
 function renderUserSettings(m){
@@ -2143,6 +2760,7 @@ function setupReqForm(t){
     const sourcesRaw = ($('rSources')?.value||'').split(/\r?\n/).map(s=>s.trim()).filter(Boolean).join('\n');
     try{
       await addDoc(collection(db,'requests'),{type:t,author:displayNick(me),authorId:me.id,authorRole:roleLabelFromRank(rankOf(me)),authorImg:me.profileImage||'Backprofile.jpg',subject,title:($('rTitle')?.value||'').trim(),category:$('rCategory')?.value||'',description,sources:sourcesRaw,extras:[...document.querySelectorAll('.ex-item')].map(i=>i.value.trim()).filter(Boolean),oldRole:target?.role||'',newRole:$('rRole')?.value||'',siNote:'',status:'pending',createdAt:serverTimestamp()});
+      await notifyFollowers(me, `${plainNick(me)} enviou um requerimento de ${t.toLowerCase()} para ${subject}.`, 'req');
       toast('Requerimento enviado para análise!'); await refreshAll(); render();
     }catch(e){ toast('Erro ao enviar: '+e.message); }
   };
@@ -2171,258 +2789,215 @@ function bindFormSuggest(kind,roleAutoMode=null){
 function openEditReqModal(req){
   const isRoleType = ['Promoção','Rebaixamento'].includes(req.type), isHist = req.type === 'Histórico', isCad = req.type === 'Cadastro';
   const suggestKind = isHist ? 'figure' : (isCad ? null : 'user');
-  $('modalRoot').innerHTML=`<div class="modal-back"><div class="modal"><h3 style="margin:0 0 12px;font-family:'Space Grotesk'">Editar requerimento</h3><div class="field"><label>Postado por (não editável):</label><input class="input" value="${safe(req.author)}" readonly></div><div class="field"><label>Envolvido / Nome:</label><input class="input" id="edReqSubj" value="${safe(req.subject||'')}" autocomplete="off"><div id="edReqSuggest" class="suggest hide"></div></div>${isHist?`<div class="field"><label>Título:</label><input class="input" id="edReqTitle" value="${safe(req.title||'')}"></div>`:''}${(isHist||isCad)?`<div class="field"><label>Categoria / Modalidade:</label><input class="input" id="edReqCat" value="${safe(req.category||'')}"></div>`:''}${isRoleType?`<div class="field"><label>Função:</label><select id="edReqRole">${[['member','Membro'],['si','Setor de Inteligência'],['moderator','Moderador'],['admin','Administrador'],['founder','Fundador']].map(([v,l])=>`<option value="${v}" ${req.newRole===v?'selected':''}>${l}</option>`).join('')}</select></div>`:''}<div class="field"><label>Motivo / Descrição:</label><textarea id="edReqDesc">${safe(req.description||'')}</textarea></div>${isHist?`<div class="field"><label>Fontes (1 por linha):</label><textarea id="edReqSrc">${safe(req.sources||'')}</textarea></div>`:''}<div class="field"><label>Observações do SI:</label><input class="input" id="edReqNote" value="${safe(req.siNote||'')}"></div><div class="row" style="justify-content:flex-end;margin-top:12px"><button class="btn alt" id="edReqC">Cancelar</button><button class="btn" id="edReqS">Salvar alterações</button></div></div></div>`;
+  $('modalRoot').innerHTML=`<div class="modal-back"><div class="modal"><h3 style="margin:0 0 12px;font-family:'Space Grotesk'">Editar requerimento</h3><div class="field"><label>Postado por (não editável):</label><input class="input" value="${safe(req.author)}" readonly></div><div class="field"><label>Envolvido / Nome:</label><input class="input" id="edReqSubj" value="${safe(req.subject||'')}" autocomplete="off"><div id="edReqSuggest" class="suggest hide"></div></div>${isHist?`<div class="field"><label>Título:</label><input class="input" id="edReqTitle" value="${safe(req.title||'')}"></div>`:''}${(isHist||isCad)?`<div class="field"><label>Categoria / Modalidade:</label><input class="input" id="edReqCat" value="${safe(req.category||'')}"></div>`:''}${isRoleType?`<div class="field"><label>Função:</label><select id="edReqRole">${['member','si','moderator','admin','founder'].map(rk=>`<option value="${rk}" ${req.newRole===rk?'selected':''}>${roleLabelFromRank(ROLE_ORDER[rk])}</option>`).join('')}</select></div>`:''}<div class="field"><label>Descrição / Motivo:</label><textarea id="edReqDesc">${safe(req.description||'')}</textarea></div>${isHist?`<div class="field"><label>Fontes (1 por linha):</label><textarea id="edReqSources">${safe(req.sources||'')}</textarea></div>`:''}<div class="row" style="justify-content:flex-end"><button class="btn alt" id="edReqC">Cancelar</button><button class="btn" id="edReqS">Salvar alterações</button></div></div></div>`;
   if(suggestKind) attachSuggest($('edReqSubj'),$('edReqSuggest'),suggestKind);
   $('edReqC').onclick=()=>$('modalRoot').innerHTML='';
   $('edReqS').onclick=async()=>{
-    const upd = { subject: $('edReqSubj').value.trim() || req.subject, description: $('edReqDesc').value.trim(), siNote: $('edReqNote').value.trim() };
-    if(isHist){ upd.title = $('edReqTitle').value.trim(); upd.sources = $('edReqSrc').value.split(/\r?\n/).map(s=>s.trim()).filter(Boolean).join('\n'); }
-    if(isHist||isCad) upd.category = $('edReqCat').value.trim();
-    if(isRoleType) upd.newRole = $('edReqRole').value;
-    await updateDoc(doc(db,'requests',req.id), upd); $('modalRoot').innerHTML=''; toast('Requerimento atualizado!'); await refreshAll(); render();
+    const subject=$('edReqSubj').value.trim(), description=$('edReqDesc').value.trim();
+    if(!subject) return toast('Informe o envolvido.');
+    const patch={ subject, description, updatedAt:serverTimestamp() };
+    if(isHist){ patch.title=($('edReqTitle')?.value||'').trim(); patch.sources=($('edReqSources')?.value||'').split(/\r?\n/).map(s=>s.trim()).filter(Boolean).join('\n'); }
+    if(isHist||isCad) patch.category=($('edReqCat')?.value||'').trim();
+    if(isRoleType) patch.newRole=$('edReqRole')?.value||req.newRole||'';
+    await updateDoc(doc(db,'requests',req.id),patch);
+    $('modalRoot').innerHTML=''; toast('Requerimento atualizado!'); await refreshAll(); render();
   };
 }
 
-function renderReqCards(list,isSI){
+function renderReqCards(list,showSIActions){
   if(!list.length) return '<div class="muted small">Nenhum requerimento nesta seção.</div>';
-  const r=rankOf(me), canDelete=isSI&&r>=2, canEditStatus=isSI&&r>=2;
-  return list.map(x=>`<div class="entry-card" style="box-shadow:none;margin-bottom:10px">
-    <div class="entry-head"><img src="${safe(x.authorImg||'Backprofile.jpg')}" onerror="this.src='Backprofile.jpg'"><div class="grow"><div>${nickChipHTML(x.author)} postou <b style="color:${x.type==='Promoção'?'var(--green)':['Rebaixamento','Advertência','Banimento'].includes(x.type)?'var(--red)':'var(--pink)'}">${safe(x.type.toLowerCase())}</b></div><div class="small muted">${fmtDate(x.createdAt)}</div></div>${isSI?`<button class="icon-btn" data-edit-req="${x.id}" title="Editar requerimento">${ICONS.edit}</button>`:''}</div>
-    <div class="field"><label>Envolvido:</label><div class="input-icon-wrap"><input value="${safe(x.subject)}" readonly></div></div>
-    ${x.title?`<div class="field"><label>Título:</label><div class="input-icon-wrap"><input value="${safe(x.title)}" readonly></div></div>`:''}
-    ${x.newRole?`<div class="field"><label>Função:</label><div class="input-icon-wrap"><input value="${safe(roleLabelFromRank(ROLE_ORDER[x.newRole]??0))}" readonly></div></div>`:''}
-    <div class="field"><label>Motivo / Descrição:</label><textarea readonly>${safe(x.description||'')}</textarea></div>
-    ${x.sources?`<div class="field"><label>Fontes:</label><textarea readonly>${safe(x.sources||'')}</textarea></div>`:''}
-    ${x.siNote?`<div class="field"><label>Observações do SI:</label><div class="input" style="background:var(--amber-soft);border-color:transparent">${safe(x.siNote)}</div></div>`:''}
-    ${x.reviewer?`<div class="small muted" style="margin-bottom:8px">Analisado por ${nickChipHTML(x.reviewer)} &nbsp; ${fmtDate(x.reviewedAt)}</div>`:''}
-    ${isSI&&x.status==='pending'?`<div class="field"><label>${ICONS.shield} Observações do SI (opcional):</label><input class="input" id="note_${x.id}" value="${safe(x.siNote||'')}"></div><div class="row"><button class="btn green sm" data-act="approved" data-id="${x.id}">${ICONS.check} Aprovar</button><button class="btn red sm" data-act="rejected" data-id="${x.id}">${ICONS.x} Reprovar</button>${canDelete?`<button class="btn alt sm" data-act="delete" data-id="${x.id}">${ICONS.trash} Apagar</button>`:''}</div>`:''}
-    ${isSI&&x.status!=='pending'&&canEditStatus?`<button class="btn alt sm" data-toggle-ed="${x.id}">Editar status</button><div id="edbox_${x.id}" class="hide" style="margin-top:10px;padding-top:10px;border-top:1px solid var(--line)"><div class="field"><label>Observações do SI:</label><input class="input" id="note_${x.id}" value="${safe(x.siNote||'')}"></div><div class="row"><button class="btn green sm" data-act="approved" data-id="${x.id}">${ICONS.check} Aprovar</button><button class="btn red sm" data-act="rejected" data-id="${x.id}">${ICONS.x} Reprovar</button><button class="btn alt sm" data-act="delete" data-id="${x.id}">${ICONS.trash} Apagar</button></div></div>`:''}
-  </div>`).join('');
+  return list.map(r=>{
+    const isUserSubject=['Promoção','Advertência','Rebaixamento','Banimento'].includes(r.type);
+    const subjHtml = isUserSubject ? nickChipHTML(r.subject) : figureHTML(r.subject);
+    return `<div class="entry-card"><div class="entry-head"><img src="${safe(r.authorImg||'Backprofile.jpg')}" onerror="this.src='Backprofile.jpg'"><div class="grow"><div>${nickChipHTML(r.author)} enviou um requerimento de <b>${safe(r.type)}</b> para ${subjHtml}</div><div class="small muted">${fmtDate(r.createdAt)}</div></div><span class="pill ${r.status==='approved'?'green':r.status==='rejected'?'red':'amber'}">${r.status==='approved'?'Aprovado':r.status==='rejected'?'Reprovado':'Pendente'}</span></div>${r.title?`<div style="font-weight:800;margin-bottom:6px">Título: ${safe(r.title)}</div>`:''}${r.category?`<div style="margin-bottom:6px"><span class="pill">${safe(r.category)}</span></div>`:''}${r.newRole?`<div style="font-weight:800;margin-bottom:6px">Função: ${safe(roleLabelFromRank(ROLE_ORDER[r.newRole]??0))}</div>`:''}<div class="entry-author-box"><div class="entry-author-mini"><img src="${safe(r.authorImg||'Backprofile.jpg')}" onerror="this.src='Backprofile.jpg'">${nickChipHTML(r.author)}<span>${safe(r.authorRole||'')}</span></div><div><div><b class="small">${r.type==='Cadastro'?'Biografia:':r.type==='Histórico'?'Descrição:':'Motivo:'}</b><div style="margin-top:3px;font-size:13px;white-space:pre-line">${safe(r.description||'')}</div></div>${renderSourcesHTML(r.sources)}</div></div>${r.siNote?`<div class="small muted" style="margin-top:8px">Nota do SI: ${safe(r.siNote)}</div>`:''}${showSIActions?`<div class="field" style="margin-top:10px"><input class="input si-note" data-id="${r.id}" placeholder="Observação do SI (opcional)" value="${safe(r.siNote||'')}"></div><div class="row"><button class="btn green sm" data-approve="${r.id}">${ICONS.check} Aprovar</button><button class="btn red sm" data-reject="${r.id}">${ICONS.x} Reprovar</button><button class="btn alt sm" data-edit-req="${r.id}">${ICONS.edit} Editar</button><button class="icon-btn" data-del-req="${r.id}">${ICONS.trash}</button></div>`:''}</div>`;
+  }).join('');
 }
 
 function renderSIPanel(m){
-  const list=allRequests.filter(r=>r.type===siTab);
-  m.innerHTML=`
-    ${backBarHTML()}
-    <section class="card banner-card"><img src="Backbanner.jpg" class="profile-banner" style="max-height:165px"><div class="req-header-grid">${REQ_TYPES.map(t=>`<button class="req-tab-btn ${siTab===t?'active':''}" data-sitab="${t}">${REQ_ICONS[t]} ${t}</button>`).join('')}</div></section>
-    <section class="card"><div class="between" style="margin-bottom:12px"><div style="display:flex;align-items:center;gap:8px;font-weight:800;font-size:16px">${REQ_ICONS[siTab]} ${siTab}</div><span class="pill amber"><span class="dot"></span> ${list.filter(r=>r.status==='pending').length} Pendentes</span></div>${renderReqCards(list.filter(r=>r.status==='pending'),true)}</section>
-    <div class="home-split" style="grid-template-columns:repeat(auto-fit,minmax(320px,1fr))">
-      <section class="card" style="margin-bottom:0"><h3 style="margin:0 0 10px;font-family:'Space Grotesk';color:var(--green)">Aprovados</h3>${renderReqCards(list.filter(r=>r.status==='approved'),true)}</section>
-      <section class="card" style="margin-bottom:0"><h3 style="margin:0 0 10px;font-family:'Space Grotesk';color:var(--red)">Reprovados</h3>${renderReqCards(list.filter(r=>r.status==='rejected'),true)}</section>
-    </div>
-    ${footerHTML()}`;
+  const byType=allRequests.filter(r=>r.type===siTab), pend=byType.filter(r=>r.status==='pending'), app=byType.filter(r=>r.status==='approved'), rej=byType.filter(r=>r.status==='rejected');
+  m.innerHTML=`${backBarHTML()}<section class="card banner-card"><img src="Backbanner.jpg" class="profile-banner" style="max-height:150px"><div class="req-header-grid">${REQ_TYPES.map(t=>`<button class="req-tab-btn ${siTab===t?'active':''}" data-sitab="${t}">${REQ_ICONS[t]} ${t}</button>`).join('')}</div></section><section class="card"><h3 style="margin:0 0 10px;font-family:'Space Grotesk'">Pendentes • ${siTab}</h3>${renderReqCards(pend,true)}</section><section class="card"><h3 style="margin:0 0 10px;font-family:'Space Grotesk';color:var(--green)">Aprovados • ${siTab}</h3>${renderReqCards(app,true)}</section><section class="card"><h3 style="margin:0 0 10px;font-family:'Space Grotesk';color:var(--red)">Reprovados • ${siTab}</h3>${renderReqCards(rej,true)}</section>${footerHTML()}`;
   m.querySelectorAll('[data-sitab]').forEach(b=>b.onclick=()=>{ siTab=b.dataset.sitab; sessionStorage.setItem('archiva-si-tab',siTab); render(); });
-  m.querySelectorAll('[data-toggle-ed]').forEach(b=>b.onclick=()=>$('edbox_'+b.dataset.toggleEd).classList.toggle('hide'));
   m.querySelectorAll('[data-edit-req]').forEach(b=>b.onclick=()=>{ const r=allRequests.find(x=>x.id===b.dataset.editReq); if(r) openEditReqModal(r); });
-  m.querySelectorAll('[data-act]').forEach(b=>b.onclick=()=>{
-    const id=b.dataset.id, act=b.dataset.act, req=allRequests.find(x=>x.id===id), note=($('note_'+id)?.value||'').trim();
-    confirmModal('Confirmar ação',`Deseja ${act==='approved'?'aprovar':act==='rejected'?'reprovar':'apagar'} este requerimento?`,async()=>{
-      const meta = { targetPage:'req', targetReqType:req.type };
-      if(act==='delete'){ await deleteDoc(doc(db,'requests',id)); await pushNotification(req.authorId,`Seu requerimento de ${req.type} foi apagado pelo Setor de Inteligência (${displayNick(me)}).`,meta); }
-      else{
-        await updateDoc(doc(db,'requests',id),{status:act,siNote:note,reviewer:displayNick(me),reviewedAt:serverTimestamp()});
-        await applyRequestEffect(req,act);
-        if(req.type==='Cadastro' && act==='approved'){ const fig = findFigureByName(req.subject); if(fig){ meta.targetPage='figure'; meta.targetFigureId=fig.id; } }
-        else if(['Promoção','Advertência','Rebaixamento','Banimento'].includes(req.type)){ const usr = findUserByNick(req.subject); if(usr){ meta.targetPage='user'; meta.targetUserId=usr.id; } }
-        await pushNotification(req.authorId,`Seu requerimento de ${req.type} foi ${act==='approved'?'aprovado':'reprovado'} pelo Setor de Inteligência (${displayNick(me)}).`,meta);
-      }
-      toast('Ação concluída!'); await refreshAll(); render();
-    },act==='delete'?'Apagar':'Confirmar',act!=='approved');
-  });
+  m.querySelectorAll('[data-del-req]').forEach(b=>b.onclick=()=>confirmModal('Apagar requerimento','Deseja apagar este requerimento?',async()=>{ await deleteDoc(doc(db,'requests',b.dataset.delReq)); toast('Requerimento apagado.'); await refreshAll(); render(); },'Apagar',true));
+  m.querySelectorAll('[data-approve]').forEach(b=>b.onclick=()=>decideReq(b.dataset.approve,'approved'));
+  m.querySelectorAll('[data-reject]').forEach(b=>b.onclick=()=>decideReq(b.dataset.reject,'rejected'));
 }
 
-async function pushNotification(userId,text,meta={}){
-  if(!userId) return;
-  const u=allUsers.find(x=>x.id===userId); if(!u) return;
-  const notifs=[...(u.notifications||[]),{ text, date:nowStr(), read:false, ...meta }].slice(-25);
-  await updateDoc(doc(db,'profiles',userId),{notifications:notifs}).catch(()=>{});
+async function decideReq(id,status){
+  const r=allRequests.find(x=>x.id===id); if(!r) return;
+  const note=document.querySelector(`.si-note[data-id="${id}"]`)?.value.trim()||'';
+  await updateDoc(doc(db,'requests',id),{status,siNote:note,reviewedBy:displayNick(me)});
+  if(status==='approved'){
+    if(r.type==='Cadastro'){
+      await addDoc(collection(db,'figures'),{name:r.subject,category:r.category||'Outros',bio:r.description||'',extras:r.extras||[],profileImage:'Backprofile.jpg',coverImage:'Backbanner.jpg',likes:[],dislikes:[],approved:true,createdBy:r.author,createdAt:serverTimestamp()});
+    }
+    const target=allUsers.find(u=>(u.nick||'').toLowerCase()===(r.subject||'').toLowerCase());
+    if(target){
+      const actorNick = plainNick(me);
+      if(r.type==='Promoção'){
+        await updateDoc(doc(db,'profiles',target.id),{role:r.newRole||nextRole(target.role),status:'active'});
+        await pushUserNotification(target.id, { text: `Você foi promovido por ${actorNick}.`, targetPage:'user', targetId:target.id });
+      }
+      if(r.type==='Rebaixamento'){
+        await updateDoc(doc(db,'profiles',target.id),{role:r.newRole||prevRole(target.role)});
+        await pushUserNotification(target.id, { text: `Você foi rebaixado por ${actorNick}.`, targetPage:'user', targetId:target.id });
+      }
+      if(r.type==='Banimento'){
+        await updateDoc(doc(db,'profiles',target.id),{status:'banned'});
+        await pushUserNotification(target.id, { text: `Você foi banido por ${actorNick}.`, targetPage:'user', targetId:target.id });
+      }
+      if(r.type==='Advertência'){
+        await pushUserNotification(target.id, { text: `Você recebeu uma advertência por ${actorNick}.`, targetPage:'user', targetId:target.id });
+      }
+    }
+  }
+  toast(status==='approved'?'Requerimento aprovado!':'Requerimento reprovado.'); await refreshAll(); render();
+}
+
+function renderAdminPanel(m){
+  const pendingUsers=allUsers.filter(u=>!u.approved), activeUsers=allUsers.filter(u=>u.approved);
+  const ipFlagsCount=activeUsers.filter(u=>u.vpnSuspect||(Array.isArray(u.ipHistory)&&u.ipHistory.some(h=>classifyIpEntry(h,activeUsers,u.id).isVpn))).length;
+  m.innerHTML=`
+    ${backBarHTML()}
+    <div class="stats-grid" style="grid-template-columns:repeat(3,minmax(0,1fr))"><div class="stat-card"><div class="stat-top"><div class="stat-ico">${ICONS.users}</div><span>Aprovações pendentes</span></div><div class="stat-num">${pendingUsers.length}</div></div><div class="stat-card"><div class="stat-top"><div class="stat-ico">${ICONS.shield}</div><span>Contas ativas</span></div><div class="stat-num">${activeUsers.length}</div></div><div class="stat-card"><div class="stat-top"><div class="stat-ico">${ICONS.warn}</div><span>Alertas de VPN / IP</span></div><div class="stat-num">${ipFlagsCount}</div></div></div>
+    <section class="card"><h3 style="margin:0 0 12px;font-family:'Space Grotesk'">Contas aguardando aprovação</h3>${pendingUsers.length?pendingUsers.map(u=>`<div class="entry-card" style="box-shadow:none"><div class="between"><div><b>${safe(u.nick)}</b> <span class="small muted">(${safe(u.email)})</span><div class="small muted">IP: ${safe(u.ip||'—')} • ${safe(u.provider||'—')} • ${safe(u.location||'—')} • ${safe(u.device||'—')}</div></div><div class="row"><button class="btn green sm" data-app-u="${u.id}">Aprovar</button><button class="btn red sm" data-rej-u="${u.id}">Reprovar</button></div></div></div>`).join(''):'<div class="muted small">Nenhuma conta pendente.</div>'}</section>
+    <section class="card"><h3 style="margin:0 0 12px;font-family:'Space Grotesk'">Gerenciamento de usuários e telemetria</h3><div class="table-wrap"><table class="data"><thead><tr><th>Usuário</th><th>Função</th><th>Rede / IP</th><th>Dispositivo</th><th>VPN / IP</th><th>Status</th><th>Ações</th></tr></thead><tbody>${activeUsers.map(u=>{
+      const r=rankOf(u), locked=isFounder01(u)&&!isFounder01(me);
+      const hist = Array.isArray(u.ipHistory)&&u.ipHistory.length ? u.ipHistory : [{ip:u.ip||'desconhecido',provider:u.provider||'desconhecido',asn:u.asn||'',location:u.location||'Desconhecido',device:u.device||'Desconhecido',browser:u.browser||'',vpn:Boolean(u.vpnSuspect),vpnReasons:u.vpnReasons||[]}];
+      const latestEntry = hist[hist.length - 1];
+      const cls = classifyIpEntry(latestEntry, activeUsers, u.id);
+      const anyVpn = hist.some(h => classifyIpEntry(h, activeUsers, u.id).isVpn);
+      return `<tr><td><b>${nickChipHTML(displayNick(u))}</b><div class="small muted">${safe(u.email||'')}</div></td><td>${r===4?'<span class="pill">Fundador</span>':`<select data-role-u="${u.id}" ${locked?'disabled':''}>${['member','si','moderator','admin'].map(rk=>`<option value="${rk}" ${u.role===rk?'selected':''}>${roleLabelFromRank(ROLE_ORDER[rk])}</option>`).join('')}</select>`}</td><td><div><b>${safe(u.ip||'—')}</b></div><div class="small muted">${safe(u.provider||'—')} ${safe(u.asn||'')}</div><div class="small muted">${safe(u.location||'—')}</div></td><td><div>${safe(u.device||'—')}</div><div class="small muted">${safe(u.browser||'—')}</div></td><td><span class="pill ${cls.tone}">${cls.badge}</span>${anyVpn?'<div class="small" style="color:var(--red);font-weight:700;margin-top:3px">Histórico com VPN</div>':''}</td><td><span class="pill ${u.status==='banned'?'red':'green'}">${u.status==='banned'?'Banido':'Ativo'}</span></td><td><div class="row"><button class="btn alt sm" data-hist-u="${u.id}">Histórico IPs (${hist.length})</button>${!locked?`<button class="btn alt sm" data-ban-u="${u.id}">${u.status==='banned'?'Desbanir':'Banir'}</button><button class="icon-btn" data-del-u="${u.id}">${ICONS.trash}</button>`:''}</div></td></tr>`;
+    }).join('')}</tbody></table></div></section>${footerHTML()}`;
+  m.querySelectorAll('[data-app-u]').forEach(b=>b.onclick=async()=>{ await updateDoc(doc(db,'profiles',b.dataset.appU),{approved:true,status:'active'}); toast('Conta aprovada!'); await refreshAll(); render(); });
+  m.querySelectorAll('[data-rej-u]').forEach(b=>b.onclick=()=>confirmModal('Reprovar conta','Deseja excluir esta conta pendente?',async()=>{ await deleteDoc(doc(db,'profiles',b.dataset.rejU)); toast('Conta reprovada.'); await refreshAll(); render(); },'Reprovar',true));
+  m.querySelectorAll('[data-role-u]').forEach(s=>s.onchange=async()=>{ await updateDoc(doc(db,'profiles',s.dataset.roleU),{role:s.value}); toast('Cargo atualizado!'); await refreshAll(); render(); });
+  m.querySelectorAll('[data-ban-u]').forEach(b=>b.onclick=async()=>{ const u=allUsers.find(x=>x.id===b.dataset.banU); await updateDoc(doc(db,'profiles',u.id),{status:u.status==='banned'?'active':'banned'}); toast('Status atualizado.'); await refreshAll(); render(); });
+  m.querySelectorAll('[data-del-u]').forEach(b=>b.onclick=()=>confirmModal('Excluir conta','Deseja excluir permanentemente este perfil do Firestore?',async()=>{ await deleteDoc(doc(db,'profiles',b.dataset.delU)); toast('Perfil excluído.'); await refreshAll(); render(); },'Excluir',true));
+  m.querySelectorAll('[data-hist-u]').forEach(b=>b.onclick=()=>openIpHistoryModal(b.dataset.histU));
+}
+
+function openIpHistoryModal(userId){
+  const u = allUsers.find(x=>x.id===userId); if(!u) return;
+  const hist = Array.isArray(u.ipHistory) && u.ipHistory.length ? [...u.ipHistory].reverse() : [{ip:u.ip||'desconhecido',provider:u.provider||'desconhecido',asn:u.asn||'',location:u.location||'Desconhecido',device:u.device||'Desconhecido',browser:u.browser||'',vpn:Boolean(u.vpnSuspect),vpnReasons:u.vpnReasons||[],firstSeen:'—',lastSeen:'—',visits:1}];
+  $('modalRoot').innerHTML=`<div class="modal-back"><div class="modal"><div class="between" style="margin-bottom:12px"><h3 style="margin:0;font-family:'Space Grotesk'">Histórico de IPs • ${safe(displayNick(u))}</h3><button class="btn alt sm" id="ipClose">Fechar</button></div>${hist.map((h,idx)=>{
+    const cls = classifyIpEntry(h, allUsers, u.id);
+    const isTrusted = h.adminVerdict === 'trusted';
+    return `<div class="ip-hist-card"><div class="between" style="margin-bottom:6px"><b>${safe(h.ip)}</b><span class="pill ${cls.tone}">${cls.badge}</span></div><div class="small muted">Provedor: <b>${safe(h.provider||'—')}</b> ${safe(h.asn||'')} • Local: ${safe(h.location||'—')}</div><div class="small muted">Dispositivo: ${safe(h.device||'—')} • Navegador: ${safe(h.browser||'—')}</div><div class="small muted">Primeiro acesso: ${safe(h.firstSeen||'—')} • Último: ${safe(h.lastSeen||'—')} • Visitas: ${Number(h.visits||1)}</div>${cls.reasons?.length?`<div class="small" style="color:var(--red);margin-top:4px">Motivos: ${safe(cls.reasons.join(' • '))}</div>`:''}<div class="row" style="margin-top:8px"><button class="btn ${isTrusted?'alt':'green'} sm" data-trust-ip="${idx}">${isTrusted?'Remover confiável':'Marcar como confiável'}</button></div></div>`;
+  }).join('')}</div></div>`;
+  $('ipClose').onclick=()=>$('modalRoot').innerHTML='';
+  document.querySelectorAll('[data-trust-ip]').forEach(btn=>btn.onclick=async()=>{
+    const revIdx = Number(btn.dataset.trustIp);
+    const orig = Array.isArray(u.ipHistory) ? [...u.ipHistory] : [];
+    const realIdx = orig.length - 1 - revIdx;
+    if(!orig[realIdx]) return;
+    const nextTrusted = orig[realIdx].adminVerdict !== 'trusted';
+    orig[realIdx] = { ...orig[realIdx], adminVerdict: nextTrusted ? 'trusted' : null, vpn: nextTrusted ? false : orig[realIdx].vpn, vpnReasons: nextTrusted ? [] : (orig[realIdx].vpnReasons||[]) };
+    const stillSuspect = orig.some(e => classifyIpEntry(e, allUsers, u.id).isVpn);
+    await updateDoc(doc(db,'profiles',u.id),{ ipHistory: orig, vpnSuspect: stillSuspect });
+    toast(nextTrusted ? 'IP marcado como confiável!' : 'Marcação removida.');
+    await refreshAll(); openIpHistoryModal(u.id); render();
+  });
 }
 
 function navigateNotification(n){
   if(!n) return;
-  if(n.targetPage==='figure' && n.targetFigureId){ viewingFigure = n.targetFigureId; sessionStorage.setItem('archiva-view-fig', viewingFigure); go('figure'); return; }
-  if(n.targetPage==='user' && n.targetUserId){ viewingUser = n.targetUserId; sessionStorage.setItem('archiva-view-user', viewingUser); go('user'); return; }
-  if(n.targetPage==='req'){ if(n.targetReqType){ currentReqType = n.targetReqType; sessionStorage.setItem('archiva-req-type', currentReqType); } go('req'); return; }
-  if(n.targetPage) go(n.targetPage);
-}
-
-async function applyRequestEffect(req,status){
-  if(req.type==='Cadastro'){
-    const f=allFigures.find(x=>(x.name||'').toLowerCase()===(req.subject||'').toLowerCase());
-    if(status==='approved'){ if(f) await updateDoc(doc(db,'figures',f.id),{approved:true}); else await addDoc(collection(db,'figures'),{name:req.subject,category:req.category||'Outros',bio:req.description||'',extras:req.extras||[],profileImage:'Backprofile.jpg',coverImage:'Backbanner.jpg',approved:true,createdBy:req.author,createdAt:serverTimestamp(),likes:[],dislikes:[]}); }
-    else if(f) await updateDoc(doc(db,'figures',f.id),{approved:false});
-  }
-  const u=allUsers.find(x=>(x.nick||'').toLowerCase()===(req.subject||'').toLowerCase()); if(!u) return;
-  if(req.type==='Banimento') await updateDoc(doc(db,'profiles',u.id), status==='approved' ? {status:'banned',role:'member',badges:[]} : {status:'active'});
-  if((req.type==='Promoção'||req.type==='Rebaixamento')&&req.newRole){
-    if(status==='approved'){ const upd={role:req.newRole}; if(req.newRole==='founder'&&!u.founderTag) upd.founderTag=String(allUsers.filter(x=>rankOf(x)===4).length+1).padStart(2,'0'); await updateDoc(doc(db,'profiles',u.id),upd); }
-    else if(req.oldRole) await updateDoc(doc(db,'profiles',u.id),{role:req.oldRole});
-  }
-}
-
-function openIpHistoryModal(u){
-  const rawHist = Array.isArray(u.ipHistory) ? [...u.ipHistory] : [];
-  const indexed = rawHist.map((h, idx) => ({ h, idx, cls: classifyIpEntry(h, allUsers, u.id) })).reverse();
-  $('modalRoot').innerHTML=`<div class="modal-back"><div class="modal">
-    <div class="between" style="margin-bottom:12px"><h3 style="margin:0;font-family:'Space Grotesk'">Histórico de IPs • ${safe(displayNick(u))}</h3><button class="btn alt sm" id="closeIpM">Fechar</button></div>
-    ${indexed.length ? indexed.map(({h, idx, cls})=>`<div class="ip-hist-card">
-      <div class="between"><b>${safe(h.ip)}</b><span class="pill ${cls.tone}">${safe(cls.badge)}</span></div>
-      <div class="small muted" style="margin-top:4px"><b>Provedor:</b> ${safe(h.provider||'—')} ${h.asn?`(${safe(h.asn)})`:''}</div>
-      <div class="small muted"><b>Local:</b> ${safe(h.location||'Desconhecido')}</div>
-      <div class="small muted"><b>Ambiente:</b> ${safe(h.device||'—')} • ${safe(h.browser||'—')}</div>
-      <div class="small muted" style="margin-top:4px">Visto: ${safe(h.firstSeen||h.lastSeen||'—')} → ${safe(h.lastSeen||'—')} • <b>${Number(h.visits||1)}x</b></div>
-      ${cls.reasons.length?`<div class="small" style="color:${cls.tone==='red'?'var(--red)':cls.tone==='amber'?'var(--amber)':'var(--muted)'};margin-top:4px">• ${safe(cls.reasons.join(' • '))}</div>`:''}
-      ${h.adminVerdict !== 'trusted' ? `<div class="row" style="margin-top:8px"><button class="btn green sm" data-trust="${idx}">Confiável</button></div>` : ''}
-    </div>`).join('') : '<div class="muted small">Nenhum registro de IP salvo ainda.</div>'}
-  </div></div>`;
-  $('closeIpM').onclick=()=>$('modalRoot').innerHTML='';
-  $('modalRoot').querySelectorAll('[data-trust]').forEach(btn=>{
-    btn.onclick = async()=>{
-      const idx = Number(btn.dataset.trust);
-      const updated = [...rawHist];
-      if(!updated[idx]) return;
-      updated[idx] = { ...updated[idx], adminVerdict: 'trusted', vpn: false, vpnLevel: 'trusted', vpnReasons: [] };
-      const isCurrentIp = updated[idx].ip === u.ip;
-      const patch = { ipHistory: updated };
-      if(isCurrentIp){
-        patch.vpnSuspect = false;
-        patch.vpnLevel = 'trusted';
-        patch.vpnReasons = [];
-      }
-      await updateDoc(doc(db,'profiles',u.id), patch);
-      toast('IP marcado como confiável!');
-      await refreshAll();
-      const refreshedUser = allUsers.find(x=>x.id===u.id) || u;
-      openIpHistoryModal(refreshedUser);
-      if(currentPage==='admin') render();
-    };
-  });
-}
-
-function renderAdminPanel(m){
-  const pending=allUsers.filter(u=>!u.approved), active=allUsers.filter(u=>u.approved), ipCounts={};
-  active.forEach(u=>{ if(u.ip&&u.ip!=='desconhecido') ipCounts[u.ip]=(ipCounts[u.ip]||0)+1; });
-  const renderTelemetryCell = u => {
-    const hist = Array.isArray(u.ipHistory) ? u.ipHistory : [];
-    const histCount = hist.length;
-    const hasVpnHist = hist.some(h=>classifyIpEntry(h, allUsers, u.id).isVpn);
-    return `<div><b>${safe(u.ip||'—')}</b> ${histCount>1?`<span class="pill blue">${histCount} IPs</span>`:''}</div>
-      <div class="small muted">${safe(u.provider||'—')} ${u.asn?`(${safe(u.asn)})`:''}</div>
-      <div class="small muted">${safe(u.location||'Desconhecido')}</div>
-      <div class="small muted">${safe(u.device||'—')} • ${safe(u.browser||'—')}</div>
-      ${hasVpnHist && !u.vpnSuspect ? '<div class="small" style="color:var(--amber);font-weight:700">Histórico com VPN</div>' : ''}`;
-  };
-  m.innerHTML=`
-    ${backBarHTML()}
-    <section class="card"><div class="between"><h2 style="margin:0;font-family:'Space Grotesk'">Painel do Admin</h2><span class="pill solid-pink">${roleLabelFromRank(rankOf(me))}</span></div></section>
-    <section class="card"><h3 style="margin:0 0 10px;font-family:'Space Grotesk'">Cadastros pendentes (${pending.length})</h3><div class="table-wrap"><table class="data"><thead><tr><th>Usuário</th><th>Rede / Local / Dispositivo</th><th>Alertas</th><th>Ações</th></tr></thead><tbody>${pending.length?pending.map(u=>{
-      const curEntry = (u.ipHistory||[]).find(h=>h.ip===u.ip) || u;
-      const cls = classifyIpEntry(curEntry, allUsers, u.id);
-      return `<tr><td>${nickChipHTML(u.nick)}</td><td>${renderTelemetryCell(u)}</td><td><span class="pill ${cls.tone}">${safe(cls.badge)}</span></td><td><div class="row"><button class="btn green sm" data-ap-u="${u.id}">Aprovar</button><button class="btn red sm" data-del-u="${u.id}">Reprovar</button></div></td></tr>`;
-    }).join(''):'<tr><td colspan="4" class="muted">Nenhum cadastro pendente.</td></tr>'}</tbody></table></div></section>
-    <section class="card"><h3 style="margin:0 0 10px;font-family:'Space Grotesk'">Usuários ativos / banidos (${active.length})</h3><div class="table-wrap"><table class="data"><thead><tr><th>Nick / Cargo</th><th>Status</th><th>Rede / Local / Dispositivo</th><th>Alertas</th><th>Ações</th></tr></thead><tbody>${active.map(u=>{
-      const multi=u.ip&&u.ip!=='desconhecido'&&ipCounts[u.ip]>1;
-      const canDel=!isFounder01(u)&&(isFounder01(me)||rankOf(me)>rankOf(u));
-      const curEntry = (u.ipHistory||[]).find(h=>h.ip===u.ip) || u;
-      const cls = classifyIpEntry(curEntry, allUsers, u.id);
-      const reasons = cls.reasons.join(' • ');
-      return `<tr>
-        <td>${nickChipHTML(displayNick(u))}<div class="small muted">${roleLabelFromRank(rankOf(u))}</div></td>
-        <td><span class="pill ${u.status==='banned'?'red':'green'}">${u.status==='banned'?'Banido':'Ativo'}</span></td>
-        <td>${renderTelemetryCell(u)}</td>
-        <td>
-          <div class="row">
-            <span class="pill ${cls.tone}">${safe(cls.badge)}</span>
-            ${multi?'<span class="pill amber">Multi-conta</span>':''}
-          </div>
-          ${reasons?`<div class="small muted" style="margin-top:4px;max-width:220px">${safe(reasons)}</div>`:''}
-        </td>
-        <td><div class="row"><button class="icon-btn" data-ip-hist="${u.id}" title="Histórico de IPs">${ICONS.search}</button>${canDel?`<button class="icon-btn" data-del-u="${u.id}" title="Remover usuário">${ICONS.trash}</button>`:''}</div></td>
-      </tr>`;
-    }).join('')}</tbody></table></div></section>
-    ${footerHTML()}`;
-  m.querySelectorAll('[data-ip-hist]').forEach(b=>b.onclick=()=>{ const u=allUsers.find(x=>x.id===b.dataset.ipHist); if(u) openIpHistoryModal(u); });
-  m.querySelectorAll('[data-ap-u]').forEach(b=>b.onclick=async()=>{ await updateDoc(doc(db,'profiles',b.dataset.apU),{approved:true,status:'active'}); toast('Cadastro aprovado!'); await refreshAll(); render(); });
-  m.querySelectorAll('[data-del-u]').forEach(b=>b.onclick=()=>confirmModal('Remover usuário','Deseja apagar este perfil do Firestore?',async()=>{ await deleteDoc(doc(db,'profiles',b.dataset.delU)); toast('Perfil removido.'); await refreshAll(); render(); },'Apagar',true));
+  if(n.targetPage === 'social'){ go('social'); return; }
+  if(n.targetPage === 'handout' && n.targetId){ viewingHandout = n.targetId; sessionStorage.setItem('archiva-view-handout', viewingHandout); go('handout'); return; }
+  if(n.targetPage === 'forumTopic' && n.targetId){ viewingForumTopic = n.targetId; sessionStorage.setItem('archiva-view-forum-topic', viewingForumTopic); go('forumTopic'); return; }
+  if(n.targetPage === 'forumThread' && n.targetId){ viewingForumThread = n.targetId; sessionStorage.setItem('archiva-view-forum-thread', viewingForumThread); go('forumThread'); return; }
+  if(n.targetPage === 'req'){ go('req'); return; }
+  if(n.targetPage === 'user' && n.targetId){ viewingUser = n.targetId; sessionStorage.setItem('archiva-view-user', viewingUser); go('user'); return; }
+  go('home');
 }
 
 async function openNotificationsModal(){
-  const list=me?.notifications||[];
-  const ordered=[...list].map((n,idx)=>({...n,_idx:idx})).reverse();
-  $('modalRoot').innerHTML=`<div class="modal-back"><div class="modal"><div class="between" style="margin-bottom:10px"><h3 style="margin:0;font-family:'Space Grotesk'">Notificações (${list.length})</h3><button class="btn alt sm" id="closeN">Fechar</button></div>${ordered.length?ordered.map(n=>`<div class="notif-item ${n.read?'':'unread'}" data-nidx="${n._idx}"><div style="font-size:13px;font-weight:${n.read?'600':'800'}">${safe(n.text)}</div><div class="between small muted" style="margin-top:4px"><span>${safe(n.date||'')}</span>${n.targetPage?'<span style="color:var(--pink);font-weight:700">Abrir página →</span>':''}</div></div>`).join(''):'<div class="muted small">Nenhuma notificação.</div>'}</div></div>`;
-  $('closeN').onclick=()=>$('modalRoot').innerHTML='';
-  $('modalRoot').querySelectorAll('[data-nidx]').forEach(el=>{ el.onclick=()=>{ const item = list[Number(el.dataset.nidx)]; $('modalRoot').innerHTML=''; if(item) navigateNotification(item); }; });
-  if(list.some(n=>!n.read)){ const readList=list.map(n=>({...n,read:true})); me.notifications=readList; updateHeaderUser(); await updateDoc(doc(db,'profiles',me.id),{notifications:readList}).catch(()=>{}); }
+  const list=[...(me.notifications||[])].reverse();
+  $('modalRoot').innerHTML=`<div class="modal-back"><div class="modal"><div class="between" style="margin-bottom:12px"><h3 style="margin:0;font-family:'Space Grotesk'">Notificações</h3><div class="row"><button class="btn alt sm" id="nClear">Limpar</button><button class="btn alt sm" id="nClose">Fechar</button></div></div>${list.length?list.map((n,idx)=>`<div class="notif-item ${n.read?'':'unread'}" data-nidx="${idx}"><div>${safe(n.text)}</div><div class="small muted">${safe(n.date||'')}</div></div>`).join(''):'<div class="muted small">Nenhuma notificação.</div>'}</div></div>`;
+  $('nClose').onclick=()=>$('modalRoot').innerHTML='';
+  $('nClear').onclick=async()=>{ await updateDoc(doc(db,'profiles',me.id),{notifications:[]}); me.notifications=[]; updateHeaderUser(); $('modalRoot').innerHTML=''; };
+  document.querySelectorAll('.notif-item[data-nidx]').forEach(el=>{
+    el.onclick=async()=>{
+      const origIdx = (me.notifications||[]).length - 1 - Number(el.dataset.nidx);
+      const nextNotifs = [...(me.notifications||[])];
+      if(nextNotifs[origIdx]){
+        const chosen = nextNotifs[origIdx];
+        nextNotifs[origIdx] = { ...chosen, read:true };
+        await updateDoc(doc(db,'profiles',me.id),{ notifications: nextNotifs }).catch(()=>{});
+        me.notifications = nextNotifs;
+        updateHeaderUser();
+        $('modalRoot').innerHTML='';
+        navigateNotification(chosen);
+      }
+    };
+  });
+  if((me.notifications||[]).some(n=>!n.read)){
+    const marked=(me.notifications||[]).map(n=>({...n,read:true}));
+    await updateDoc(doc(db,'profiles',me.id),{notifications:marked}).catch(()=>{});
+    me.notifications=marked; updateHeaderUser();
+  }
 }
 
-$('openDrawer').innerHTML=ICONS.menu; $('notifIconSlot').innerHTML=ICONS.bell; $('searchIconSlot').innerHTML=ICONS.search; $('toggleLoginPass').innerHTML=ICONS.eye;
+$('authThemeBtn').onclick=toggleTheme; $('themeBtn').onclick=toggleTheme;
+$('toggleLoginPass').onclick=()=>{ const i=$('loginPass'); i.type=i.type==='password'?'text':'password'; };
+$('goRegister').onclick=()=>{$('loginCard').classList.add('hide');$('registerCard').classList.remove('hide');};
+$('goLogin').onclick=()=>{$('registerCard').classList.add('hide');$('loginCard').classList.remove('hide');};
+$('btnLogin').onclick=handleLogin; $('btnRegister').onclick=handleRegister;
+$('loginPass').onkeydown=e=>{if(e.key==='Enter')handleLogin();};
+$('openDrawer').onclick=openDrawer; $('drawerBack').onclick=closeDrawer;
+$('brandHome').onclick=()=>go('home'); $('bnavMenu').onclick=openDrawer; $('bnavHome').onclick=()=>go('home'); $('bnavProfile').onclick=()=>go('myprofile');
+$('notifBtn').onclick=()=>{ closeUserDropdown(); openNotificationsModal(); };
+$('topUserBtn').onclick=e=>{ e.stopPropagation(); const dd=$('userDropdown'), isOpen=!dd.classList.contains('hide'); closeUserDropdown(); if(!isOpen){ dd.classList.remove('hide'); $('topUserBtn').classList.add('open'); $('topUserBtn').setAttribute('aria-expanded','true'); } };
+$('dropProfile').onclick=()=>{ closeUserDropdown(); go('myprofile'); };
+$('dropSettings').onclick=()=>{ closeUserDropdown(); go('userSettings'); };
+const doLogout=async()=>{ closeUserDropdown(); clearInterval(activeTimer); if(me) await updateDoc(doc(db,'profiles',me.id),{lastSeen:0}).catch(()=>{}); await signOut(auth); };
+$('dropLogout').onclick=doLogout; $('btnLogout').onclick=doLogout;
+
+document.addEventListener('click',e=>{
+  if(!$('topSearchBox').contains(e.target)) $('topSearchDrop').classList.add('hide');
+  const hs=$('homeSearchBox'); if(hs&&!hs.contains(e.target)){ const hd=$('homeSearchDrop'); if(hd) hd.classList.add('hide'); }
+  if(!$('userMenuWrap').contains(e.target)) closeUserDropdown();
+  if(openCommentMenuId && !e.target.closest('.social-more-wrap')){ openCommentMenuId=null; if(currentPage==='forumThread') render(); }
+  if(openSocialMenuId && !e.target.closest('.social-more-wrap')){ openSocialMenuId=null; if(currentPage==='social') render(); }
+});
+window.addEventListener('hashchange',()=>{ if(!me) return; const r=parseHashRoute(); go(r.page,{syncHash:false}); });
+bindSearch('top',$('topSearchInput'),$('topSearchDrop'),$('searchChipSlot'));
+
+$('authThemeBtn').innerHTML=ICONS.moon; $('themeBtn').innerHTML=ICONS.moon;
+$('toggleLoginPass').innerHTML=ICONS.eye; $('openDrawer').innerHTML=ICONS.menu;
+$('searchIconSlot').innerHTML=ICONS.search; $('notifIconSlot').innerHTML=ICONS.bell;
 $('topUserChev').innerHTML=ICONS.chevron;
 $('dropProfile').innerHTML=`${ICONS.user}<span>Meu perfil</span>`;
 $('dropSettings').innerHTML=`${ICONS.gear}<span>Configurações</span>`;
-$('dropLogout').innerHTML=`${ICONS.logout}<span>Sair da conta</span>`;
-$('btnLogout').innerHTML=`${ICONS.logout}<span>Sair</span>`; $('bnavMenu').innerHTML=`${ICONS.menu}<span>Menu</span>`; $('bnavHome').innerHTML=`${ICONS.home}<span>Início</span>`; $('bnavProfile').innerHTML=`${ICONS.user}<span>Perfil</span>`;
-applyTheme(); detectClientNet(null);
+$('dropLogout').innerHTML=`${ICONS.logout}<span>Sair</span>`;
+$('bnavMenu').innerHTML=`${ICONS.menu}<span>Menu</span>`;
+$('bnavHome').innerHTML=`${ICONS.home}<span>Início</span>`;
+$('bnavProfile').innerHTML=`${ICONS.user}<span>Perfil</span>`;
+$('btnLogout').innerHTML=`${ICONS.logout}<span>Sair</span>`;
+applyTheme();
 
-$('themeBtn').onclick=toggleTheme; $('authThemeBtn').onclick=toggleTheme;
-$('openDrawer').onclick=openDrawer; $('drawerBack').onclick=closeDrawer; $('bnavMenu').onclick=openDrawer;
-$('bnavHome').onclick=()=>go('home'); $('bnavProfile').onclick=()=>go('myprofile'); $('brandHome').onclick=()=>go('home');
-$('topUserBtn').onclick=e=>{ e.stopPropagation(); const dd = $('userDropdown'); const willOpen = dd.classList.contains('hide'); dd.classList.toggle('hide', !willOpen); $('topUserBtn').classList.toggle('open', willOpen); $('topUserBtn').setAttribute('aria-expanded', String(willOpen)); };
-$('dropProfile').onclick=()=>go('myprofile');
-$('dropSettings').onclick=()=>go('userSettings');
-const doLogout = async()=>{ closeUserDropdown(); clearInterval(activeTimer); me=null; await signOut(auth); closeDrawer(); };
-$('dropLogout').onclick=doLogout;
-$('btnLogout').onclick=doLogout;
-$('toggleLoginPass').onclick=()=>{ const inp=$('loginPass'); inp.type=inp.type==='password'?'text':'password'; };
-$('goRegister').onclick=()=>{ $('loginCard').classList.add('hide'); $('registerCard').classList.remove('hide'); };
-$('goLogin').onclick=()=>{ $('registerCard').classList.add('hide'); $('loginCard').classList.remove('hide'); };
-$('btnLogin').onclick=handleLogin; $('btnRegister').onclick=handleRegister;
-$('notifBtn').onclick=openNotificationsModal;
-
-window.addEventListener('hashchange',()=>{ if(!me) return; const route = parseHashRoute(); go(route.page, { syncHash:false }); });
-
-bindSearch('top',$('topSearchInput'),$('topSearchDrop'),$('searchChipSlot'));
-document.addEventListener('click',e=>{
-  if(!e.target.closest('#topSearchBox')) $('topSearchDrop').classList.add('hide');
-  const hs=$('homeSearchDrop');
-  if(hs && !e.target.closest('#homeSearchBox')) hs.classList.add('hide');
-  if(!e.target.closest('#userMenuWrap')) closeUserDropdown();
-  if(openCommentMenuId && !e.target.closest('.social-more-wrap')){
-    openCommentMenuId = null;
-    if(currentPage === 'forumThread') render();
-  }
-});
-
-onAuthStateChanged(auth,async u=>{
-  authUser=u;
+onAuthStateChanged(auth,async user=>{
+  authUser=user;
   if(registeringNow) return;
-  if(!u){ $('app').classList.add('hide'); $('authView').classList.remove('hide'); return; }
-  try{
-    const snap=await getDoc(doc(db,'profiles',u.uid));
-    if(!snap.exists()){
-      if(u.uid===FOUNDER_UID){
-        await setDoc(doc(db,'profiles',u.uid),{nick:'Thiago',nickLower:'thiago',email:u.email||FOUNDER_EMAIL,role:'founder',founderTag:'01',badges:['founder','admin','si'],status:'active',approved:true,bio:'',birthDate:'',profileImage:'Meuperfil.png',coverImage:'Backbanner.jpg',createdAt:serverTimestamp(),activeMinutes:0,lastSeen:Date.now(),currentPage:'home',notifications:[],ipHistory:[]});
-      }else throw new Error('Perfil não encontrado no Firestore.');
-    }
-    const freshSnap=await getDoc(doc(db,'profiles',u.uid));
-    const prevProfile={id:freshSnap.id,...freshSnap.data()};
-    const synced = await syncUserTelemetry(u.uid, prevProfile);
-    me={...prevProfile,...synced};
-    seenNotifCount=(me.notifications||[]).length;
-    if(u.uid!==FOUNDER_UID&&(me.approved!==true||me.status==='banned')){
-      await signOut(auth);
-      setAuthMsg('authMsg',me.status==='banned'?'Conta banida.':'Conta cadastrada! Aguardando a aprovação de um administrador.','ok');
-      return;
-    }
-    $('authView').classList.add('hide'); $('app').classList.remove('hide');
-    updateHeaderUser(); await refreshAll();
-    const initial = parseHashRoute();
-    go(initial.page || 'home', { syncHash: !location.hash });
-    clearInterval(activeTimer);
-    activeTimer=setInterval(async()=>{ if(!me) return; const mins=(me.activeMinutes||0)+1; me.activeMinutes=mins; me.lastSeen=Date.now(); await updateDoc(doc(db,'profiles',me.id),{activeMinutes:mins,lastSeen:Date.now(),currentPage}).catch(()=>{}); await refreshAll().catch(()=>{}); },60000);
-  }catch(e){
-    await signOut(auth);
-    setAuthMsg('authMsg',e.message);
-  }
+  if(!user){ clearInterval(activeTimer); me=null; seenNotifCount=0; $('app').classList.add('hide'); $('authView').classList.remove('hide'); refreshAll().catch(()=>{}); return; }
+  await refreshAll();
+  const profile=allUsers.find(u=>u.id===user.uid);
+  if(!profile){ await signOut(auth); setAuthMsg('authMsg','Perfil não encontrado no Firestore.'); return; }
+  if(!profile.approved){ await signOut(auth); setAuthMsg('authMsg','Sua conta ainda aguarda aprovação de um administrador.'); return; }
+  me=profile;
+  seenNotifCount=(me.notifications||[]).length;
+  $('authView').classList.add('hide'); $('app').classList.remove('hide');
+  const route=parseHashRoute();
+  currentPage=route.page;
+  const synced=await syncUserTelemetry(user.uid,profile);
+  me={...profile,...synced,currentPage};
+  updateHeaderUser(); renderDrawer(); go(currentPage,{syncHash:true});
+  clearInterval(activeTimer);
+  activeTimer=setInterval(async()=>{
+    if(!me||!authUser) return;
+    await updateDoc(doc(db,'profiles',me.id),{activeMinutes:(me.activeMinutes||0)+1,lastSeen:Date.now(),currentPage}).catch(()=>{});
+    await refreshAll();
+  },60000);
 });
 </script>
 </body>
