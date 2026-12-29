@@ -189,6 +189,25 @@ main{max-width:1180px;margin:0 auto;padding:20px 18px 96px}
 .sources-list{display:flex;flex-direction:column;align-items:flex-end;gap:3px;font-size:12px}
 .sources-list a{color:var(--blue);text-decoration:underline;word-break:break-all}
 
+/* Apostilas */
+.handout-banner{position:relative;width:100%;height:190px;border-radius:16px;overflow:hidden;background:#1a0f2b;border:1px solid var(--line)}
+.handout-banner img{width:100%;height:100%;object-fit:cover;display:block;filter:brightness(.68)}
+.handout-banner-overlay{position:absolute;inset:0;padding:18px;display:flex;align-items:flex-end;justify-content:space-between;gap:12px;flex-wrap:wrap;background:linear-gradient(180deg,rgba(12,11,16,0.08) 0%,rgba(12,11,16,0.86) 100%)}
+.handout-filter-bar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+.handout-pills{display:flex;align-items:center;gap:6px;overflow-x:auto;padding-bottom:4px;scrollbar-width:none;max-width:100%}
+.handout-pills::-webkit-scrollbar{display:none}
+.handout-pill{border:1px solid var(--line);background:var(--panel2);color:var(--ink);border-radius:999px;padding:7px 13px;font-size:12px;font-weight:700;white-space:nowrap;flex-shrink:0}
+.handout-pill.active{background:var(--pink);border-color:var(--pink);color:#fff}
+.handout-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+@media(max-width:920px){.handout-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:640px){.handout-grid{grid-template-columns:minmax(0,1fr)}}
+.handout-card{position:relative;background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:18px 16px 16px;box-shadow:var(--shadow);display:flex;flex-direction:column;gap:10px;overflow:hidden}
+.handout-card::before{content:"";position:absolute;top:0;left:0;right:0;height:4px;background:var(--band,var(--pink))}
+.handout-card.pinned{border-color:rgba(240,78,168,0.55)}
+.handout-title{margin:0;font:800 17px 'Space Grotesk',sans-serif;line-height:1.25}
+.handout-summary{margin:0;color:var(--muted);font-size:13px;line-height:1.45;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.handout-foot{margin-top:auto;padding-top:10px;border-top:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+
 /* BBCode */
 .bb-bar{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:8px;align-items:center}.bb-btn{border:1px solid var(--line);background:var(--panel2);color:var(--ink);border-radius:8px;padding:5px 8px;font-size:12px;font-weight:700}
 .bb-btn:hover{border-color:var(--pink);color:var(--pink)}.color-dot{width:18px;height:18px;border-radius:50%;border:2px solid var(--panel);box-shadow:0 0 0 1px var(--line);cursor:pointer}
@@ -271,6 +290,7 @@ table.data th{color:var(--muted);font-size:10.5px;text-transform:uppercase;lette
   .entry-author-mini{min-width:82px;max-width:106px;padding-right:10px}
   .req-header-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
   .req-tab-btn{font-size:10.5px;padding:8px 5px;gap:4px}
+  .handout-banner{height:155px}
 }
 </style>
 </head>
@@ -446,27 +466,39 @@ const ICONS = {
   users:'<svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/></svg>',
   cal:'<svg class="ico ico-sm" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>',
   send:'<svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M22 2L11 13M22 2l-7 20-4-9-9-4 20-7z"/></svg>',
-  link:'<svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>'
+  link:'<svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>',
+  pin:'<svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M12 17v5M7 3h10l-1 6 3 3v2H5v-2l3-3-1-6z"/></svg>'
 };
 
 const ROLE_ORDER = { member:0, si:1, moderator:2, admin:3, founder:4 };
 const REQ_TYPES = ['Cadastro','Histórico','Promoção','Advertência','Rebaixamento','Banimento'];
 const REQ_ICONS = { Cadastro:ICONS.stamp, Histórico:ICONS.book, Promoção:ICONS.up, Advertência:ICONS.warn, Rebaixamento:ICONS.down, Banimento:ICONS.ban };
+const HANDOUT_CATEGORIES = ['Política','História','Geografia','Economia','LGBTQIAPN+','Diversos'];
+const HANDOUT_BAND_COLORS = {
+  'Política':'var(--pink)',
+  'História':'var(--violet)',
+  'Geografia':'var(--blue)',
+  'Economia':'var(--green)',
+  'LGBTQIAPN+':'#ec4899',
+  'Diversos':'var(--amber)'
+};
 
 const ROUTE_TO_PAGE = {
   '/home':'home', '/perfil':'myprofile', '/configuracoes':'userSettings',
-  '/requerimentos':'req', '/painel-si':'si', '/admin':'admin'
+  '/requerimentos':'req', '/apostilas':'handouts', '/painel-si':'si', '/admin':'admin'
 };
 const PAGE_TO_ROUTE = {
   home:'#/home', myprofile:'#/perfil', userSettings:'#/configuracoes',
-  req:'#/requerimentos', si:'#/painel-si', admin:'#/admin'
+  req:'#/requerimentos', handouts:'#/apostilas', si:'#/painel-si', admin:'#/admin'
 };
 
 let authUser = null, me = null, registeringNow = false;
-let allUsers = [], allFigures = [], allRequests = [], allAnnouncements = [];
+let allUsers = [], allFigures = [], allRequests = [], allAnnouncements = [], allHandouts = [];
 let currentPage = 'home', previousPage = 'home';
 let currentReqType = sessionStorage.getItem('archiva-req-type') || 'Cadastro';
 let siTab = sessionStorage.getItem('archiva-si-tab') || 'Promoção';
+let handoutCategory = sessionStorage.getItem('archiva-handout-cat') || 'Todas';
+let handoutSearch = '';
 let reqMenuOpen = false;
 let searchModes = { top: null, home: null };
 let viewingUser = sessionStorage.getItem('archiva-view-user') || null;
@@ -501,6 +533,11 @@ const fmtDate = ts => { if(!ts) return nowStr(); const d=ts.toDate?ts.toDate():n
 const fmtBirthDate = v => { const m = String(v||'').match(/^(\d{4})-(\d{2})-(\d{2})$/); return m ? `${m[3]}/${m[2]}/${m[1]}` : String(v||''); };
 const heroDateStr = () => { const dias=['DOM','SEG','TER','QUA','QUI','SEX','SÁB'], meses=['Jan','Fev','Mar','Abr','Mai','Jun','Jul','Ago','Set','Out','Nov','Dez'], d=new Date(), p=n=>String(n).padStart(2,'0'); return `${dias[d.getDay()]}, ${p(d.getDate())} ${meses[d.getMonth()]} ${d.getFullYear()} • ${p(d.getHours())}:${p(d.getMinutes())}`; };
 const fmtActiveTime = mins => { mins=Number(mins||0); return mins<60 ? `${Math.max(1,Math.round(mins))}min` : `${(mins/60).toFixed(1)}h`; };
+const canManageHandouts = () => rankOf(me) >= 3;
+const calcReadTime = text => {
+  const words = String(text||'').trim().split(/\s+/).filter(Boolean).length;
+  return `${Math.max(1, Math.ceil(words / 180))} min de leitura`;
+};
 
 const VPN_KEYWORDS = [
   'hern labs','as205016','vpn','nordvpn','expressvpn','surfshark','proton','mullvad','cyberghost',
@@ -828,16 +865,26 @@ function toggleTheme(){ localStorage.setItem('archiva-theme',localStorage.getIte
 
 async function refreshAll(){
   try{
-    const [uS,fS,rS,aS] = await Promise.all([
+    const [uS,fS,rS,aS,hS] = await Promise.all([
       getDocs(collection(db,'profiles')),
       getDocs(collection(db,'figures')),
       getDocs(query(collection(db,'requests'),orderBy('createdAt','desc'))),
-      getDocs(query(collection(db,'announcements'),orderBy('createdAt','desc')))
+      getDocs(query(collection(db,'announcements'),orderBy('createdAt','desc'))),
+      getDocs(collection(db,'handouts')).catch(()=>({docs:[]}))
     ]);
     allUsers = uS.docs.map(d=>({id:d.id,...d.data()}));
     allFigures = fS.docs.map(d=>({id:d.id,...d.data()}));
     allRequests = rS.docs.map(d=>({id:d.id,...d.data()}));
     allAnnouncements = aS.docs.map(d=>({id:d.id,...d.data()}));
+    allHandouts = (hS.docs || []).map(d=>({id:d.id,...d.data()})).sort((a,b)=>{
+      const pa = a.pinned ? 1 : 0, pb = b.pinned ? 1 : 0;
+      if(pa !== pb) return pb - pa;
+      const oa = Number(a.order ?? 999999), ob = Number(b.order ?? 999999);
+      if(oa !== ob) return oa - ob;
+      const ta = a.createdAt?.toMillis ? a.createdAt.toMillis() : (a.createdAt || 0);
+      const tb = b.createdAt?.toMillis ? b.createdAt.toMillis() : (b.createdAt || 0);
+      return tb - ta;
+    });
     if(authUser){
       const fresh = allUsers.find(u=>u.id===authUser.uid);
       if(fresh){
@@ -949,7 +996,8 @@ function renderDrawer(){
     <button class="nav ${currentPage==='home'?'on':''}" data-go="home">${ICONS.home}<span>Início</span></button>
     <button class="nav ${currentPage==='myprofile'?'on':''}" data-go="myprofile">${ICONS.user}<span>Perfil</span></button>
     <button class="nav ${reqMenuOpen?'open':''}" id="toggleReqMenu">${ICONS.clipboard}<span>Requerimentos</span><span class="chev">${ICONS.chevron}</span></button>
-    <div class="sub-nav ${reqMenuOpen?'':'hide'}">${REQ_TYPES.map(t=>`<button class="nav ${currentPage==='req'&&currentReqType===t?'on':''}" data-req="${t}">${REQ_ICONS[t]}<span>${t}</span></button>`).join('')}</div>`;
+    <div class="sub-nav ${reqMenuOpen?'':'hide'}">${REQ_TYPES.map(t=>`<button class="nav ${currentPage==='req'&&currentReqType===t?'on':''}" data-req="${t}">${REQ_ICONS[t]}<span>${t}</span></button>`).join('')}</div>
+    <button class="nav ${currentPage==='handouts'?'on':''}" data-go="handouts">${ICONS.book}<span>Apostilas</span></button>`;
   if(r>=1) html += `<button class="nav ${currentPage==='si'?'on':''}" data-go="si">${ICONS.shield}<span>Painel do SI</span></button>`;
   if(r>=3) html += `<button class="nav ${currentPage==='admin'?'on':''}" data-go="admin">${ICONS.gear}<span>Painel do Admin</span></button>`;
   $('drawerNav').innerHTML = html;
@@ -1081,10 +1129,200 @@ function render(){
   else if(currentPage==='figure'){ const f=allFigures.find(x=>x.id===viewingFigure); if(!f){ m.innerHTML=backBarHTML()+'<div class="card">Figura pública não encontrada.</div>'+footerHTML(); } else renderFigureProfile(m,f); }
   else if(currentPage==='figureSettings'){ const f=allFigures.find(x=>x.id===viewingFigure); if(!f){ go('home'); return; } renderFigureSettings(m,f); }
   else if(currentPage==='req') renderReqPage(m);
+  else if(currentPage==='handouts') renderHandoutsPage(m);
   else if(currentPage==='si') renderSIPanel(m);
   else if(currentPage==='admin') renderAdminPanel(m);
   if($('btnGoBack')) $('btnGoBack').onclick = () => { if(history.length > 1) history.back(); else go('home'); };
   bindGlobalNickLinks();
+}
+
+function openHandoutEditorModal(existing = null){
+  if(!canManageHandouts()) return toast('Apenas Admin e Fundador podem gerenciar apostilas.');
+  const isEdit = Boolean(existing);
+  const nextOrder = isEdit ? Number(existing.order ?? 1) : (allHandouts.length + 1);
+  $('modalRoot').innerHTML=`<div class="modal-back"><div class="modal">
+    <h3 style="margin:0 0 12px;font-family:'Space Grotesk'">${isEdit ? 'Editar apostila' : 'Nova apostila'}</h3>
+    <div class="field"><label>Título:</label><input class="input" id="hTitle" placeholder="Ex: Esquerda" value="${safe(existing?.title||'')}"></div>
+    <div class="field"><label>Categoria:</label><select id="hCat">${HANDOUT_CATEGORIES.map(c=>`<option ${existing?.category===c?'selected':''}>${c}</option>`).join('')}</select></div>
+    <div class="field"><label>Resumo curto (aparece no card):</label><textarea id="hSummary" style="min-height:68px" placeholder="Resumo breve para a grade...">${safe(existing?.summary||'')}</textarea></div>
+    <div class="field"><label>Conteúdo completo (suporta BBCode):</label>${bbToolbarHTML('hContent')}<textarea id="hContent" placeholder="Escreva o conteúdo completo da apostila...">${safe(existing?.content||'')}</textarea><div class="bb-preview" id="hPrev">${renderBB(existing?.content||'')}</div></div>
+    <div class="field"><label>Fontes (1 por linha, opcional):</label><textarea id="hSources" style="min-height:62px" placeholder="https://exemplo.com/fonte">${safe(existing?.sources||'')}</textarea></div>
+    <div class="row" style="gap:12px;margin-bottom:12px">
+      <div class="field" style="flex:1;margin-bottom:0"><label>Ordem na grade:</label><input class="input" id="hOrder" type="number" value="${nextOrder}"></div>
+      <label class="row" style="padding-top:18px;font-weight:700;font-size:13px"><input type="checkbox" id="hPinned" ${existing?.pinned?'checked':''}> Fixar no topo</label>
+    </div>
+    <div class="row" style="justify-content:flex-end"><button class="btn alt" id="hCancel">Cancelar</button><button class="btn" id="hSave">${isEdit ? 'Salvar alterações' : 'Publicar apostila'}</button></div>
+  </div></div>`;
+  const ta = $('hContent');
+  ta.oninput = () => $('hPrev').innerHTML = renderBB(ta.value);
+  document.querySelectorAll('[data-bb="hContent"] [data-o]').forEach(btn=>btn.onclick=()=>insertBB(ta,btn.dataset.o,btn.dataset.c));
+  $('hCancel').onclick = () => $('modalRoot').innerHTML='';
+  $('hSave').onclick = async()=>{
+    const title = $('hTitle').value.trim();
+    const category = $('hCat').value;
+    const summary = $('hSummary').value.trim();
+    const content = ta.value.trim();
+    const sources = $('hSources').value.split(/\r?\n/).map(s=>s.trim()).filter(Boolean).join('\n');
+    const order = Number($('hOrder').value || 1);
+    const pinned = $('hPinned').checked;
+    if(!title || !content) return toast('Preencha o título e o conteúdo da apostila.');
+    const payload = { title, category, summary: summary || content.slice(0, 180), content, sources, order, pinned, updatedAt: serverTimestamp() };
+    try{
+      if(isEdit){
+        await updateDoc(doc(db,'handouts',existing.id), payload);
+        toast('Apostila atualizada!');
+      }else{
+        await addDoc(collection(db,'handouts'), { ...payload, author: displayNick(me), authorId: me.id, createdAt: serverTimestamp() });
+        toast('Apostila publicada!');
+      }
+      $('modalRoot').innerHTML='';
+      await refreshAll();
+      render();
+    }catch(e){ toast('Erro: '+e.message); }
+  };
+}
+
+function openHandoutReaderModal(h){
+  const canEdit = canManageHandouts();
+  $('modalRoot').innerHTML=`<div class="modal-back"><div class="modal" style="width:min(700px,100%)">
+    <div class="between" style="margin-bottom:10px">
+      <div class="row"><span class="pill">${safe(h.category||'Diversos')}</span>${h.pinned?'<span class="pill amber">Fixada</span>':''}<span class="small muted">${safe(calcReadTime(h.content||h.summary))}</span></div>
+      <button class="btn alt sm" id="hClose">Fechar</button>
+    </div>
+    <h2 style="margin:0 0 8px;font-family:'Space Grotesk'">${safe(h.title)}</h2>
+    <div class="small muted" style="margin-bottom:14px">Por ${nickChipHTML(h.author||'—')} • ${fmtDate(h.updatedAt||h.createdAt)}</div>
+    <div class="bb-preview" style="border-style:solid;padding:14px">${renderBB(h.content||h.summary||'')}</div>
+    ${renderSourcesHTML(h.sources)}
+    ${canEdit?`<div class="row" style="justify-content:flex-end;margin-top:14px"><button class="btn alt sm" id="hModalEdit">${ICONS.edit} Editar</button></div>`:''}
+  </div></div>`;
+  $('hClose').onclick = () => $('modalRoot').innerHTML='';
+  if(canEdit) $('hModalEdit').onclick = () => { $('modalRoot').innerHTML=''; openHandoutEditorModal(h); };
+  bindGlobalNickLinks();
+}
+
+async function moveHandoutOrder(handoutId, delta){
+  if(!canManageHandouts()) return toast('Apenas Admin e Fundador podem alterar a ordem.');
+  const ordered = [...allHandouts].sort((a,b)=>{
+    const pa = a.pinned?1:0, pb = b.pinned?1:0;
+    if(pa!==pb) return pb-pa;
+    const oa = Number(a.order??999999), ob = Number(b.order??999999);
+    if(oa!==ob) return oa-ob;
+    return String(a.id).localeCompare(String(b.id));
+  });
+  const idx = ordered.findIndex(x=>x.id===handoutId);
+  const targetIdx = idx + delta;
+  if(idx < 0 || targetIdx < 0 || targetIdx >= ordered.length) return;
+  if(Boolean(ordered[idx].pinned) !== Boolean(ordered[targetIdx].pinned)) return toast('Mova dentro do mesmo grupo (fixadas ou normais).');
+  const tmp = ordered[idx]; ordered[idx] = ordered[targetIdx]; ordered[targetIdx] = tmp;
+  await Promise.all(ordered.map((item, i) => updateDoc(doc(db,'handouts',item.id), { order: i + 1 })));
+  toast('Ordem atualizada!');
+  await refreshAll();
+  render();
+}
+
+function renderHandoutsPage(m){
+  const canManage = canManageHandouts();
+  const q = handoutSearch.trim().toLowerCase();
+  const filtered = allHandouts.filter(h=>{
+    const okCat = handoutCategory === 'Todas' || h.category === handoutCategory;
+    const okQuery = !q || (h.title||'').toLowerCase().includes(q) || (h.summary||'').toLowerCase().includes(q) || (h.content||'').toLowerCase().includes(q);
+    return okCat && okQuery;
+  });
+
+  m.innerHTML=`
+    ${backBarHTML()}
+    <section class="card banner-card">
+      <div class="handout-banner">
+        <img src="1000324581.jpg" alt="Banner Apostilas" onerror="this.src='Backbanner.jpg'">
+        <div class="handout-banner-overlay">
+          <div>
+            <div style="display:flex;align-items:center;gap:8px;font:800 22px 'Space Grotesk',sans-serif;color:#fff">${ICONS.book} Apostilas • Resumos & Estudos</div>
+            <div class="small" style="color:rgba(243,238,252,0.85);margin-top:3px">Resumos, materiais de estudo e diretrizes oficiais do ARCHIVA.</div>
+          </div>
+          ${canManage?`<button class="btn" id="btnNewHandout">${ICONS.plus} Nova Apostila</button>`:''}
+        </div>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="handout-filter-bar">
+        <div class="handout-pills">
+          ${['Todas',...HANDOUT_CATEGORIES].map(c=>`<button type="button" class="handout-pill ${handoutCategory===c?'active':''}" data-hcat="${c}">${c}</button>`).join('')}
+        </div>
+        <div style="min-width:220px;flex:0 1 280px">
+          <input class="input" id="handoutSearchInput" placeholder="Buscar apostila ou assunto..." value="${safe(handoutSearch)}">
+        </div>
+      </div>
+
+      ${filtered.length ? `<div class="handout-grid">${filtered.map(h=>{
+        const band = HANDOUT_BAND_COLORS[h.category] || 'var(--pink)';
+        return `<article class="handout-card ${h.pinned?'pinned':''}" style="--band:${band}">
+          <div class="between">
+            <div class="row">
+              <span class="pill">${safe(h.category||'Diversos')}</span>
+              ${h.pinned?'<span class="pill amber">Fixada</span>':''}
+            </div>
+            <span class="small muted">${safe(calcReadTime(h.content||h.summary))}</span>
+          </div>
+          <h3 class="handout-title">${safe(h.title)}</h3>
+          <p class="handout-summary">${safe(h.summary||h.content||'')}</p>
+          ${canManage?`<div class="row">
+            <button type="button" class="icon-btn" data-h-pin="${h.id}" title="${h.pinned?'Desafixar':'Fixar'}">${ICONS.pin}</button>
+            <button type="button" class="icon-btn" data-h-up="${h.id}" title="Mover para cima">${ICONS.up}</button>
+            <button type="button" class="icon-btn" data-h-down="${h.id}" title="Mover para baixo">${ICONS.down}</button>
+            <button type="button" class="icon-btn" data-h-edit="${h.id}" title="Editar">${ICONS.edit}</button>
+            <button type="button" class="icon-btn" data-h-del="${h.id}" title="Apagar">${ICONS.trash}</button>
+          </div>`:''}
+          <div class="handout-foot">
+            <span class="small muted">Por ${safe(h.author||'—')} • ${fmtDate(h.updatedAt||h.createdAt).split(' ')[0]}</span>
+            <button type="button" class="btn alt sm" data-h-open="${h.id}">Ler Apostila →</button>
+          </div>
+        </article>`;
+      }).join('')}</div>` : '<div class="emblem-empty">Nenhuma apostila encontrada nesta categoria.</div>'}
+    </section>
+    ${footerHTML()}`;
+
+  m.querySelectorAll('[data-hcat]').forEach(btn=>btn.onclick=()=>{
+    handoutCategory = btn.dataset.hcat;
+    sessionStorage.setItem('archiva-handout-cat', handoutCategory);
+    render();
+  });
+  $('handoutSearchInput').oninput = e => {
+    handoutSearch = e.target.value;
+    const pos = e.target.selectionStart;
+    render();
+    const inp = $('handoutSearchInput');
+    if(inp){ inp.focus(); inp.setSelectionRange(pos, pos); }
+  };
+  if($('btnNewHandout')) $('btnNewHandout').onclick = () => openHandoutEditorModal(null);
+  m.querySelectorAll('[data-h-open]').forEach(btn=>btn.onclick=()=>{
+    const h = allHandouts.find(x=>x.id===btn.dataset.hOpen);
+    if(h) openHandoutReaderModal(h);
+  });
+  m.querySelectorAll('[data-h-edit]').forEach(btn=>btn.onclick=()=>{
+    const h = allHandouts.find(x=>x.id===btn.dataset.hEdit);
+    if(h) openHandoutEditorModal(h);
+  });
+  m.querySelectorAll('[data-h-pin]').forEach(btn=>btn.onclick=async()=>{
+    const h = allHandouts.find(x=>x.id===btn.dataset.hPin);
+    if(!h) return;
+    await updateDoc(doc(db,'handouts',h.id),{ pinned: !h.pinned });
+    toast(h.pinned ? 'Apostila desafixada.' : 'Apostila fixada no topo!');
+    await refreshAll();
+    render();
+  });
+  m.querySelectorAll('[data-h-up]').forEach(btn=>btn.onclick=()=>moveHandoutOrder(btn.dataset.hUp,-1));
+  m.querySelectorAll('[data-h-down]').forEach(btn=>btn.onclick=()=>moveHandoutOrder(btn.dataset.hDown,1));
+  m.querySelectorAll('[data-h-del]').forEach(btn=>btn.onclick=()=>{
+    const h = allHandouts.find(x=>x.id===btn.dataset.hDel);
+    if(!h) return;
+    confirmModal('Apagar apostila',`Deseja excluir "${h.title}"?`,async()=>{
+      await deleteDoc(doc(db,'handouts',h.id));
+      toast('Apostila apagada.');
+      await refreshAll();
+      render();
+    },'Apagar',true);
+  });
 }
 
 function renderHome(m){
