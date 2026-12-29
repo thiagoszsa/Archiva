@@ -231,12 +231,48 @@ main{max-width:1180px;margin:0 auto;padding:20px 18px 96px}
 .forum-topic-body{padding:14px 16px 16px;display:flex;flex-direction:column;gap:8px;flex:1}
 .forum-topic-title{margin:0;font:800 18px 'Space Grotesk',sans-serif;line-height:1.2}
 .forum-topic-desc{margin:0;color:var(--muted);font-size:13px;line-height:1.45;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
-.forum-thread-item{padding:14px 4px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;cursor:pointer;border-radius:12px}
+
+.forum-thread-item{padding:13px 6px;display:flex;align-items:center;justify-content:space-between;gap:12px;cursor:pointer;border-radius:12px}
 .forum-thread-item:hover{background:var(--panel2)}
+.forum-thread-main{min-width:0;flex:1}
+.forum-thread-title{font-weight:800;font-size:15.5px;line-height:1.3;overflow-wrap:break-word}
+.forum-thread-meta{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:6px;font-size:12px;color:var(--muted)}
+.forum-thread-actions{display:flex;align-items:center;gap:6px;flex-shrink:0}
 .forum-thread-sep{height:1px;background:var(--line);border:0;margin:0}
-.comment-card{background:var(--panel2);border:1px solid var(--line);border-radius:16px;padding:13px 14px;margin-bottom:10px}
-.comment-replies{margin-top:10px;padding-left:14px;border-left:2px solid rgba(240,78,168,0.35);display:flex;flex-direction:column;gap:8px}
-.reply-card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+@media(max-width:600px){
+  .forum-thread-item{flex-direction:column;align-items:stretch;gap:8px;padding:12px 4px}
+  .forum-thread-actions{justify-content:flex-end}
+}
+
+/* Comentários estilo rede social */
+.social-comment{padding:12px 0;border-bottom:1px solid var(--line)}
+.social-comment:last-child{border-bottom:0}
+.social-comment-row{display:flex;align-items:flex-start;gap:10px;position:relative}
+.social-avatar{width:34px;height:34px;border-radius:50%;object-fit:cover;flex-shrink:0;border:1px solid var(--line)}
+.social-avatar.sm{width:26px;height:26px}
+.social-body{flex:1;min-width:0}
+.social-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.social-meta{display:flex;align-items:center;gap:6px;flex-wrap:wrap;min-width:0}
+.social-text{margin-top:4px;font-size:13.5px;line-height:1.45;white-space:pre-line;overflow-wrap:anywhere}
+.social-mention{color:var(--pink);font-weight:700}
+.social-actions{display:flex;align-items:center;gap:10px;margin-top:6px;flex-wrap:wrap}
+.social-act-btn{border:0;background:transparent;color:var(--muted);padding:2px 4px;border-radius:8px;display:inline-flex;align-items:center;gap:4px;font-size:12px;font-weight:700}
+.social-act-btn:hover{background:var(--panel2);color:var(--ink)}
+.social-act-btn.active-like{color:var(--green)}
+.social-act-btn.active-dislike{color:var(--red)}
+.social-more-wrap{position:relative;flex-shrink:0}
+.social-dots-btn{border:0;background:transparent;color:var(--muted);width:26px;height:26px;border-radius:999px;display:inline-flex;align-items:center;justify-content:center;font-weight:800;font-size:16px;line-height:1}
+.social-dots-btn:hover{background:var(--panel2);color:var(--ink)}
+.social-menu{position:absolute;top:100%;right:0;min-width:128px;background:var(--panel);border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow);padding:4px;z-index:40}
+.social-menu button{width:100%;border:0;background:transparent;color:var(--ink);padding:7px 10px;border-radius:8px;display:flex;align-items:center;gap:7px;font-size:12.5px;font-weight:700;text-align:left}
+.social-menu button:hover{background:var(--panel2);color:var(--pink)}
+.social-menu button.danger{color:var(--red)}
+.social-menu button.danger:hover{background:var(--red-soft)}
+.social-toggle-btn{border:0;background:transparent;color:var(--pink);padding:4px 0 0;font-size:12px;font-weight:800;display:inline-flex;align-items:center;gap:5px}
+.social-toggle-btn:hover{text-decoration:underline}
+.social-replies{margin-top:8px;padding-left:12px;border-left:1.5px solid var(--line)}
+.social-reply-item{padding:8px 0;border-bottom:1px solid rgba(125,116,140,0.14)}
+.social-reply-item:last-child{border-bottom:0}
 .pager-bar{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;margin-top:14px}
 
 /* BBCode */
@@ -476,6 +512,8 @@ const ICONS = {
   stamp:'<svg class="ico" viewBox="0 0 24 24"><path d="M5 20h14M12 4a3 3 0 0 1 3 3c0 2-1.5 3-1.5 5h-3C10.5 10 9 9 9 7a3 3 0 0 1 3-3z"/><rect x="5" y="13" width="14" height="4" rx="1"/></svg>',
   book:'<svg class="ico" viewBox="0 0 24 24"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2V5z"/><path d="M6 19h13"/></svg>',
   chat:'<svg class="ico" viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>',
+  replyBubble:'<svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>',
+  dots:'<svg class="ico ico-sm" viewBox="0 0 24 24"><circle cx="12" cy="5" r="1.6" fill="currentColor"/><circle cx="12" cy="12" r="1.6" fill="currentColor"/><circle cx="12" cy="19" r="1.6" fill="currentColor"/></svg>',
   up:'<svg class="ico" viewBox="0 0 24 24"><path d="M12 19V5M5 12l7-7 7 7"/></svg>',
   down:'<svg class="ico" viewBox="0 0 24 24"><path d="M12 5v14M5 12l7 7 7-7"/></svg>',
   warn:'<svg class="ico" viewBox="0 0 24 24"><path d="M12 3L2.5 20h19L12 3z"/><path d="M12 9v5M12 17h.01"/></svg>',
@@ -537,6 +575,8 @@ let siTab = sessionStorage.getItem('archiva-si-tab') || 'Promoção';
 let handoutCategory = sessionStorage.getItem('archiva-handout-cat') || 'Todas';
 let handoutSearch = '';
 let forumTopicPage = 1, forumCommentPage = 1, forumCategoryFilter = 'Todas';
+let expandedRoots = new Set();
+let openCommentMenuId = null;
 let reqMenuOpen = false;
 let searchModes = { top: null, home: null };
 let viewingUser = sessionStorage.getItem('archiva-view-user') || null;
@@ -569,6 +609,7 @@ const rankOf = u => {
 const roleLabelFromRank = r => ['Membro','Setor de Inteligência','Moderador','Administrador','Fundador'][r] || 'Membro';
 const isFounder01 = u => u && (u.id===FOUNDER_UID || (u.role==='founder' && (u.founderTag==='01' || (u.nick||'').toLowerCase()==='thiago')));
 const displayNick = u => !u ? '' : (rankOf(u)===4 ? `${u.nick||'Thiago'} [${u.founderTag||'01'}]` : u.nick);
+const plainNick = u => !u ? '' : String(u.nick || displayNick(u) || '').replace(/\s*\[\d+\]\s*$/,'').trim();
 const nowStr = () => { const d=new Date(),p=n=>String(n).padStart(2,'0'); return `${p(d.getDate())}/${p(d.getMonth()+1)}/${d.getFullYear()} ${p(d.getHours())}:${p(d.getMinutes())}`; };
 const fmtDate = ts => { if(!ts) return nowStr(); const d=ts.toDate?ts.toDate():new Date(ts); if(isNaN(d)) return nowStr(); const p=n=>String(n).padStart(2,'0'); return `${p(d.getDate())}/${p(d.getMonth()+1)}/${d.getFullYear()} ${p(d.getHours())}:${p(d.getMinutes())}`; };
 const fmtBirthDate = v => { const m = String(v||'').match(/^(\d{4})-(\d{2})-(\d{2})$/); return m ? `${m[3]}/${m[2]}/${m[1]}` : String(v||''); };
@@ -1175,6 +1216,7 @@ function bindGlobalNickLinks(){
 
 function go(page, { syncHash = true } = {}){
   closeUserDropdown();
+  openCommentMenuId = null;
   if(page !== currentPage) previousPage = currentPage;
   currentPage = page;
   if(syncHash){
@@ -1514,16 +1556,16 @@ function renderForumTopicPage(m, topic){
         const cCount = allForumComments.filter(c=>c.threadId===th.id).length;
         return `${idx>0?'<hr class="forum-thread-sep">':''}
         <div class="forum-thread-item" data-th-open="${th.id}">
-          <div style="min-width:0;flex:1">
-            <div style="font-weight:800;font-size:15.5px">${safe(th.title)}</div>
-            <div class="row small muted" style="margin-top:5px">
+          <div class="forum-thread-main">
+            <div class="forum-thread-title">${safe(th.title)}</div>
+            <div class="forum-thread-meta">
               ${nickChipHTML(th.author||'—')}
               <span class="pill">${safe(th.authorRole||'Membro')}</span>
               <span>• ${fmtDate(th.createdAt)}</span>
               <span>• ${cCount} comentário(s)</span>
             </div>
           </div>
-          <div class="row" onclick="event.stopPropagation()">
+          <div class="forum-thread-actions" onclick="event.stopPropagation()">
             ${canModForum(th)?`<button type="button" class="icon-btn" data-th-edit="${th.id}" title="Editar">${ICONS.edit}</button><button type="button" class="icon-btn" data-th-del="${th.id}" title="Apagar">${ICONS.trash}</button>`:''}
             <button type="button" class="btn alt sm" data-th-open="${th.id}">Ler →</button>
           </div>
@@ -1548,6 +1590,56 @@ function renderForumTopicPage(m, topic){
   });
 }
 
+function getCommentAvatar(c){
+  const u = allUsers.find(x=>x.id===c.authorId) || findUserByNick(c.author);
+  return c.authorImg || u?.profileImage || 'Backprofile.jpg';
+}
+
+function formatCommentTextHTML(c){
+  const raw = String(c.text || '');
+  const mentionNick = String(c.replyToNick || '').trim();
+  if(mentionNick){
+    const prefix = `@${mentionNick}`;
+    if(raw.toLowerCase().startsWith(prefix.toLowerCase())){
+      const rest = raw.slice(prefix.length);
+      const targetUser = findUserByNick(mentionNick);
+      const mentionEl = targetUser
+        ? `<button type="button" class="social-mention" style="border:0;background:transparent;padding:0" data-open-user="${targetUser.id}">${safe(prefix)}</button>`
+        : `<span class="social-mention">${safe(prefix)}</span>`;
+      return `${mentionEl}${safe(rest)}`;
+    }
+  }
+  return safe(raw);
+}
+
+function collectDescendantReplies(rootId, allThreadComments){
+  const childrenMap = new Map();
+  allThreadComments.forEach(c=>{
+    if(!c.parentId) return;
+    if(!childrenMap.has(c.parentId)) childrenMap.set(c.parentId, []);
+    childrenMap.get(c.parentId).push(c);
+  });
+  const out = [];
+  const walk = parentId => {
+    const kids = childrenMap.get(parentId) || [];
+    kids.forEach(k=>{ out.push(k); walk(k.id); });
+  };
+  walk(rootId);
+  return out;
+}
+
+function renderCommentMenuHTML(c){
+  if(!canModForum(c)) return '';
+  const isOpen = openCommentMenuId === c.id;
+  return `<div class="social-more-wrap" onclick="event.stopPropagation()">
+    <button type="button" class="social-dots-btn" data-c-menu="${c.id}" title="Mais opções" aria-label="Mais opções">${ICONS.dots}</button>
+    <div class="social-menu ${isOpen?'':'hide'}">
+      <button type="button" data-c-edit="${c.id}">${ICONS.edit} Editar</button>
+      <button type="button" class="danger" data-c-del="${c.id}">${ICONS.trash} Apagar</button>
+    </div>
+  </div>`;
+}
+
 function renderForumThreadPage(m, th){
   const topic = allForumTopics.find(t=>t.id===th.topicId);
   const bannerSrc = (topic?.bannerImage||'').trim() || 'Backbanner.jpg';
@@ -1557,11 +1649,12 @@ function renderForumThreadPage(m, th){
   const likes = Array.isArray(th.likes)?th.likes:[], dislikes = Array.isArray(th.dislikes)?th.dislikes:[];
   const iLiked = likes.includes(me.id), iDisliked = dislikes.includes(me.id);
 
-  const threadComments = allForumComments.filter(c=>c.threadId===th.id && !c.parentId);
+  const threadAllComments = allForumComments.filter(c=>c.threadId===th.id);
+  const rootComments = threadAllComments.filter(c=>!c.parentId);
   const perPage = 10;
-  const totalPages = Math.max(1, Math.ceil(threadComments.length / perPage));
+  const totalPages = Math.max(1, Math.ceil(rootComments.length / perPage));
   if(forumCommentPage > totalPages) forumCommentPage = totalPages;
-  const pageComments = threadComments.slice((forumCommentPage-1)*perPage, forumCommentPage*perPage);
+  const pageComments = rootComments.slice((forumCommentPage-1)*perPage, forumCommentPage*perPage);
 
   m.innerHTML=`
     <div class="back-bar between">
@@ -1603,7 +1696,7 @@ function renderForumThreadPage(m, th){
     </article>
 
     <section class="card">
-      <h3 style="margin:0 0 12px;font-family:'Space Grotesk'">Comentários (${threadComments.length})</h3>
+      <h3 style="margin:0 0 12px;font-family:'Space Grotesk'">Comentários (${rootComments.length})</h3>
       <div class="field">
         <textarea id="newCommentInput" style="min-height:76px" placeholder="Escreva um comentário..."></textarea>
         <div class="row" style="justify-content:flex-end;margin-top:8px"><button type="button" class="btn sm" id="btnSendComment">${ICONS.send} Comentar</button></div>
@@ -1611,40 +1704,58 @@ function renderForumThreadPage(m, th){
 
       ${pageComments.length ? pageComments.map(c=>{
         const cLikes = Array.isArray(c.likes)?c.likes:[], cDislikes = Array.isArray(c.dislikes)?c.dislikes:[];
-        const replies = allForumComments.filter(r=>r.parentId===c.id);
-        return `<div class="comment-card">
-          <div class="between">
-            <div class="row">${nickChipHTML(c.author||'—')}<span class="pill">${safe(c.authorRole||'Membro')}</span><span class="small muted">${fmtDate(c.createdAt)}</span></div>
-            ${canModForum(c)?`<div class="row"><button type="button" class="icon-btn" data-c-edit="${c.id}" title="Editar">${ICONS.edit}</button><button type="button" class="icon-btn" data-c-del="${c.id}" title="Apagar">${ICONS.trash}</button></div>`:''}
-          </div>
-          <div style="margin-top:8px;font-size:13.5px;white-space:pre-line;overflow-wrap:anywhere">${safe(c.text||'')}</div>
-          <div class="row" style="margin-top:8px">
-            <button type="button" class="btn alt sm ${cLikes.includes(me.id)?'green':''}" data-c-like="${c.id}">${ICONS.thumbUp} ${cLikes.length}</button>
-            <button type="button" class="btn alt sm ${cDislikes.includes(me.id)?'red':''}" data-c-dislike="${c.id}">${ICONS.thumbDown} ${cDislikes.length}</button>
-            <button type="button" class="btn alt sm" data-c-reply-toggle="${c.id}">Responder</button>
-          </div>
-          <div id="replyBox_${c.id}" class="hide" style="margin-top:8px">
-            <input class="input" id="replyInput_${c.id}" placeholder="Escreva sua resposta...">
-            <div class="row" style="justify-content:flex-end;margin-top:6px"><button type="button" class="btn sm" data-c-reply-send="${c.id}">Enviar resposta</button></div>
-          </div>
-          ${replies.length ? `<div class="comment-replies">${replies.map(r=>{
-            const rLikes = Array.isArray(r.likes)?r.likes:[], rDislikes = Array.isArray(r.dislikes)?r.dislikes:[];
-            return `<div class="reply-card">
-              <div class="between">
-                <div class="row">${nickChipHTML(r.author||'—')}<span class="pill">${safe(r.authorRole||'Membro')}</span><span class="small muted">${fmtDate(r.createdAt)}</span></div>
-                ${canModForum(r)?`<div class="row"><button type="button" class="icon-btn" data-c-edit="${r.id}" title="Editar">${ICONS.edit}</button><button type="button" class="icon-btn" data-c-del="${r.id}" title="Apagar">${ICONS.trash}</button></div>`:''}
+        const replies = collectDescendantReplies(c.id, threadAllComments);
+        const isExpanded = expandedRoots.has(c.id);
+        return `<div class="social-comment">
+          <div class="social-comment-row">
+            <img src="${safe(getCommentAvatar(c))}" class="social-avatar" alt="" onerror="this.onerror=null;this.src='Backprofile.jpg'">
+            <div class="social-body">
+              <div class="social-head">
+                <div class="social-meta">${nickChipHTML(c.author||'—')}<span class="pill">${safe(c.authorRole||'Membro')}</span><span class="small muted">${fmtDate(c.createdAt)}</span></div>
+                ${renderCommentMenuHTML(c)}
               </div>
-              <div style="margin-top:6px;font-size:13px;white-space:pre-line;overflow-wrap:anywhere">${safe(r.text||'')}</div>
-              <div class="row" style="margin-top:6px">
-                <button type="button" class="btn alt sm ${rLikes.includes(me.id)?'green':''}" data-c-like="${r.id}">${ICONS.thumbUp} ${rLikes.length}</button>
-                <button type="button" class="btn alt sm ${rDislikes.includes(me.id)?'red':''}" data-c-dislike="${r.id}">${ICONS.thumbDown} ${rDislikes.length}</button>
+              <div class="social-text">${formatCommentTextHTML(c)}</div>
+              <div class="social-actions">
+                <button type="button" class="social-act-btn ${cLikes.includes(me.id)?'active-like':''}" data-c-like="${c.id}">${ICONS.thumbUp} ${cLikes.length}</button>
+                <button type="button" class="social-act-btn ${cDislikes.includes(me.id)?'active-dislike':''}" data-c-dislike="${c.id}">${ICONS.thumbDown} ${cDislikes.length}</button>
+                <button type="button" class="social-act-btn" data-c-reply-toggle="${c.id}" data-reply-nick="${safe(plainNick(findUserByNick(c.author)||{nick:c.author}))}" title="Responder">${ICONS.replyBubble}</button>
               </div>
-            </div>`;
-          }).join('')}</div>` : ''}
+              <div id="replyBox_${c.id}" class="hide" style="margin-top:8px">
+                <input class="input" id="replyInput_${c.id}" placeholder="Escreva sua resposta...">
+                <div class="row" style="justify-content:flex-end;margin-top:6px"><button type="button" class="btn sm" data-c-reply-send="${c.id}" data-reply-nick="${safe(plainNick(findUserByNick(c.author)||{nick:c.author}))}">Enviar resposta</button></div>
+              </div>
+              ${replies.length ? `<button type="button" class="social-toggle-btn" data-toggle-replies="${c.id}">${isExpanded ? `Ocultar (${replies.length}) respostas` : `Mostrar (${replies.length}) respostas`}</button>` : ''}
+              ${replies.length && isExpanded ? `<div class="social-replies">${replies.map(r=>{
+                const rLikes = Array.isArray(r.likes)?r.likes:[], rDislikes = Array.isArray(r.dislikes)?r.dislikes:[];
+                const rNick = plainNick(findUserByNick(r.author)||{nick:r.author});
+                return `<div class="social-reply-item">
+                  <div class="social-comment-row">
+                    <img src="${safe(getCommentAvatar(r))}" class="social-avatar sm" alt="" onerror="this.onerror=null;this.src='Backprofile.jpg'">
+                    <div class="social-body">
+                      <div class="social-head">
+                        <div class="social-meta">${nickChipHTML(r.author||'—')}<span class="pill">${safe(r.authorRole||'Membro')}</span><span class="small muted">${fmtDate(r.createdAt)}</span></div>
+                        ${renderCommentMenuHTML(r)}
+                      </div>
+                      <div class="social-text">${formatCommentTextHTML(r)}</div>
+                      <div class="social-actions">
+                        <button type="button" class="social-act-btn ${rLikes.includes(me.id)?'active-like':''}" data-c-like="${r.id}">${ICONS.thumbUp} ${rLikes.length}</button>
+                        <button type="button" class="social-act-btn ${rDislikes.includes(me.id)?'active-dislike':''}" data-c-dislike="${r.id}">${ICONS.thumbDown} ${rDislikes.length}</button>
+                        <button type="button" class="social-act-btn" data-c-reply-toggle="${r.id}" data-root-id="${c.id}" data-reply-nick="${safe(rNick)}" title="Responder">${ICONS.replyBubble}</button>
+                      </div>
+                      <div id="replyBox_${r.id}" class="hide" style="margin-top:8px">
+                        <input class="input" id="replyInput_${r.id}" placeholder="Escreva sua resposta...">
+                        <div class="row" style="justify-content:flex-end;margin-top:6px"><button type="button" class="btn sm" data-c-reply-send="${r.id}" data-root-id="${c.id}" data-reply-nick="${safe(rNick)}">Enviar resposta</button></div>
+                      </div>
+                    </div>
+                  </div>
+                </div>`;
+              }).join('')}</div>` : ''}
+            </div>
+          </div>
         </div>`;
       }).join('') : '<div class="muted small">Nenhum comentário ainda.</div>'}
 
-      ${pagerHTML(forumCommentPage, threadComments.length, perPage, 'fcpage')}
+      ${pagerHTML(forumCommentPage, rootComments.length, perPage, 'fcpage')}
     </section>
     ${footerHTML()}`;
 
@@ -1672,23 +1783,55 @@ function renderForumThreadPage(m, th){
       threadId: th.id, parentId: null, text,
       likes: [], dislikes: [],
       author: displayNick(me), authorId: me.id, authorRole: roleLabelFromRank(rankOf(me)),
+      authorImg: me.profileImage || 'Backprofile.jpg',
       createdAt: serverTimestamp()
     });
     toast('Comentário publicado!');
     await refreshAll(); render();
   };
 
-  m.querySelectorAll('[data-c-reply-toggle]').forEach(b=>b.onclick=()=>$('replyBox_'+b.dataset.cReplyToggle).classList.toggle('hide'));
+  m.querySelectorAll('[data-toggle-replies]').forEach(b=>b.onclick=()=>{
+    const rid = b.dataset.toggleReplies;
+    if(expandedRoots.has(rid)) expandedRoots.delete(rid); else expandedRoots.add(rid);
+    render();
+  });
+
+  m.querySelectorAll('[data-c-menu]').forEach(b=>b.onclick=e=>{
+    e.stopPropagation();
+    const id = b.dataset.cMenu;
+    openCommentMenuId = openCommentMenuId === id ? null : id;
+    render();
+  });
+
+  m.querySelectorAll('[data-c-reply-toggle]').forEach(b=>b.onclick=()=>{
+    const id = b.dataset.cReplyToggle;
+    const box = $('replyBox_'+id);
+    box.classList.toggle('hide');
+    if(!box.classList.contains('hide')){
+      const inp = $('replyInput_'+id);
+      const nick = b.dataset.replyNick || '';
+      if(nick && !inp.value.trim()) inp.value = `@${nick} `;
+      inp.focus();
+    }
+  });
+
   m.querySelectorAll('[data-c-reply-send]').forEach(b=>b.onclick=async()=>{
     const pid = b.dataset.cReplySend;
-    const text = ($('replyInput_'+pid)?.value||'').trim();
+    const rootId = b.dataset.rootId || pid;
+    const nick = b.dataset.replyNick || '';
+    let text = ($('replyInput_'+pid)?.value||'').trim();
     if(!text) return toast('Escreva uma resposta.');
+    if(nick && !text.toLowerCase().startsWith(`@${nick.toLowerCase()}`)){
+      text = `@${nick} ${text}`;
+    }
     await addDoc(collection(db,'forum_comments'), {
-      threadId: th.id, parentId: pid, text,
+      threadId: th.id, parentId: pid, replyToNick: nick, text,
       likes: [], dislikes: [],
       author: displayNick(me), authorId: me.id, authorRole: roleLabelFromRank(rankOf(me)),
+      authorImg: me.profileImage || 'Backprofile.jpg',
       createdAt: serverTimestamp()
     });
+    expandedRoots.add(rootId);
     toast('Resposta enviada!');
     await refreshAll(); render();
   });
@@ -1710,6 +1853,7 @@ function renderForumThreadPage(m, th){
     await refreshAll(); render();
   });
   m.querySelectorAll('[data-c-edit]').forEach(b=>b.onclick=()=>{
+    openCommentMenuId = null;
     const c = allForumComments.find(x=>x.id===b.dataset.cEdit);
     if(!c || !canModForum(c)) return;
     $('modalRoot').innerHTML=`<div class="modal-back"><div class="modal"><h3>Editar comentário</h3><textarea id="edCTxt">${safe(c.text||'')}</textarea><div class="row" style="justify-content:flex-end;margin-top:10px"><button class="btn alt" id="edCC">Cancelar</button><button class="btn" id="edCS">Salvar</button></div></div></div>`;
@@ -1717,6 +1861,7 @@ function renderForumThreadPage(m, th){
     $('edCS').onclick=async()=>{ const txt=$('edCTxt').value.trim(); if(!txt) return; await updateDoc(doc(db,'forum_comments',c.id),{text:txt,updatedAt:serverTimestamp()}); $('modalRoot').innerHTML=''; toast('Comentário atualizado!'); await refreshAll(); render(); };
   });
   m.querySelectorAll('[data-c-del]').forEach(b=>b.onclick=()=>{
+    openCommentMenuId = null;
     const c = allForumComments.find(x=>x.id===b.dataset.cDel);
     if(!c || !canModForum(c)) return;
     confirmModal('Apagar comentário','Deseja apagar este comentário?',async()=>{
@@ -1726,6 +1871,7 @@ function renderForumThreadPage(m, th){
     },'Apagar',true);
   });
   m.querySelectorAll('[data-fcpage]').forEach(b=>b.onclick=()=>{ forumCommentPage = Number(b.dataset.fcpage); render(); });
+  bindGlobalNickLinks();
 }
 
 async function moveHandoutOrder(handoutId, delta){
@@ -2240,6 +2386,10 @@ document.addEventListener('click',e=>{
   const hs=$('homeSearchDrop');
   if(hs && !e.target.closest('#homeSearchBox')) hs.classList.add('hide');
   if(!e.target.closest('#userMenuWrap')) closeUserDropdown();
+  if(openCommentMenuId && !e.target.closest('.social-more-wrap')){
+    openCommentMenuId = null;
+    if(currentPage === 'forumThread') render();
+  }
 });
 
 onAuthStateChanged(auth,async u=>{
