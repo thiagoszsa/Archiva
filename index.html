@@ -51,6 +51,7 @@ button.nick-chip:hover{background:var(--pink);color:#fff;border-color:var(--pink
 .auth-eye{position:absolute;right:12px;border:0;background:transparent;color:var(--muted);display:inline-flex;align-items:center;justify-content:center;padding:4px;line-height:0}
 .auth-actions{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:18px;flex-wrap:wrap}
 .auth-btn{border:0;background:linear-gradient(135deg,#6d28d9,#9333ea);color:#fff;font-weight:800;padding:11px 28px;border-radius:999px;font-size:14px;box-shadow:0 8px 18px rgba(109,40,217,0.3)}
+.auth-btn:disabled{opacity:.6;cursor:not-allowed}
 .auth-link{border:0;background:transparent;color:var(--ink);text-decoration:underline;font-weight:600;font-size:14px}
 .auth-foot{max-width:380px;margin:18px auto 0;font-size:13px;color:var(--muted);font-weight:600;line-height:1.45}
 .auth-msg{margin-top:12px;font-size:13px;font-weight:700;text-align:center;word-break:break-word}
@@ -450,10 +451,27 @@ const ROLE_ORDER = { member:0, si:1, moderator:2, admin:3, founder:4 };
 const REQ_TYPES = ['Cadastro','Histórico','Promoção','Advertência','Rebaixamento','Banimento'];
 const REQ_ICONS = { Cadastro:ICONS.stamp, Histórico:ICONS.book, Promoção:ICONS.up, Advertência:ICONS.warn, Rebaixamento:ICONS.down, Banimento:ICONS.ban };
 
-let authUser = null, me = null;
+const ROUTE_TO_PAGE = {
+  '/home':'home',
+  '/perfil':'myprofile',
+  '/configuracoes':'userSettings',
+  '/requerimentos':'req',
+  '/painel-si':'si',
+  '/admin':'admin'
+};
+const PAGE_TO_ROUTE = {
+  home:'#/home',
+  myprofile:'#/perfil',
+  userSettings:'#/configuracoes',
+  req:'#/requerimentos',
+  si:'#/painel-si',
+  admin:'#/admin'
+};
+
+let authUser = null, me = null, registeringNow = false;
 let allUsers = [], allFigures = [], allRequests = [], allAnnouncements = [];
-let currentPage = sessionStorage.getItem('archiva-page') || 'home';
-let previousPage = sessionStorage.getItem('archiva-prev-page') || 'home';
+let currentPage = 'home';
+let previousPage = 'home';
 let currentReqType = sessionStorage.getItem('archiva-req-type') || 'Cadastro';
 let siTab = sessionStorage.getItem('archiva-si-tab') || 'Promoção';
 let reqMenuOpen = false;
@@ -491,6 +509,37 @@ const fmtBirthDate = v => {
 };
 const heroDateStr = () => { const dias=['DOM','SEG','TER','QUA','QUI','SEX','SÁB'], meses=['Jan','Fev','Mar','Abr','Mai','Jun','Jul','Ago','Set','Out','Nov','Dez'], d=new Date(), p=n=>String(n).padStart(2,'0'); return `${dias[d.getDay()]}, ${p(d.getDate())} ${meses[d.getMonth()]} ${d.getFullYear()} • ${p(d.getHours())}:${p(d.getMinutes())}`; };
 const fmtActiveTime = mins => { mins=Number(mins||0); return mins<60 ? `${Math.max(1,Math.round(mins))}min` : `${(mins/60).toFixed(1)}h`; };
+
+function parseHashRoute(){
+  const raw = (location.hash || '#/home').replace(/^#/, '');
+  const parts = raw.split('/').filter(Boolean);
+  if(!parts.length) return { page:'home' };
+  const head = '/' + parts[0].toLowerCase();
+  if(head === '/usuario' && parts[1]){
+    viewingUser = decodeURIComponent(parts[1]);
+    sessionStorage.setItem('archiva-view-user', viewingUser);
+    return { page:'user' };
+  }
+  if(head === '/figura' && parts[1]){
+    viewingFigure = decodeURIComponent(parts[1]);
+    sessionStorage.setItem('archiva-view-fig', viewingFigure);
+    return { page:'figure' };
+  }
+  if(head === '/requerimentos' && parts[1]){
+    const match = REQ_TYPES.find(t=>t.toLowerCase()===decodeURIComponent(parts[1]).toLowerCase());
+    if(match){ currentReqType = match; sessionStorage.setItem('archiva-req-type', currentReqType); }
+    return { page:'req' };
+  }
+  const page = ROUTE_TO_PAGE[head] || 'home';
+  return { page };
+}
+
+function pageToHash(page){
+  if(page === 'user' && viewingUser) return `#/usuario/${encodeURIComponent(viewingUser)}`;
+  if(page === 'figure' && viewingFigure) return `#/figura/${encodeURIComponent(viewingFigure)}`;
+  if(page === 'req') return `#/requerimentos/${encodeURIComponent(currentReqType.toLowerCase())}`;
+  return PAGE_TO_ROUTE[page] || '#/home';
+}
 
 function findUserByNick(nick){
   if(!nick) return null;
@@ -663,7 +712,17 @@ async function handleRegister(){
   if(/\s/.test(nick) || nick.includes('@')) return setAuthMsg('regMsg','O nick não pode conter espaços ou @.');
   if(pass !== pass2) return setAuthMsg('regMsg','As senhas não coincidem.');
   if(pass.length < 6) return setAuthMsg('regMsg','A senha deve ter pelo menos 6 caracteres.');
+
+  const btn = $('btnRegister');
+  btn.disabled = true;
+  registeringNow = true;
   try{
+    await refreshAll().catch(()=>{});
+    const existsInProfiles = allUsers.some(u=>(u.nick||'').toLowerCase()===nick.toLowerCase());
+    if(existsInProfiles){
+      setAuthMsg('regMsg','Este nick já está em uso!','err');
+      return;
+    }
     const email = `${nick.toLowerCase()}@archiva.app`;
     const cred = await createUserWithEmailAndPassword(auth, email, pass);
     await setDoc(doc(db,'profiles',cred.user.uid),{
@@ -675,10 +734,17 @@ async function handleRegister(){
       lastSeen:Date.now(), currentPage:'login', notifications:[]
     });
     await signOut(auth);
-    setAuthMsg('regMsg','Cadastro enviado! Aguarde aprovação no Painel do Admin.','ok');
+    setAuthMsg('regMsg','Conta cadastrada! Aguardando a aprovação de um administrador.','ok');
     $('regNick').value=''; $('regPass').value=''; $('regPass2').value='';
   }catch(e){
-    setAuthMsg('regMsg','Erro no cadastro: '+e.message);
+    if(e?.code === 'auth/email-already-in-use'){
+      setAuthMsg('regMsg','Este nick já está em uso!','err');
+    }else{
+      setAuthMsg('regMsg','Erro no cadastro: '+e.message,'err');
+    }
+  }finally{
+    registeringNow = false;
+    btn.disabled = false;
   }
 }
 
@@ -823,14 +889,19 @@ function bindGlobalNickLinks(){
   });
 }
 
-function go(page){
+function go(page, { syncHash = true } = {}){
   closeUserDropdown();
   if(page !== currentPage){
     previousPage = currentPage;
-    sessionStorage.setItem('archiva-prev-page', previousPage);
   }
   currentPage = page;
-  sessionStorage.setItem('archiva-page', currentPage);
+  if(syncHash){
+    const targetHash = pageToHash(page);
+    if(location.hash !== targetHash){
+      location.hash = targetHash;
+      return;
+    }
+  }
   $('bnavHome').classList.toggle('on',page==='home');
   $('bnavProfile').classList.toggle('on',page==='myprofile');
   if(me) updateDoc(doc(db,'profiles',me.id),{currentPage:page,lastSeen:Date.now()}).catch(()=>{});
@@ -850,10 +921,8 @@ function render(){
   else if(currentPage==='si') renderSIPanel(m);
   else if(currentPage==='admin') renderAdminPanel(m);
   if($('btnGoBack')) $('btnGoBack').onclick = () => {
-    const target = ['userSettings','figureSettings'].includes(currentPage)
-      ? (currentPage==='userSettings'?'myprofile':'figure')
-      : (['home','myprofile','user','figure'].includes(previousPage)?'home':previousPage);
-    go(target);
+    if(history.length > 1) history.back();
+    else go('home');
   };
   bindGlobalNickLinks();
 }
@@ -1243,6 +1312,12 @@ $('goLogin').onclick=()=>{ $('registerCard').classList.add('hide'); $('loginCard
 $('btnLogin').onclick=handleLogin; $('btnRegister').onclick=handleRegister;
 $('notifBtn').onclick=openNotificationsModal;
 
+window.addEventListener('hashchange',()=>{
+  if(!me) return;
+  const route = parseHashRoute();
+  go(route.page, { syncHash:false });
+});
+
 bindSearch('top',$('topSearchInput'),$('topSearchDrop'),$('searchChipSlot'),true);
 document.addEventListener('click',e=>{
   if(!e.target.closest('#topSearchBox')) $('topSearchDrop').classList.add('hide');
@@ -1253,6 +1328,7 @@ document.addEventListener('click',e=>{
 
 onAuthStateChanged(auth,async u=>{
   authUser=u;
+  if(registeringNow) return;
   if(!u){ $('app').classList.add('hide'); $('authView').classList.remove('hide'); return; }
   try{
     const snap=await getDoc(doc(db,'profiles',u.uid));
@@ -1266,11 +1342,13 @@ onAuthStateChanged(auth,async u=>{
     seenNotifCount=(me.notifications||[]).length;
     if(u.uid!==FOUNDER_UID&&(me.approved!==true||me.status==='banned')){
       await signOut(auth);
-      setAuthMsg('authMsg',me.status==='banned'?'Conta banida.':'Conta aguardando aprovação no Painel do Admin.');
+      setAuthMsg('authMsg',me.status==='banned'?'Conta banida.':'Conta cadastrada! Aguardando a aprovação de um administrador.','ok');
       return;
     }
     $('authView').classList.add('hide'); $('app').classList.remove('hide');
-    updateHeaderUser(); await refreshAll(); go(currentPage || 'home');
+    updateHeaderUser(); await refreshAll();
+    const initial = parseHashRoute();
+    go(initial.page || 'home', { syncHash: !location.hash });
     clearInterval(activeTimer);
     activeTimer=setInterval(async()=>{ if(!me) return; const mins=(me.activeMinutes||0)+1; me.activeMinutes=mins; me.lastSeen=Date.now(); await updateDoc(doc(db,'profiles',me.id),{activeMinutes:mins,lastSeen:Date.now(),currentPage}).catch(()=>{}); await refreshAll().catch(()=>{}); },60000);
   }catch(e){
