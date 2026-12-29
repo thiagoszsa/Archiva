@@ -205,7 +205,7 @@ main{max-width:1180px;margin:0 auto;padding:20px 18px 96px}
 .social-level-fill{height:100%;border-radius:999px;background:linear-gradient(90deg,var(--pink),var(--violet));transition:width .25s ease}
 .social-share-box{margin-top:8px;padding:11px 12px;border-radius:14px;background:var(--panel2);border:1px dashed var(--line)}
 .social-share-label{font-size:11.5px;font-weight:800;color:var(--pink);margin-bottom:6px;display:flex;align-items:center;gap:5px}
-.user-level-badge{display:inline-flex;align-items:center;gap:3px;font-size:10px;font-weight:900;line-height:1;padding:3px 6px;border-radius:999px;vertical-align:middle;white-space:nowrap;margin-left:3px}.lvl-gray{background:#e5e7eb;color:#4b5563}.lvl-yellow{background:#fef3c7;color:#92400e}.lvl-green{background:#dcfce7;color:#166534}.lvl-blue{background:#dbeafe;color:#1e40af}.lvl-god{color:#fff;background:linear-gradient(90deg,#ff315a,#ff9f1c,#e8e52c,#22c55e,#2799ff,#a855f7,#ff315a);background-size:300% 100%;animation:godRGB 3s linear infinite}@keyframes godRGB{to{background-position:300% 0}}.nick-link{max-width:100%;white-space:normal;overflow-wrap:anywhere;line-height:1.35}.social-composer-tools{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}.social-poll-box{margin-top:10px;padding:12px;border:1px solid var(--line);border-radius:14px;background:var(--panel2)}.social-poll-option{display:flex;align-items:center;gap:8px;width:100%;text-align:left;margin-top:7px;padding:9px 10px;border:1px solid var(--line);border-radius:10px;background:var(--panel);color:var(--ink)}.social-poll-option:disabled{opacity:.8}.relationship-chip{display:inline-flex;align-items:center;gap:5px;border:1px solid var(--line);background:var(--panel2);border-radius:999px;padding:4px 8px;font-size:11px;font-weight:800;white-space:nowrap}.social-system-post{border-color:rgba(217,54,145,.3);background:linear-gradient(135deg,var(--panel),var(--violet-soft))}
+.user-level-badge{display:inline-flex;align-items:center;gap:3px;font-size:10px;font-weight:900;line-height:1;padding:3px 6px;border-radius:999px;vertical-align:middle;white-space:nowrap;margin-left:3px}.lvl-gray{background:#e5e7eb;color:#4b5563}.lvl-yellow{background:#fef3c7;color:#92400e}.lvl-green{background:#dcfce7;color:#166534}.lvl-blue{background:#dbeafe;color:#1e40af}.lvl-god{color:#fff;background:linear-gradient(90deg,#ff315a,#ff9f1c,#e8e52c,#22c55e,#2799ff,#a855f7,#ff315a);background-size:300% 100%;animation:godRGB 3s linear infinite}@keyframes godRGB{to{background-position:300% 0}}.nick-link{max-width:100%;white-space:normal;overflow-wrap:anywhere;line-height:1.35}.social-composer-tools{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}.social-poll-box{margin-top:10px;padding:12px;border:1px solid var(--line);border-radius:14px;background:var(--panel2)}.social-poll-option{display:flex;align-items:center;gap:8px;width:100%;text-align:left;margin-top:7px;padding:9px 10px;border:1px solid var(--line);border-radius:10px;background:var(--panel);color:var(--ink)}.social-poll-option:disabled{opacity:.8}.relationship-chip{display:inline-flex;align-items:center;gap:5px;border:1px solid var(--line);background:var(--panel2);border-radius:999px;padding:4px 8px;font-size:11px;font-weight:800;white-space:nowrap}.social-system-post{border-color:rgba(217,54,145,.3);background:linear-gradient(135deg,var(--panel),var(--violet-soft))}.social-quiz-box{border-color:rgba(217,54,145,.28);background:linear-gradient(135deg,var(--panel2),var(--panel))}.quiz-question{margin-top:12px;padding-top:10px;border-top:1px solid var(--line)}.quiz-question .social-poll-option{cursor:pointer}.quiz-question .social-poll-option input{accent-color:var(--pink)}.quiz-result{margin-top:10px;padding:10px;border-radius:10px;background:var(--panel);border:1px solid var(--line)}
 
 /* Requests & SI & History */
 .banner-card{padding:12px}
@@ -1071,6 +1071,7 @@ async function pushUserNotification(targetUserId, payload){
   const existing = Array.isArray(target?.notifications) ? [...target.notifications] : [];
   const notif = {
     id: payload.id || `${Date.now()}_${Math.random().toString(36).slice(2,7)}`,
+    actorId: authUser?.uid || me?.id || null,
     text: payload.text,
     date: nowStr(),
     read: false,
@@ -1543,13 +1544,22 @@ async function handleLogin(){
   const pass = $('loginPass').value;
   setAuthMsg('authMsg','');
   if(!input || !pass) return setAuthMsg('authMsg','Preencha nick/e-mail e senha.');
+  const btn=$('btnLogin');
+  btn.disabled=true; btn.textContent='Entrando...';
   try{
-    await refreshAll().catch(()=>{});
     const email = nickToEmail(input);
     await signInWithEmailAndPassword(auth, email, pass);
   }catch(e){
-    setAuthMsg('authMsg','Falha no login: '+e.message);
-  }
+    const messages={
+      'auth/invalid-credential':'Nick/e-mail ou senha incorretos.',
+      'auth/user-not-found':'Conta não encontrada. Confira o nick ou e-mail.',
+      'auth/wrong-password':'Senha incorreta.',
+      'auth/too-many-requests':'Muitas tentativas. Aguarde um pouco e tente novamente.',
+      'auth/network-request-failed':'Falha de conexão. Verifique sua internet e tente novamente.'
+    };
+    setAuthMsg('authMsg','Falha no login: '+(messages[e.code]||e.message));
+  }finally{btn.disabled=false;btn.innerHTML='Entrar';}
+
 }
 
 async function handleRegister(){
@@ -1858,7 +1868,7 @@ function renderSocialPage(m){
       <div class="field">
         <label>Qual é a boa, ${safe(plainNick(me))}?</label>
         <textarea id="socialPostInput" style="min-height:82px" placeholder="Escreva uma postagem para o mural..."></textarea>
-        <div class="social-composer-tools"><button type="button" class="btn alt sm" id="btnAddPoll">＋ Criar enquete</button><button type="button" class="btn alt sm" id="btnSocialRelationship">♡ Solicitar vínculo</button></div><div id="socialPollComposer"></div>
+        <div class="social-composer-tools"><button type="button" class="btn alt sm" id="btnAddPoll">＋ Criar enquete</button><button type="button" class="btn alt sm" id="btnAddQuiz">✦ Criar quiz</button><button type="button" class="btn alt sm" id="btnSocialRelationship">♡ Solicitar vínculo</button></div><div id="socialPollComposer"></div><div id="socialQuizComposer"></div>
         <div class="row" style="justify-content:flex-end;margin-top:8px">
           <button class="btn sm" id="btnPublishSocial">${ICONS.send} Publicar</button>
         </div>
@@ -1883,7 +1893,8 @@ function renderSocialPage(m){
   $('btnPublishSocial').onclick = async()=>{
     const text = $('socialPostInput').value.trim();
     const poll = $('socialPollComposer')?.querySelector('[data-poll-ready]') ? window.__archivaPollDraft : null;
-    if(!text && !poll) return toast('Escreva algo ou adicione uma enquete.');
+    const quiz = $('socialQuizComposer')?.querySelector('[data-quiz-ready]') ? window.__archivaQuizDraft : null;
+    if(!text && !poll && !quiz) return toast('Escreva algo ou adicione uma enquete ou quiz.');
     try {
       const docRef = await addDoc(collection(db,'social_posts'), {
         text,
@@ -1893,6 +1904,7 @@ function renderSocialPage(m){
         dislikes: [],
         sharesCount: 0,
         ...(poll ? { poll: { question: poll.question, options: poll.options }, pollVotes: {} } : {}),
+        ...(quiz ? { quiz, quizResponses: {} } : {}),
         author: displayNick(me),
         authorId: me.id,
         authorRole: roleLabelFromRank(rankOf(me)),
@@ -1900,7 +1912,7 @@ function renderSocialPage(m){
         createdAt: serverTimestamp()
       });
       await notifyFollowers(me, `${plainNick(me)} postou no Social.`, 'social', docRef.id);
-      window.__archivaPollDraft = null;
+      window.__archivaPollDraft = null; window.__archivaQuizDraft = null;
       toast('Postagem publicada! +10 pontos.');
       await refreshAll();
       render();
@@ -1919,6 +1931,34 @@ function renderSocialPage(m){
     $('socialPollComposer').innerHTML=`<div class="social-poll-box"><div class="field"><label>Pergunta da enquete</label><input class="input" id="pollQuestion" placeholder="O que você quer perguntar?"></div><div class="field"><label>Opções (2 a 5)</label><input class="input" id="pollOpt1" placeholder="Opção 1"><input class="input" id="pollOpt2" placeholder="Opção 2" style="margin-top:6px"><input class="input" id="pollOpt3" placeholder="Opção 3 (opcional)" style="margin-top:6px"><input class="input" id="pollOpt4" placeholder="Opção 4 (opcional)" style="margin-top:6px"><input class="input" id="pollOpt5" placeholder="Opção 5 (opcional)" style="margin-top:6px"></div><div class="row"><button class="btn sm" type="button" id="pollReady">Adicionar enquete</button><button class="btn alt sm" type="button" id="pollCancel">Cancelar</button></div></div>`;
     $('pollReady').onclick=()=>{const question=$('pollQuestion').value.trim(),options=[1,2,3,4,5].map(i=>$('pollOpt'+i).value.trim()).filter(Boolean);if(!question||options.length<2||new Set(options).size!==options.length)return toast('Informe uma pergunta e pelo menos duas opções diferentes.');window.__archivaPollDraft={question,options};$('socialPollComposer').innerHTML='<div class="social-poll-box" data-poll-ready>Enquete pronta para publicação: '+safe(question)+' ('+options.length+' opções). <button class="btn alt sm" type="button" id="pollRemove">Remover</button></div>';$('pollRemove').onclick=()=>{window.__archivaPollDraft=null;$('socialPollComposer').innerHTML='';};};
     $('pollCancel').onclick=()=>{$('socialPollComposer').innerHTML='';window.__archivaPollDraft=null;};
+  };
+  $('btnAddQuiz').onclick=()=>{
+    window.__archivaQuizDraft=null;
+    let questionCount=1;
+    const renderQuizBuilder=()=>{
+      const blocks=Array.from({length:questionCount},(_,i)=>`<div class="social-poll-box" data-quiz-question="${i}"><div class="between"><b>Pergunta ${i+1}</b>${questionCount>1?`<button type="button" class="btn red sm" data-quiz-remove="${i}">Remover</button>`:''}</div><div class="field"><label>Pergunta</label><input class="input" id="quizQ_${i}" placeholder="Digite a pergunta"></div><div class="field"><label>Opções (uma por linha, 2 a 4)</label><textarea class="input" id="quizOpts_${i}" rows="4" placeholder="Primeira opção&#10;Segunda opção&#10;Terceira opção"></textarea></div><div class="field"><label>Qual é a resposta correta?</label><select class="input" id="quizCorrect_${i}"><option value="0">1ª opção</option><option value="1">2ª opção</option><option value="2">3ª opção</option><option value="3">4ª opção</option></select></div></div>`).join('');
+      $('modalRoot').innerHTML=`<div class="modal-back"><div class="modal" style="max-height:88vh;overflow:auto"><h3>✦ Criar quiz</h3><div class="field"><label>Título do quiz</label><input class="input" id="quizTitle" placeholder="Ex.: Quanto você sabe sobre animais?"></div><div class="field"><label>Descrição (opcional)</label><textarea class="input" id="quizDescription" rows="2" placeholder="Conte um pouquinho sobre o quiz..."></textarea></div><div id="quizQuestionBlocks">${blocks}</div><div class="row" style="justify-content:space-between;margin-top:10px"><button type="button" class="btn alt sm" id="quizAddQuestion" ${questionCount>=5?'disabled':''}>＋ Adicionar pergunta</button><span class="small muted">${questionCount}/5 perguntas</span></div><div class="row" style="justify-content:flex-end;margin-top:14px"><button class="btn alt" id="quizCancel">Cancelar</button><button class="btn" id="quizSave">Adicionar quiz</button></div></div></div>`;
+      $('quizCancel').onclick=()=>{$('modalRoot').innerHTML='';};
+      $('quizAddQuestion').onclick=()=>{if(questionCount<5){questionCount++;renderQuizBuilder();}};
+      $('modalRoot').querySelectorAll('[data-quiz-remove]').forEach(b=>b.onclick=()=>{if(questionCount>1){questionCount--;renderQuizBuilder();}});
+      $('quizSave').onclick=()=>{
+        const title=$('quizTitle').value.trim(),description=$('quizDescription').value.trim();
+        const questions=[];
+        for(let i=0;i<questionCount;i++){
+          const question=$('quizQ_'+i).value.trim();
+          const options=$('quizOpts_'+i).value.split('\n').map(x=>x.trim()).filter(Boolean);
+          const correctIndex=Number($('quizCorrect_'+i).value);
+          if(!question||options.length<2||options.length>4||new Set(options).size!==options.length||correctIndex>=options.length)return toast(`Confira a pergunta ${i+1}: use 2 a 4 opções diferentes e marque uma resposta válida.`);
+          questions.push({question,options,correctIndex});
+        }
+        if(!title)return toast('Dê um título ao quiz.');
+        window.__archivaQuizDraft={title,description,questions};
+        $('modalRoot').innerHTML=`<div class="modal-back"><div class="modal"><h3>Quiz pronto!</h3><p>${safe(title)}</p><p class="small muted">${questions.length} pergunta(s) • ${questions.reduce((n,q)=>n+q.options.length,0)} alternativas</p><div class="row" style="justify-content:flex-end"><button class="btn alt" id="quizEdit">Editar</button><button class="btn" id="quizConfirm">Usar no post</button></div></div></div>`;
+        $('quizEdit').onclick=renderQuizBuilder;
+        $('quizConfirm').onclick=()=>{$('modalRoot').innerHTML='';$('socialQuizComposer').innerHTML=`<div class="social-poll-box" data-quiz-ready><b>✦ ${safe(title)}</b><div class="small muted">${questions.length} pergunta(s) • pronto para publicar</div><button type="button" class="btn alt sm" id="quizRemoveDraft" style="margin-top:8px">Remover quiz</button></div>`;$('quizRemoveDraft').onclick=()=>{window.__archivaQuizDraft=null;$('socialQuizComposer').innerHTML='';};};
+      };
+    };
+    renderQuizBuilder();
   };
   $('socialSearchInput').oninput = e => {
     socialSearchNick = e.target.value;
@@ -1942,7 +1982,7 @@ async function getSharedSourcePost(share){
   return matches.length===1?matches[0]:null;
 }
 
-function respondRelationship(id,status){
+async function respondRelationship(id,status){
   const r=allUserRelationships.find(x=>x.id===id);if(!r||r.toId!==me.id||r.status!=='pending')return;
   try{await updateDoc(doc(db,'user_relationships',id),{status,respondedAt:serverTimestamp()});if(status==='accepted'){const other=allUsers.find(u=>u.id===r.fromId);const post=await addDoc(collection(db,'social_posts'),{type:'relationship',text:`Novo vínculo formado: ${displayNick(other||{nick:r.fromNick})} (${r.type}) ${displayNick(me)}.`,relationshipId:id,relationshipType:r.type,relationshipFrom:r.fromId,relationshipTo:r.toId,isShare:false,likes:[],dislikes:[],sharesCount:0,author:displayNick(me),authorId:me.id,authorRole:roleLabelFromRank(rankOf(me)),authorImg:me.profileImage||'Backprofile.jpg',createdAt:serverTimestamp()});await notifyFollowers(me,`Novo vínculo formado no Social: ${r.fromNick} (${r.type}) ${displayNick(me)}.`,'social',post.id);await pushUserNotification(r.fromId,{text:`${plainNick(me)} aceitou seu vínculo ${r.type}!` ,targetPage:'user',targetId:me.id});}else{await pushUserNotification(r.fromId,{text:`${plainNick(me)} recusou a solicitação de vínculo ${r.type}.`,targetPage:'user',targetId:me.id});}toast(status==='accepted'?'Vínculo formado!':'Solicitação recusada.');await refreshAll();render();}catch(e){toast('Não foi possível responder: '+(e.code||e.message));}
 }
@@ -1988,6 +2028,7 @@ function renderSocialPostCard(p){
     ` : `<div class="social-text">${safe(p.text||'')}</div>`}
 
     ${p.poll?`<div class="social-poll-box"><b>${safe(p.poll.question||'Enquete')}</b>${Object.entries(p.poll.options||[]).map(([i,opt])=>{const votes=p.pollVotes||{},count=Object.values(votes).filter(v=>Number(v)===Number(i)).length,total=Object.keys(votes).length,chosen=String(votes[me.id])===String(i);return `<button type="button" class="social-poll-option" data-poll-vote="${p.id}" data-poll-opt="${i}" ${votes[me.id]!==undefined?'disabled':''}><span>${chosen?'◉':'○'}</span><span style="flex:1">${safe(opt)}</span><b>${total?Math.round(count/total*100):0}%</b><span class="small muted">${count}</span></button>`;}).join('')}<div class="small muted" style="margin-top:7px">${Object.keys(p.pollVotes||{}).length} voto(s)${p.pollVotes?.[me.id]!==undefined?' • Seu voto foi registrado':''}</div></div>`:''}
+    ${p.quiz?(()=>{const qz=p.quiz,answers=(p.quizResponses||{})[me.id],done=Array.isArray(answers),score=done?qz.questions.reduce((n,q,i)=>n+(Number(answers[i])===Number(q.correctIndex)?1:0),0):0;return `<div class="social-poll-box social-quiz-box"><div class="row" style="gap:7px"><span style="font-size:20px">✦</span><b>${safe(qz.title||'Quiz')}</b></div>${qz.description?`<div class="small muted" style="margin:5px 0 10px">${safe(qz.description)}</div>`:''}${done?`<div class="quiz-result"><b>Você acertou ${score} de ${qz.questions.length}!</b><div class="small muted">Sua participação foi registrada.</div></div>${qz.questions.map((q,i)=>`<div style="margin-top:10px"><b>${i+1}. ${safe(q.question)}</b><div class="small" style="margin-top:4px">Sua resposta: ${safe(q.options[Number(answers[i])]||'—')} ${Number(answers[i])===Number(q.correctIndex)?'✓':'•'}<br>Resposta correta: <b>${safe(q.options[Number(q.correctIndex)]||'—')}</b></div></div>`).join('')}`:`<form class="social-quiz-form" data-quiz-form="${p.id}">${qz.questions.map((q,i)=>`<div class="quiz-question"><b>${i+1}. ${safe(q.question)}</b>${q.options.map((opt,j)=>`<label class="social-poll-option"><input type="radio" name="quiz_${p.id}_${i}" value="${j}"><span>${safe(opt)}</span></label>`).join('')}</div>`).join('')}<button type="button" class="btn sm" data-quiz-submit="${p.id}" style="margin-top:10px">Enviar respostas</button></form>`}<div class="small muted" style="margin-top:8px">${Object.keys(p.quizResponses||{}).length} participante(s) • ${qz.questions.length} pergunta(s)</div></div>`;})():''}
     <div class="social-actions" style="margin-top:10px">
       <button type="button" class="social-act-btn ${iLiked?'active-like':''}" data-sp-like="${p.id}">${ICONS.thumbUp} ${likes.length}</button>
       <button type="button" class="social-act-btn ${iDisliked?'active-dislike':''}" data-sp-dislike="${p.id}">${ICONS.thumbDown} ${dislikes.length}</button>
@@ -2077,6 +2118,18 @@ function bindSocialCardEvents(m){
     $('shareConfirm').onclick=async()=>{try{const caption=$('shareCaption').value.trim();const docRef=await addDoc(collection(db,'social_posts'),{text:caption,isShare:true,sharedPostId:p.id,sharedFrom:{...orig,authorId:origAuthorId||p.authorId},likes:[],dislikes:[],sharesCount:0,author:displayNick(me),authorId:me.id,authorRole:roleLabelFromRank(rankOf(me)),authorImg:me.profileImage||'Backprofile.jpg',createdAt:serverTimestamp()});await updateDoc(doc(db,'social_posts',p.id),{sharesCount:increment(1)});if(origAuthorId&&origAuthorId!==me.id)await pushUserNotification(origAuthorId,{text:`${plainNick(me)} compartilhou sua publicação.`,targetPage:'social',targetId:docRef.id});await notifyFollowers(me,`${plainNick(me)} compartilhou uma publicação no Social.`,'social',docRef.id);$('modalRoot').innerHTML='';toast('Publicação compartilhada!');await refreshAll();render();}catch(e){toast('Não foi possível compartilhar: '+(e.code||e.message));}};
   });
   m.querySelectorAll('[data-poll-vote]').forEach(b=>b.onclick=async()=>{const p=allSocialPosts.find(x=>x.id===b.dataset.pollVote);if(!p?.poll)return;const votes={...(p.pollVotes||{})};if(votes[me.id]!==undefined)return toast('Você já votou nesta enquete.');votes[me.id]=Number(b.dataset.pollOpt);try{await updateDoc(doc(db,'social_posts',p.id),{pollVotes:votes});await refreshAll();render();}catch(e){toast('Não foi possível registrar o voto: '+(e.code||e.message));}});
+  m.querySelectorAll('[data-quiz-submit]').forEach(b=>b.onclick=async()=>{
+    const p=allSocialPosts.find(x=>x.id===b.dataset.quizSubmit);if(!p?.quiz)return;
+    if((p.quizResponses||{})[me.id])return toast('Você já respondeu este quiz.');
+    const answers=[];
+    for(let i=0;i<p.quiz.questions.length;i++){
+      const chosen=m.querySelector(`input[name="quiz_${p.id}_${i}"]:checked`);
+      if(!chosen)return toast(`Responda à pergunta ${i+1} antes de enviar.`);
+      answers.push(Number(chosen.value));
+    }
+    const responses={...(p.quizResponses||{}),[me.id]:answers};
+    try{await updateDoc(doc(db,'social_posts',p.id),{quizResponses:responses});if(p.authorId&&p.authorId!==me.id)await pushUserNotification(p.authorId,{text:`${plainNick(me)} respondeu ao seu quiz "${p.quiz.title}".`,targetPage:'social',targetId:p.id});await refreshAll();render();}catch(e){toast('Não foi possível enviar suas respostas: '+(e.code||e.message));}
+  });
   m.querySelectorAll('[data-sp-toggle-c]').forEach(b=>{
     b.onclick = ()=>{
       const id = b.dataset.spToggleC;
@@ -3508,7 +3561,7 @@ onAuthStateChanged(auth,async user=>{
   authUser=user;
   if(registeringNow) return;
   if(!user){ clearInterval(activeTimer); me=null; seenNotifCount=0; $('app').classList.add('hide'); $('authView').classList.remove('hide'); refreshAll().catch(()=>{}); return; }
-  await refreshAll();
+  try{await refreshAll();}catch(e){setAuthMsg('authMsg','Não foi possível carregar seu perfil: '+(e.code||e.message));await signOut(auth);return;}
   const profile=allUsers.find(u=>u.id===user.uid);
   if(!profile){ await signOut(auth); setAuthMsg('authMsg','Perfil não encontrado no Firestore.'); return; }
   if(!profile.approved){ await signOut(auth); setAuthMsg('authMsg','Sua conta ainda aguarda aprovação de um administrador.'); return; }
