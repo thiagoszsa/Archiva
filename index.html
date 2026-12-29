@@ -394,6 +394,101 @@ table.data th{color:var(--muted);font-size:10.5px;text-transform:uppercase;lette
   .handout-banner{height:155px}
   .reader-hero{max-height:210px;border-radius:14px}
 }
+
+
+/* ===== Ajuste definitivo da exibição dos emblemas ===== */
+/* Catálogo: cartões quadrados, sem herdar alturas globais de imagens. */
+.badge-catalog-grid {
+  display: grid !important;
+  width: 100%;
+  grid-template-columns: repeat(8, minmax(0, 1fr)) !important;
+  align-items: start;
+  gap: 12px;
+}
+.badge-catalog-card {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  height: auto !important;
+  min-height: 0 !important;
+  padding: 8px;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: flex-start;
+  overflow: hidden;
+}
+.badge-catalog-card > .badge-catalog-img {
+  display: block !important;
+  box-sizing: border-box;
+  width: 100% !important;
+  min-width: 0;
+  max-width: 100% !important;
+  height: auto !important;
+  min-height: 0 !important;
+  max-height: none !important;
+  aspect-ratio: 1 / 1 !important;
+  flex: 0 0 auto !important;
+  object-fit: contain !important;
+  object-position: center;
+  margin: 0 0 2px !important;
+}
+.badge-catalog-title {
+  width: 100%;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  text-align: center;
+}
+.badge-catalog-card .row {
+  flex-wrap: wrap;
+}
+@media (max-width: 760px) {
+  .badge-catalog-grid {
+    grid-template-columns: repeat(5, minmax(0, 1fr)) !important;
+    gap: 7px;
+  }
+  .badge-catalog-card {
+    padding: 5px;
+    border-radius: 12px;
+    gap: 6px;
+  }
+}
+
+/* Perfil: emblemas um pouco maiores por padrão; continuam ampliáveis ao tocar. */
+.profile-badges-grid {
+  display: grid !important;
+  width: 100%;
+  grid-template-columns: repeat(6, minmax(0, 1fr)) !important;
+  align-items: start;
+  gap: 12px;
+}
+.profile-badge-card {
+  box-sizing: border-box;
+  min-width: 0;
+  padding: 8px;
+}
+.profile-badge-img {
+  display: block !important;
+  width: 100% !important;
+  height: auto !important;
+  max-height: none !important;
+  aspect-ratio: 1 / 1 !important;
+  object-fit: contain !important;
+  flex: 0 0 auto !important;
+}
+@media (max-width: 760px) {
+  .profile-badges-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+    gap: 8px;
+  }
+  .profile-badge-card {
+    padding: 6px;
+  }
+  .profile-badge-name {
+    font-size: 11px;
+  }
+}
+
 </style>
 </head>
 <body>
