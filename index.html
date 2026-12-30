@@ -835,6 +835,76 @@ body.dark #app,body.dark main,body.dark .auth-wrap{background:#0c0b10!important}
 body.dark .req-reviewed-footer{border-top-color:#2a2538}
 @supports(min-height:100svh){html:has(body.dark),html:has(body.dark) body,#app{min-height:100svh}}
 
+
+
+/* ARCHIVA v4 — escala mais equilibrada em telas grandes e pequenas */
+html{font-size:14px}
+body{font-size:13.5px}
+main{max-width:1240px;padding:18px 18px 88px}
+.card{padding:15px;border-radius:17px;margin-bottom:12px}
+.entry-card{padding:13px;border-radius:15px;margin-bottom:10px}
+.req-layout-card{padding:14px;margin-bottom:11px}
+.req-layout-head{gap:10px;margin-bottom:13px}
+.req-layout-head>img{width:44px;height:44px}
+.req-layout-author{font-size:13.5px}
+.req-role-change{font-size:clamp(17px,2vw,21px);margin-bottom:12px}
+.req-form-details{gap:10px}
+.req-form-field{gap:5px;font-size:13px}
+.req-form-field>b{font-size:13px}
+.req-form-value{min-height:40px;padding:8px 11px;font-size:13px;border-radius:10px}
+.req-actions{margin-top:12px;gap:8px}
+.req-actions .btn{padding:8px 12px;font-size:12.5px}
+.req-section-head h3{font-size:15px}
+.req-detail-lines{padding:10px;gap:6px;border-radius:11px;font-size:13px}
+.req-reviewed-footer{margin-top:12px;padding-top:8px;font-size:11px}
+.profile-history-card{padding:12px;margin-bottom:10px}
+.profile-history-head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:13px}
+.profile-history-content{margin-top:9px;padding:10px;gap:11px}
+.profile-history-content .entry-author-mini{min-width:78px;max-width:100px;padding-right:10px}
+.profile-history-content .entry-author-mini img{width:38px;height:38px}
+.profile-history-reason{font-size:13px;line-height:1.5;justify-content:flex-start!important}
+.profile-history-reason>div{margin-top:3px;white-space:pre-line}
+.profile-history-role{font-size:clamp(16px,2vw,20px);margin:9px 0}
+.social-comment{padding:9px 0}
+.social-comment-replybox{padding:8px}
+.social-replies{margin-top:7px;padding-left:9px}
+.social-thread-node{border-bottom:0}
+.social-thread-node .social-text{font-size:13px;line-height:1.42}
+.social-thread-node .social-actions{gap:7px;margin-top:4px}
+.social-thread-node .social-act-btn{font-size:11.5px}
+.social-mention{color:var(--pink)!important;font-weight:800;text-decoration:none;cursor:pointer}
+.social-mention:hover{text-decoration:underline}
+@media(min-width:900px){
+  main{max-width:1240px;padding:20px 26px 72px}
+  .card{padding:16px}
+  .req-layout-card{padding:15px}
+}
+@media(max-width:760px){
+  main{padding:14px 12px 84px}
+  .card{padding:13px;border-radius:15px}
+  .entry-card{padding:11px;border-radius:14px}
+  .req-layout-card{padding:12px}
+  .req-layout-head{gap:8px;margin-bottom:11px}
+  .req-layout-head>img{width:40px;height:40px}
+  .req-form-details{gap:9px}
+  .req-form-value{min-height:38px;padding:8px 10px;font-size:12.5px}
+  .req-actions .btn{font-size:12px;padding:8px 9px}
+  .profile-history-content{gap:9px;padding:9px}
+  .profile-history-content .entry-author-mini{min-width:68px;max-width:82px;padding-right:8px}
+  .profile-history-content .entry-author-mini img{width:34px;height:34px}
+  .profile-history-content .nick-chip{font-size:10px;padding:2px 6px}
+  .social-thread-node{margin-left:calc(var(--reply-depth,0)*3px)!important}
+}
+@media(max-width:420px){
+  html{font-size:13.5px}
+  main{padding-left:10px;padding-right:10px}
+  .card{padding:11px}
+  .req-layout-author{font-size:12.5px}
+  .req-layout-head>.pill{font-size:9.5px;padding:4px 7px}
+  .profile-history-head{font-size:12px}
+  .profile-history-content .entry-author-mini{min-width:62px;max-width:72px}
+}
+
 </style>
 </head>
 <body>
@@ -1067,7 +1137,7 @@ let siTab = sessionStorage.getItem('archiva-si-tab') || 'Promoção';
 let handoutCategory = sessionStorage.getItem('archiva-handout-cat') || 'Todas';
 let handoutSearch = '';
 let forumTopicPage = 1, forumCommentPage = 1, forumCategoryFilter = 'Todas';
-let socialSearchNick = '', socialPage = 1, openSocialMenuId = null, expandedSocialComments = new Set(), expandedSocialReply = new Set();
+let socialSearchNick = '', socialPage = 1, openSocialMenuId = null, openSocialCommentMenuId = null, expandedSocialComments = new Set(), expandedSocialReply = new Set();
 let badgesPage = 1;
 let expandedRoots = new Set();
 let openCommentMenuId = null;
@@ -2139,26 +2209,40 @@ function renderSocialPostCard(p){
         <input class="input" id="scInp_${p.id}" placeholder="Escreva um comentário..." style="flex:1">
         <button type="button" class="btn sm" data-sp-send-c="${p.id}">${ICONS.send}</button>
       </div>
-      ${comments.filter(c=>!c.parentId).map(c=>{
-        const cu = allUsers.find(x=>x.id===c.authorId) || findUserByNick(c.author);
-        const replies = comments.filter(x=>x.parentId===c.id).sort((a,b)=>tsMillis(a.createdAt)-tsMillis(b.createdAt));
-        const replyNick = plainNick(cu||{nick:c.author||''});
-        const replyOpen = expandedSocialReply.has(c.id);
-        return `<div class="social-reply-item">
-          <div class="social-comment-row">
-            <img src="${safe(c.authorImg||cu?.profileImage||'Backprofile.jpg')}" class="social-avatar sm" onerror="this.src='Backprofile.jpg'">
-            <div class="social-body">
-              <div class="social-meta">${nickChipHTML(c.author||'—')}<span class="small muted">${fmtDate(c.createdAt)}</span></div>
-              <div class="social-text">${safe(c.text||'')}</div>
-              <div class="social-actions"><button type="button" class="social-act-btn" data-sp-reply-toggle="${c.id}" data-reply-nick="${safe(replyNick)}">${ICONS.replyBubble} Responder</button>${replies.length?`<span class="small muted">${replies.length} resposta(s)</span>`:''}</div>
-              <div class="social-replies">${replies.map(r=>{const ru=allUsers.find(x=>x.id===r.authorId)||findUserByNick(r.author);return `<div class="social-reply-item"><div class="social-comment-row"><img src="${safe(r.authorImg||ru?.profileImage||'Backprofile.jpg')}" class="social-avatar sm" onerror="this.src='Backprofile.jpg'"><div class="social-body"><div class="social-meta">${nickChipHTML(r.author||'—')}<span class="small muted">${fmtDate(r.createdAt)}</span></div><div class="social-text">${safe(r.text||'')}</div></div></div></div>`;}).join('')}</div>
-              <div class="social-comment-replybox ${replyOpen?'':'hide'}" id="scReplyBox_${c.id}"><input class="input" id="scReplyInp_${c.id}" value="@${safe(replyNick)} " placeholder="Escreva sua resposta..."><div class="row" style="justify-content:flex-end;margin-top:6px"><button type="button" class="btn sm" data-sp-send-reply="${c.id}" data-reply-nick="${safe(replyNick)}">Enviar resposta</button></div></div>
-            </div>
-          </div>
-        </div>`;
-      }).join('')}
+      ${comments.filter(c=>!c.parentId).sort((a,b)=>tsMillis(a.createdAt)-tsMillis(b.createdAt)).map(c=>renderSocialCommentNode(c,comments,0)).join('') || '<div class="muted small">Nenhum comentário ainda.</div>'}
     </div>
   </article>`;
+}
+
+function renderSocialCommentNode(c, comments, depth=0){
+  const u=allUsers.find(x=>x.id===c.authorId)||findUserByNick(c.author);
+  const likes=Array.isArray(c.likes)?c.likes:[], dislikes=Array.isArray(c.dislikes)?c.dislikes:[];
+  const children=comments.filter(x=>x.parentId===c.id).sort((a,b)=>tsMillis(a.createdAt)-tsMillis(b.createdAt));
+  const nick=plainNick(u||{nick:c.author||''});
+  const open=expandedSocialReply.has(c.id);
+  const indent=Math.min(depth,6)*10;
+  return `<div class="social-comment social-thread-node" style="--reply-depth:${Math.min(depth,6)};margin-left:${indent}px">
+    <div class="social-comment-row">
+      <img src="${safe(c.authorImg||u?.profileImage||'Backprofile.jpg')}" class="social-avatar ${depth?'sm':''}" alt="" onerror="this.onerror=null;this.src='Backprofile.jpg'">
+      <div class="social-body">
+        <div class="social-head"><div class="social-meta">${nickChipHTML(c.author||'—')}<span class="small muted">${fmtDate(c.createdAt)}</span></div>
+          ${canModSocial(c)?`<div class="social-more-wrap" onclick="event.stopPropagation()"><button type="button" class="social-dots-btn" data-soc-menu="${c.id}" title="Mais opções">${ICONS.dots}</button><div class="social-menu ${openSocialCommentMenuId===c.id?'':'hide'}"><button type="button" data-soc-edit="${c.id}">${ICONS.edit} Editar</button><button type="button" class="danger" data-soc-del="${c.id}">${ICONS.trash} Apagar</button></div></div>`:''}
+        </div>
+        <div class="social-text">${formatCommentTextHTML(c)}</div>
+        <div class="social-actions">
+          <button type="button" class="social-act-btn ${likes.includes(me.id)?'active-like':''}" data-soc-like="${c.id}">${ICONS.thumbUp} ${likes.length}</button>
+          <button type="button" class="social-act-btn ${dislikes.includes(me.id)?'active-dislike':''}" data-soc-dislike="${c.id}">${ICONS.thumbDown} ${dislikes.length}</button>
+          <button type="button" class="social-act-btn" data-sp-reply-toggle="${c.id}" data-reply-nick="${safe(nick)}">${ICONS.replyBubble} Responder</button>
+          ${children.length?`<button type="button" class="social-toggle-btn" data-soc-toggle-children="${c.id}">${open?'Ocultar':'Ver'} ${children.length} ${children.length===1?'resposta':'respostas'}</button>`:''}
+        </div>
+        <div class="social-comment-replybox ${expandedSocialReply.has('input:'+c.id)?'':'hide'}" id="scReplyBox_${c.id}">
+          <input class="input" id="scReplyInp_${c.id}" value="@${safe(nick)} " placeholder="Escreva sua resposta...">
+          <div class="row" style="justify-content:flex-end;margin-top:6px"><button type="button" class="btn sm" data-sp-send-reply="${c.id}" data-reply-nick="${safe(nick)}">Enviar resposta</button></div>
+        </div>
+        ${children.length&&open?`<div class="social-replies">${children.map(child=>renderSocialCommentNode(child,comments,depth+1)).join('')}</div>`:''}
+      </div>
+    </div>
+  </div>`;
 }
 
 function bindSocialCardEvents(m){
@@ -2258,11 +2342,48 @@ function bindSocialCardEvents(m){
     };
   });
   m.querySelectorAll('[data-sp-reply-toggle]').forEach(b=>b.onclick=()=>{
-    const id=b.dataset.spReplyToggle;
-    if(expandedSocialReply.has(id)) expandedSocialReply.delete(id); else expandedSocialReply.add(id);
+    const id=b.dataset.spReplyToggle, key='input:'+id;
+    if(expandedSocialReply.has(key)) expandedSocialReply.delete(key); else expandedSocialReply.add(key);
     render();
     const input=$('scReplyInp_'+id);
     if(input){input.focus();input.setSelectionRange(input.value.length,input.value.length);}
+  });
+  m.querySelectorAll('[data-soc-toggle-children]').forEach(b=>b.onclick=()=>{
+    const id=b.dataset.socToggleChildren;
+    if(expandedSocialReply.has(id)) expandedSocialReply.delete(id); else expandedSocialReply.add(id);
+    render();
+  });
+  m.querySelectorAll('[data-soc-menu]').forEach(b=>b.onclick=e=>{
+    e.stopPropagation(); const id=b.dataset.socMenu;
+    openSocialCommentMenuId=openSocialCommentMenuId===id?null:id; render();
+  });
+  m.querySelectorAll('[data-soc-like]').forEach(b=>b.onclick=async()=>{
+    const c=allSocialComments.find(x=>x.id===b.dataset.socLike); if(!c)return;
+    const l=Array.isArray(c.likes)?c.likes:[], d=Array.isArray(c.dislikes)?c.dislikes:[];
+    await updateDoc(doc(db,'social_comments',c.id),{likes:l.includes(me.id)?l.filter(x=>x!==me.id):[...l,me.id],dislikes:d.filter(x=>x!==me.id)});
+    await refreshAll(); render();
+  });
+  m.querySelectorAll('[data-soc-dislike]').forEach(b=>b.onclick=async()=>{
+    const c=allSocialComments.find(x=>x.id===b.dataset.socDislike); if(!c)return;
+    const l=Array.isArray(c.likes)?c.likes:[], d=Array.isArray(c.dislikes)?c.dislikes:[];
+    await updateDoc(doc(db,'social_comments',c.id),{likes:l.filter(x=>x!==me.id),dislikes:d.includes(me.id)?d.filter(x=>x!==me.id):[...d,me.id]});
+    await refreshAll(); render();
+  });
+  m.querySelectorAll('[data-soc-edit]').forEach(b=>b.onclick=()=>{
+    const c=allSocialComments.find(x=>x.id===b.dataset.socEdit); openSocialCommentMenuId=null;
+    if(!c||!canModSocial(c))return;
+    $('modalRoot').innerHTML=`<div class="modal-back"><div class="modal"><h3>Editar comentário</h3><textarea id="edSocTxt">${safe(c.text||'')}</textarea><div class="row" style="justify-content:flex-end;margin-top:10px"><button class="btn alt" id="edSocCancel">Cancelar</button><button class="btn" id="edSocSave">Salvar</button></div></div></div>`;
+    $('edSocCancel').onclick=()=>$('modalRoot').innerHTML='';
+    $('edSocSave').onclick=async()=>{const txt=$('edSocTxt').value.trim();if(!txt)return;await updateDoc(doc(db,'social_comments',c.id),{text:txt,updatedAt:serverTimestamp()});$('modalRoot').innerHTML='';toast('Comentário atualizado!');await refreshAll();render();};
+  });
+  m.querySelectorAll('[data-soc-del]').forEach(b=>b.onclick=()=>{
+    const c=allSocialComments.find(x=>x.id===b.dataset.socDel);openSocialCommentMenuId=null;
+    if(!c||!canModSocial(c))return;
+    confirmModal('Apagar comentário','Deseja apagar este comentário e todas as respostas vinculadas?',async()=>{
+      const descendants=collectDescendantReplies(c.id,allSocialComments);
+      await Promise.all([...descendants.map(x=>deleteDoc(doc(db,'social_comments',x.id))),deleteDoc(doc(db,'social_comments',c.id))]);
+      toast('Comentário e respostas apagados.');await refreshAll();render();
+    },'Apagar',true);
   });
   m.querySelectorAll('[data-sp-send-reply]').forEach(b=>b.onclick=async()=>{
     const parentId=b.dataset.spSendReply, nick=b.dataset.replyNick||'';
@@ -2279,7 +2400,8 @@ function bindSocialCardEvents(m){
         createdAt:serverTimestamp()
       });
       expandedSocialComments.add(parent?.postId||'');
-      expandedSocialReply.delete(parentId);
+      expandedSocialReply.delete('input:'+parentId);
+      expandedSocialReply.add(parentId);
       if(parent?.authorId && parent.authorId!==me.id) await pushUserNotification(parent.authorId,{text:`${plainNick(me)} respondeu ao seu comentário com uma menção.`,targetPage:'social',targetId:parent.postId});
       toast('Resposta publicada!'); await refreshAll(); render();
     }catch(e){toast('Não foi possível enviar a resposta: '+(e.code||e.message));}
@@ -3332,7 +3454,7 @@ function renderUserProfile(m,u,isSelf){
     <section class="card"><h3 style="margin:0 0 10px;font-family:'Space Grotesk'">Vínculos aceitos</h3>${allUserRelationships.filter(r=>r.status==='accepted'&&(r.fromId===u.id||r.toId===u.id)).map(r=>{const other=allUsers.find(x=>x.id===(r.fromId===u.id?r.toId:r.fromId));return other?`<div class="between" style="gap:8px;margin:6px 0"><div><span class="relationship-chip">${safe(r.type)}</span> ${nickChipHTML(displayNick(other))}</div>${(me.id===r.fromId||me.id===r.toId)?`<button type="button" class="btn red sm" data-rel-end="${r.id}">Desfazer vínculo</button>`:''}</div>`:''}).join('')||'<div class="small muted">Nenhum vínculo formado ainda.</div>'}</section>
     <section class="card"><div style="margin-bottom:10px;display:flex;align-items:center;gap:6px">${ICONS.book} <span><b>Bio.:</b> ${safe(u.bio||'Sem biografia definida.')}</span></div><div class="profile-meta-line"><span class="profile-meta-item">${ICONS.cal} Ativo desde ${fmtDate(u.createdAt).split(' ')[0]}</span>${birthFmt?`<span class="profile-meta-item">${ICONS.cake} Nascido em ${safe(birthFmt)}</span>`:''}</div></section>
     <section class="card"><h3 style="margin:0 0 10px;font-family:'Space Grotesk';font-size:15px">EMBLEMAS</h3>${claimedBadges.length ? `<div class="profile-badges-grid">${claimedBadges.map(b=>`<div class="profile-badge-card" title="${safe(b.name)}"><img src="${safe(b.image||'Logo.png')}" class="profile-badge-img" alt="${safe(b.name)}" onerror="this.onerror=null;this.src='Logo.png'"><span class="profile-badge-name">${safe(b.name)}</span></div>`).join('')}</div>` : '<div class="emblem-empty">Sem emblemas adicionais</div>'}</section>
-    <section class="card"><h3 style="margin:0 0 12px;font-family:'Space Grotesk';font-size:15px">HISTÓRICO</h3>${approvedReqs.length?approvedReqs.map(r=>`<div class="entry-card" style="box-shadow:none;margin-bottom:10px"><div class="between"><div>${nickChipHTML(r.author)} postou uma <b style="color:${r.type==='Promoção'?'var(--green)':'var(--red)'}">${safe(r.type.toLowerCase())}</b></div><span class="small muted">${fmtDate(r.createdAt)}</span></div>${r.newRole?`<div style="font-weight:800;margin:6px 0">${safe(roleLabelFromRank(ROLE_ORDER[r.oldRole]??0))} → ${safe(roleLabelFromRank(ROLE_ORDER[r.newRole]??0))}</div>`:''}<div class="req-detail-lines"><div><b>Nick:</b> ${nickChipHTML(r.author)}</div><div><b>Nick do envolvido:</b> ${nickChipHTML(r.subject)}</div><div class="req-reason"><b>Motivo:</b><div style="margin-top:3px;font-size:13px;white-space:pre-line">${safe(r.description||'')}</div></div></div>${reviewedLineHTML(r)}</div>`).join(''):'<div class="muted small">Nenhum registro aprovado no histórico.</div>'}</section>
+    <section class="card"><h3 style="margin:0 0 12px;font-family:'Space Grotesk';font-size:15px">HISTÓRICO</h3>${approvedReqs.length?approvedReqs.map(r=>{const author=allUsers.find(x=>x.id===r.authorId)||findUserByNick(r.author);return `<div class="entry-card profile-history-card"><div class="profile-history-head"><div>${nickChipHTML(r.author)} postou uma <b style="color:${r.type==='Promoção'?'var(--green)':'var(--red)'}">${safe(r.type.toLowerCase())}</b></div><span class="small muted">${fmtDate(r.createdAt)}</span></div>${r.newRole?`<div class="req-role-change profile-history-role">${safe(roleLabelFromRank(ROLE_ORDER[r.oldRole]??0))} <span>→</span> ${safe(roleLabelFromRank(ROLE_ORDER[r.newRole]??0))}</div>`:''}<div class="entry-author-box profile-history-content"><div class="entry-author-mini"><img src="${safe(r.authorImg||author?.profileImage||'Backprofile.jpg')}" onerror="this.onerror=null;this.src='Backprofile.jpg'">${nickChipHTML(r.author)}<span>${safe(r.authorRole||'Membro')}</span></div><div class="profile-history-reason"><b>Motivo:</b><div>${safe(r.description||'—')}</div></div></div>${reviewedLineHTML(r)}</div>`;}).join(''):'<div class="muted small">Nenhum registro aprovado no histórico.</div>'}</section>
     ${footerHTML()}`;
   m.querySelectorAll('.profile-badge-img').forEach(img=>img.addEventListener('click',()=>openBadgePreview(img.src,img.alt)));
   if(isSelf) $('btnOpenUserSet').onclick=()=>go('userSettings');
