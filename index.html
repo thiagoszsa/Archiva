@@ -789,6 +789,52 @@ body.dark .table-wrap{border-color:var(--line)}
 html,body{min-height:100%;background-color:var(--bg)}\nhtml:has(body.dark){background-color:#0c0b10;color-scheme:dark}\nbody.dark{background-color:#0c0b10;color-scheme:dark}
 body.dark,body.dark #app,body.dark main,body.dark .auth-wrap{background-color:var(--bg)}
 body.dark .entry-card,body.dark .req-detail-lines,body.dark .social-poll-rows{background-color:var(--panel)}
+
+/* Request cards: structured fields matching the SI submission layout */
+.req-layout-card{padding:16px;margin-bottom:14px}
+.req-layout-head{display:flex;align-items:center;gap:12px;margin-bottom:18px;min-width:0}
+.req-layout-head>img{width:50px;height:50px;border-radius:50%;object-fit:cover;flex-shrink:0}
+.req-layout-author{flex:1;min-width:0;font-size:15px;line-height:1.45;overflow-wrap:anywhere}
+.req-layout-author>div{font-weight:500}
+.req-layout-author .nick-link{font-weight:800}
+.req-layout-author>span{display:block;margin-top:3px}
+.req-type-name{color:var(--green);text-transform:lowercase}
+.req-layout-head>.pill{flex-shrink:0}
+.req-role-change{font:800 clamp(18px,4.5vw,23px) 'Space Grotesk',sans-serif;margin:0 0 16px;overflow-wrap:anywhere}
+.req-role-change span{color:var(--pink)}
+.req-form-details{display:flex;flex-direction:column;gap:14px;min-width:0}
+.req-form-field{display:flex;flex-direction:column;gap:7px;min-width:0;font-size:14px}
+.req-form-field>b{font-size:14px;font-weight:800}
+.req-form-value{display:flex;align-items:center;min-height:46px;padding:10px 13px;border:1px solid var(--line);border-radius:12px;background:var(--panel2);font-size:14px;line-height:1.45;overflow-wrap:anywhere;white-space:pre-line}
+.req-form-value:has(div){display:block}
+.req-form-field .sources-box{margin-top:0;align-items:flex-start;text-align:left;border:1px solid var(--line);border-radius:12px;padding:10px;background:var(--panel2)}
+.req-form-field .sources-list{align-items:flex-start;text-align:left;overflow-wrap:anywhere}
+.req-si-note{width:100%;min-height:46px}
+.req-actions{margin-top:16px;gap:10px}
+.req-actions .btn{flex:1;min-width:105px}
+.req-layout-card .req-reviewed{margin-top:12px}
+@media(max-width:480px){
+ .req-layout-head{gap:9px}
+ .req-layout-head>img{width:44px;height:44px}
+ .req-layout-author{font-size:14px}
+ .req-layout-head>.pill{font-size:10px;padding:5px 8px}
+ .req-actions .btn{flex:1 1 42%}
+}
+
+
+/* ARCHIVA v3: reviewer footer, Social replies and full dark canvas */
+.req-reviewed-footer{display:flex;flex-wrap:wrap;align-items:center;gap:0;margin-top:16px;padding:10px 2px 0;border-top:1px solid var(--line);font-size:11.5px;line-height:1.45;color:var(--muted)}
+.req-reviewed-footer b{color:var(--ink);font-weight:800}
+.social-comment-replybox{margin-top:9px;padding:9px;background:var(--panel2);border:1px solid var(--line);border-radius:12px}
+.social-comment-replybox .input{width:100%;min-width:0}
+html{height:100%;min-height:100%;background:var(--bg)}
+html:has(body.dark){background:#0c0b10!important;color-scheme:dark}
+html:has(body.dark) body,body.dark{height:100%;min-height:100vh;min-height:100dvh;background:#0c0b10!important;color-scheme:dark}
+#app{min-height:100vh;min-height:100dvh;background:var(--bg)}
+body.dark #app,body.dark main,body.dark .auth-wrap{background:#0c0b10!important}
+body.dark .req-reviewed-footer{border-top-color:#2a2538}
+@supports(min-height:100svh){html:has(body.dark),html:has(body.dark) body,#app{min-height:100svh}}
+
 </style>
 </head>
 <body>
@@ -1021,7 +1067,7 @@ let siTab = sessionStorage.getItem('archiva-si-tab') || 'Promoção';
 let handoutCategory = sessionStorage.getItem('archiva-handout-cat') || 'Todas';
 let handoutSearch = '';
 let forumTopicPage = 1, forumCommentPage = 1, forumCategoryFilter = 'Todas';
-let socialSearchNick = '', socialPage = 1, openSocialMenuId = null, expandedSocialComments = new Set();
+let socialSearchNick = '', socialPage = 1, openSocialMenuId = null, expandedSocialComments = new Set(), expandedSocialReply = new Set();
 let badgesPage = 1;
 let expandedRoots = new Set();
 let openCommentMenuId = null;
@@ -1063,9 +1109,14 @@ const plainNick = u => !u ? '' : String(u.nick || '').replace(/\s*\[\d+\]\s*$/,'
 const nowStr = () => { const d=new Date(),p=n=>String(n).padStart(2,'0'); return `${p(d.getDate())}/${p(d.getMonth()+1)}/${d.getFullYear()} ${p(d.getHours())}:${p(d.getMinutes())}`; };
 const fmtDate = ts => { if(!ts) return nowStr(); const d=ts.toDate?ts.toDate():new Date(ts); if(isNaN(d)) return nowStr(); const p=n=>String(n).padStart(2,'0'); return `${p(d.getDate())}/${p(d.getMonth()+1)}/${d.getFullYear()} ${p(d.getHours())}:${p(d.getMinutes())}`; };
 const fmtBirthDate = v => { const m = String(v||'').match(/^(\d{4})-(\d{2})-(\d{2})$/); return m ? `${m[3]}/${m[2]}/${m[1]}` : String(v||''); };
-const reviewedLineHTML = r => r.reviewedBy
-  ? `<div class="small muted req-reviewed">Analisado por <b>${safe(r.reviewedBy)}</b>${r.reviewedAt?` • ${safe(fmtDate(r.reviewedAt))}`:''}</div>`
-  : '';
+const reviewedLineHTML = r => {
+  if(!r?.reviewedBy) return '';
+  const stamp = r.reviewedAt ? fmtDate(r.reviewedAt) : '';
+  const parts = stamp.split(' ');
+  const date = parts[0] || '';
+  const time = parts[1] || '';
+  return `<footer class="req-reviewed-footer"><span>Analisado por <b>${safe(r.reviewedBy)}</b></span>${date?`<span> • ${safe(date)}</span>`:''}${time?`<span> • ${safe(time)}</span>`:''}</footer>`;
+};
 const heroDateStr = () => { const dias=['DOM','SEG','TER','QUA','QUI','SEX','SÁB'], meses=['Jan','Fev','Mar','Abr','Mai','Jun','Jul','Ago','Set','Out','Nov','Dez'], d=new Date(), p=n=>String(n).padStart(2,'0'); return `${dias[d.getDay()]}, ${p(d.getDate())} ${meses[d.getMonth()]} ${d.getFullYear()} • ${p(d.getHours())}:${p(d.getMinutes())}`; };
 const fmtActiveTime = mins => {
   mins=Math.max(0,Math.floor(Number(mins||0)));
@@ -2088,14 +2139,20 @@ function renderSocialPostCard(p){
         <input class="input" id="scInp_${p.id}" placeholder="Escreva um comentário..." style="flex:1">
         <button type="button" class="btn sm" data-sp-send-c="${p.id}">${ICONS.send}</button>
       </div>
-      ${comments.map(c=>{
+      ${comments.filter(c=>!c.parentId).map(c=>{
         const cu = allUsers.find(x=>x.id===c.authorId) || findUserByNick(c.author);
+        const replies = comments.filter(x=>x.parentId===c.id).sort((a,b)=>tsMillis(a.createdAt)-tsMillis(b.createdAt));
+        const replyNick = plainNick(cu||{nick:c.author||''});
+        const replyOpen = expandedSocialReply.has(c.id);
         return `<div class="social-reply-item">
           <div class="social-comment-row">
             <img src="${safe(c.authorImg||cu?.profileImage||'Backprofile.jpg')}" class="social-avatar sm" onerror="this.src='Backprofile.jpg'">
             <div class="social-body">
               <div class="social-meta">${nickChipHTML(c.author||'—')}<span class="small muted">${fmtDate(c.createdAt)}</span></div>
               <div class="social-text">${safe(c.text||'')}</div>
+              <div class="social-actions"><button type="button" class="social-act-btn" data-sp-reply-toggle="${c.id}" data-reply-nick="${safe(replyNick)}">${ICONS.replyBubble} Responder</button>${replies.length?`<span class="small muted">${replies.length} resposta(s)</span>`:''}</div>
+              <div class="social-replies">${replies.map(r=>{const ru=allUsers.find(x=>x.id===r.authorId)||findUserByNick(r.author);return `<div class="social-reply-item"><div class="social-comment-row"><img src="${safe(r.authorImg||ru?.profileImage||'Backprofile.jpg')}" class="social-avatar sm" onerror="this.src='Backprofile.jpg'"><div class="social-body"><div class="social-meta">${nickChipHTML(r.author||'—')}<span class="small muted">${fmtDate(r.createdAt)}</span></div><div class="social-text">${safe(r.text||'')}</div></div></div></div>`;}).join('')}</div>
+              <div class="social-comment-replybox ${replyOpen?'':'hide'}" id="scReplyBox_${c.id}"><input class="input" id="scReplyInp_${c.id}" value="@${safe(replyNick)} " placeholder="Escreva sua resposta..."><div class="row" style="justify-content:flex-end;margin-top:6px"><button type="button" class="btn sm" data-sp-send-reply="${c.id}" data-reply-nick="${safe(replyNick)}">Enviar resposta</button></div></div>
             </div>
           </div>
         </div>`;
@@ -2199,6 +2256,33 @@ function bindSocialCardEvents(m){
       toast('Comentário publicado!');
       await refreshAll(); render();
     };
+  });
+  m.querySelectorAll('[data-sp-reply-toggle]').forEach(b=>b.onclick=()=>{
+    const id=b.dataset.spReplyToggle;
+    if(expandedSocialReply.has(id)) expandedSocialReply.delete(id); else expandedSocialReply.add(id);
+    render();
+    const input=$('scReplyInp_'+id);
+    if(input){input.focus();input.setSelectionRange(input.value.length,input.value.length);}
+  });
+  m.querySelectorAll('[data-sp-send-reply]').forEach(b=>b.onclick=async()=>{
+    const parentId=b.dataset.spSendReply, nick=b.dataset.replyNick||'';
+    const input=$('scReplyInp_'+parentId);
+    let text=(input?.value||'').trim();
+    if(!text) return toast('Escreva sua resposta.');
+    const mention='@'+nick;
+    if(nick && !text.toLowerCase().startsWith(mention.toLowerCase())) text=`${mention} ${text}`;
+    try{
+      const parent=allSocialComments.find(c=>c.id===parentId);
+      await addDoc(collection(db,'social_comments'),{
+        postId:parent?.postId||'', parentId, replyToNick:nick, text,
+        author:displayNick(me), authorId:me.id, authorImg:me.profileImage||'Backprofile.jpg',
+        createdAt:serverTimestamp()
+      });
+      expandedSocialComments.add(parent?.postId||'');
+      expandedSocialReply.delete(parentId);
+      if(parent?.authorId && parent.authorId!==me.id) await pushUserNotification(parent.authorId,{text:`${plainNick(me)} respondeu ao seu comentário com uma menção.`,targetPage:'social',targetId:parent.postId});
+      toast('Resposta publicada!'); await refreshAll(); render();
+    }catch(e){toast('Não foi possível enviar a resposta: '+(e.code||e.message));}
   });
 }
 
@@ -3428,17 +3512,48 @@ function renderReqCards(list,showSIActions){
     const isUserSubject=['Promoção','Advertência','Rebaixamento','Banimento'].includes(r.type);
     const subjHtml=isUserSubject?nickChipHTML(r.subject):figureHTML(r.subject);
     const isRoleMove=['Promoção','Rebaixamento'].includes(r.type), pending=r.status==='pending';
-    const oldRole=r.oldRole?roleLabelFromRank(ROLE_ORDER[r.oldRole]??0):'Função anterior';
-    const newRole=r.newRole?roleLabelFromRank(ROLE_ORDER[r.newRole]??0):'Nova função';
-    return `<div class="entry-card">
-      <div class="entry-head"><img src="${safe(r.authorImg||'Backprofile.jpg')}" onerror="this.src='Backprofile.jpg'"><div class="grow"><div class="req-entry-title"><b>${nickChipHTML(r.author)} postou um(a) ${safe(r.type.toLowerCase())}</b></div><div class="small muted">${fmtDate(r.createdAt)}</div></div><span class="pill ${r.status==='approved'?'green':r.status==='rejected'?'red':'amber'}">${r.status==='approved'?'Aprovado':r.status==='rejected'?'Reprovado':'Pendente'}</span></div>
-      ${isRoleMove?`<div style="font:800 20px 'Space Grotesk';margin:12px 0">${safe(oldRole)} <span style="color:var(--pink)">→</span> ${safe(newRole)}</div>`:''}
-      ${r.title?`<div style="font-weight:800;margin-bottom:6px">Título: ${safe(r.title)}</div>`:''}
-      ${r.category?`<div style="margin-bottom:6px"><span class="pill">${safe(r.category)}</span></div>`:''}
-      <div class="req-detail-lines"><div><b>Nick:</b> ${nickChipHTML(r.author)}</div><div><b>Nick do envolvido:</b> ${subjHtml}</div>${r.description?`<div class="req-reason"><b>${r.type==='Cadastro'?'Biografia:':r.type==='Histórico'?'Descrição:':'Motivo:'}</b><div style="margin-top:3px;font-size:13px;white-space:pre-line">${safe(r.description)}</div>${renderSourcesHTML(r.sources)}</div>`:''}</div>
-      ${r.siNote?`<div class="small muted" style="margin-top:8px">Observação do SI: ${safe(r.siNote)}</div>`:''}
+    const statusLabel=r.status==='approved'?'Aprovado':r.status==='rejected'?'Reprovado':'Pendente';
+    const statusClass=r.status==='approved'?'green':r.status==='rejected'?'red':'amber';
+    const field=(label,value,extra='')=>`<div class="req-form-field"><b>${label}</b><div class="req-form-value ${extra}">${value||'<span class="muted">Não informado.</span>'}</div></div>`;
+    let details='';
+    if(r.type==='Promoção'||r.type==='Rebaixamento'){
+      details=field('Envolvido:',subjHtml)+
+        field('Função:',safe(r.newRole?roleLabelFromRank(ROLE_ORDER[r.newRole]??0):'Não definida'))+
+        field('Motivo:',safe(r.description||''));
+    }else if(r.type==='Advertência'||r.type==='Banimento'){
+      details=field('Envolvido:',subjHtml)+field('Motivo:',safe(r.description||''));
+    }else if(r.type==='Cadastro'){
+      details=field('Nome da figura pública:',subjHtml)+
+        field('Categoria:',safe(r.category||'Outros'))+
+        field('Biografia:',safe(r.description||''))+
+        (r.extras?.length?field('Adicionais:',r.extras.map(x=>`<div>• ${safe(x)}</div>`).join('')):'');
+    }else if(r.type==='Histórico'){
+      details=field('Figura pública:',subjHtml)+
+        field('Título:',safe(r.title||''))+
+        field('Modalidade:',safe(r.category||''))+
+        field('Descrição:',safe(r.description||''))+
+        (r.sources?`<div class="req-form-field"><b>Fontes:</b>${renderSourcesHTML(r.sources)}</div>`:'');
+    }else{
+      details=field('Envolvido:',subjHtml)+field('Motivo:',safe(r.description||''));
+    }
+    const siNotes=showSIActions&&pending
+      ? `<div class="req-form-field"><b>${ICONS.shield} Observações do SI</b><input class="input si-note req-si-note" data-id="${r.id}" placeholder="Adicione observações internas do Setor de Inteligência..." value="${safe(r.siNote||'')}"></div>`
+      : (r.siNote?field(`${ICONS.shield} Observações do SI:`,safe(r.siNote)):'');
+    const actions=showSIActions
+      ? (pending
+        ? `<div class="row req-actions"><button class="btn green sm" data-approve="${r.id}">${ICONS.check} Aprovar</button><button class="btn red sm" data-reject="${r.id}">${ICONS.x} Reprovar</button><button class="btn alt sm" data-del-req="${r.id}">${ICONS.trash} Apagar</button></div>`
+        : `<div class="row req-actions"><button class="btn alt sm" data-edit-req="${r.id}">${ICONS.edit} Editar dados</button><button class="btn alt sm" data-toggle-status="${r.id}">${ICONS.edit} Editar status</button></div><div class="si-status-edit hide" data-status-panel="${r.id}"><div class="req-form-field"><b>${ICONS.shield} Observações do SI</b><input class="input si-note" data-id="${r.id}" placeholder="Observação do SI (opcional)" value="${safe(r.siNote||'')}"></div><div class="row"><button class="btn green sm" data-approve="${r.id}">${ICONS.check} Aprovar</button><button class="btn red sm" data-reject="${r.id}">${ICONS.x} Reprovar</button><button class="btn alt sm" data-del-req="${r.id}">${ICONS.trash} Apagar</button></div></div>`)
+      : '';
+    return `<div class="entry-card req-layout-card">
+      <div class="req-layout-head">
+        <img src="${safe(r.authorImg||'Backprofile.jpg')}" onerror="this.src='Backprofile.jpg'">
+        <div class="req-layout-author"><div><b>${nickChipHTML(r.author)}</b> postou um(a) <b class="req-type-name">${safe(r.type.toLowerCase())}</b></div><span class="small muted">${fmtDate(r.createdAt)}</span></div>
+        <span class="pill ${statusClass}">${statusLabel}</span>
+      </div>
+      ${isRoleMove?`<div class="req-role-change">${safe(r.oldRole?roleLabelFromRank(ROLE_ORDER[r.oldRole]??0):'Função anterior')} <span>→</span> ${safe(r.newRole?roleLabelFromRank(ROLE_ORDER[r.newRole]??0):'Nova função')}</div>`:''}
+      <div class="req-form-details">${details}${siNotes}</div>
+      ${actions}
       ${reviewedLineHTML(r)}
-      ${showSIActions?(pending?`<div class="field" style="margin-top:10px"><input class="input si-note" data-id="${r.id}" placeholder="Observação do SI (opcional)" value="${safe(r.siNote||'')}"></div><div class="row"><button class="btn green sm" data-approve="${r.id}">${ICONS.check} Aprovar</button><button class="btn red sm" data-reject="${r.id}">${ICONS.x} Reprovar</button><button class="btn alt sm" data-edit-req="${r.id}">${ICONS.edit} Editar dados</button><button class="icon-btn" data-del-req="${r.id}">${ICONS.trash}</button></div>`:`<div class="row" style="margin-top:10px"><button class="btn alt sm" data-edit-req="${r.id}">${ICONS.edit} Editar dados</button><button class="btn alt sm" data-toggle-status="${r.id}">${ICONS.edit} Editar status</button></div><div class="si-status-edit hide" data-status-panel="${r.id}"><div class="field" style="margin-top:10px"><input class="input si-note" data-id="${r.id}" placeholder="Observação do SI (opcional)" value="${safe(r.siNote||'')}"></div><div class="row"><button class="btn green sm" data-approve="${r.id}">${ICONS.check} Aprovar</button><button class="btn red sm" data-reject="${r.id}">${ICONS.x} Reprovar</button><button class="icon-btn" data-del-req="${r.id}">${ICONS.trash}</button></div></div>`):''}
     </div>`;
   }).join('');
 }
