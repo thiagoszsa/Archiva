@@ -905,6 +905,65 @@ main{max-width:1240px;padding:18px 18px 88px}
   .profile-history-content .entry-author-mini{min-width:62px;max-width:72px}
 }
 
+
+
+/* ARCHIVA v5 — densidade visual, status cards, cabeçalho e novos chips */
+.top{height:56px;gap:7px;padding-inline:clamp(8px,1.6vw,20px)}
+.brand-btn img{width:31px;height:31px}
+.top-actions{gap:2px}
+.ib{width:33px;height:33px}
+.search-box{flex:1 1 560px;max-width:760px;margin-inline:clamp(8px,2vw,28px)}
+.search-bar{height:36px;padding-inline:12px}
+.top-user{padding:3px 5px;gap:5px}
+.top-user img{width:30px;height:30px}
+.req-status-panel{padding:12px 13px;margin-bottom:10px}
+.req-status-panel .req-section-head{margin:0;padding:0;border:0;justify-content:flex-start}
+.req-status-panel .si-status-chip{display:inline-flex;align-items:center;gap:7px;border:1px solid transparent;border-radius:999px;padding:5px 10px;font-size:11.5px;line-height:1.2;font-weight:800}
+.si-status-chip i{display:block;width:6px;height:6px;border-radius:50%;background:currentColor;flex:0 0 6px}
+.req-status-panel .req-layout-card:first-child{margin-top:10px}
+.req-status-panel .req-layout-card:last-child{margin-bottom:0}
+.req-status-panel .req-layout-card{box-shadow:none}
+.profile-history-content{min-width:0;max-width:100%;overflow:hidden}
+.profile-history-content .entry-author-mini{min-width:0;width:88px;max-width:88px;flex:0 0 88px;overflow-wrap:anywhere}
+.profile-history-content .entry-author-mini .user-level-badge{max-width:100%;white-space:normal;overflow-wrap:anywhere;text-align:center}
+.table-wrap{max-width:100%;overscroll-behavior-x:contain}
+table.data{font-size:11.5px;min-width:620px}
+table.data th,table.data td{padding:8px 9px}
+table.data th{font-size:9.5px;letter-spacing:.04em}
+table.data td{line-height:1.35;overflow-wrap:anywhere}
+.user-level-badge.lvl-emerald{color:#ecfff6;background:linear-gradient(110deg,#064e3b,#10b981,#047857,#34d399,#064e3b);background-size:260% 100%;border-color:#34d399;animation:archivaChipFlow 5s linear infinite}
+.user-level-badge.lvl-pearl{color:#272333;background:linear-gradient(110deg,#fff,#e5e7eb,#fafafa,#dbeafe,#fff);background-size:260% 100%;border-color:#cbd5e1;animation:archivaChipFlow 6s linear infinite}
+.user-level-badge.lvl-sunset{color:#fff7ed;background:linear-gradient(110deg,#7c2d12,#f97316,#db2777,#fb7185,#7c2d12);background-size:260% 100%;border-color:#fb7185;animation:archivaChipFlow 5s linear infinite}
+.user-level-badge.lvl-ocean{color:#effaff;background:linear-gradient(110deg,#082f49,#0284c7,#06b6d4,#2563eb,#082f49);background-size:260% 100%;border-color:#38bdf8;animation:archivaChipFlow 5.5s linear infinite}
+.user-level-badge.lvl-amethyst{color:#faf5ff;background:linear-gradient(110deg,#3b0764,#9333ea,#c026d3,#6d28d9,#3b0764);background-size:260% 100%;border-color:#c084fc;animation:archivaChipFlow 5s linear infinite}
+@keyframes archivaChipFlow{to{background-position:260% 0}}
+@media(max-width:760px){
+ .top{height:54px;gap:3px;padding-inline:6px}
+ .brand-btn img{width:29px;height:29px}
+ .search-box{flex:1 1 auto;max-width:none;margin-inline:4px}
+ .search-bar{height:35px;padding:4px 8px;gap:5px}
+ .search-bar input{font-size:12px}
+ .top-actions .ib{width:30px;height:32px}
+ .top-user{padding:2px;gap:3px}
+ .top-user img{width:29px;height:29px}
+ .top-user-meta{display:none}
+ .req-status-panel{padding:10px;margin-bottom:9px}
+ .req-status-panel .si-status-chip{font-size:11px;padding:5px 9px}
+ .profile-history-content .entry-author-mini{width:70px;max-width:70px;flex-basis:70px}
+ table.data{min-width:590px;font-size:10.5px}
+ table.data th,table.data td{padding:7px 8px}
+}
+@media(max-width:390px){
+ .top{gap:1px;padding-inline:4px}
+ .brand-btn img{width:26px;height:26px}
+ .search-box{margin-inline:2px}
+ .top-actions .ib{width:27px}
+ .top-user img{width:27px;height:27px}
+}
+@media(prefers-reduced-motion:reduce){
+ .user-level-badge.lvl-emerald,.user-level-badge.lvl-pearl,.user-level-badge.lvl-sunset,.user-level-badge.lvl-ocean,.user-level-badge.lvl-amethyst{animation:none}
+}
+
 </style>
 </head>
 <body>
@@ -1543,7 +1602,7 @@ function levelBadgeHTML(user){
   const labels={1:'🤐 N1 • Antissocial',2:'😐 N2 • Introvertido',3:'😄 N3 • Extrovertido',4:'🥳 N4 • Tagarela',5:'🦜 N5 • Papagaio',999:'🔥🎖 N999 • God'};
   const label=labels[n]||(n>5?`🎭 N${n} • Hacker`:labels[1]);
   const styles={
-    gray:'lvl-gray',black:'lvl-black',yellow:'lvl-yellow',green:'lvl-green',blue:'lvl-blue',god:'lvl-god',radiant:'lvl-radiant',dark:'lvl-dark'
+    gray:'lvl-gray',black:'lvl-black',yellow:'lvl-yellow',green:'lvl-green',blue:'lvl-blue',god:'lvl-god',radiant:'lvl-radiant',dark:'lvl-dark',emerald:'lvl-emerald',pearl:'lvl-pearl',sunset:'lvl-sunset',ocean:'lvl-ocean',amethyst:'lvl-amethyst'
   };
   const custom=user.levelBgStyle||'default';
   const cls=custom!=='default'&&styles[custom]?styles[custom]:meta[2];
@@ -3549,9 +3608,9 @@ function renderReqPage(m){
     ${backBarHTML()}
     <section class="card banner-card"><img src="Backbanner.jpg" class="profile-banner" style="max-height:165px"><div style="margin-top:12px;display:flex;align-items:center;gap:8px;font-weight:800;font-size:18px;font-family:'Space Grotesk'">${ICONS.clipboard} Requerimento</div><div class="small muted" style="margin-top:4px">Qualquer requerimento será registrado para avaliação de um membro do Setor de Inteligência.</div><div class="row" style="margin-top:12px"><span class="pill solid-pink" style="padding:8px 16px;font-size:13px">${REQ_ICONS[t]} ${t}</span>${rankOf(me)>=1?`<button class="btn alt sm" id="goSIPanelFromReq">${ICONS.shield} Painel do SI</button>`:''}</div></section>
     ${allowed?`<section class="card"><h3 style="margin:0 0 14px;font-family:'Space Grotesk'">Enviar Requerimento</h3><div class="field"><label>Seu nick:</label><div class="input-icon-wrap"><img src="${safe(me.profileImage||'Backprofile.jpg')}" onerror="this.src='Backprofile.jpg'"><input value="${safe(displayNick(me))}" readonly></div></div><div id="reqFormFields"></div><button class="btn" id="btnSubmitReq" style="width:100%;margin-top:8px">${ICONS.check} Enviar requerimento</button></section>`:`<section class="card"><div class="muted small">Seu cargo (${roleLabelFromRank(rankOf(me))}) não pode publicar <b>${t}</b>, mas você pode acompanhar a lista abaixo.</div></section>`}
-    <section class="card"><div class="req-section-head"><h3>Pendentes</h3><span class="si-status-chip pending">${byType.filter(r=>r.status==='pending').length} Pendentes</span></div>${renderReqCards(byType.filter(r=>r.status==='pending'),false)}</section>
-    <section class="card"><div class="req-section-head"><h3 style="color:var(--green)">Aprovados</h3><span class="si-status-chip approved">${byType.filter(r=>r.status==='approved').length} Aprovados</span></div>${renderReqCards(byType.filter(r=>r.status==='approved'),false)}</section>
-    <section class="card"><div class="req-section-head"><h3 style="color:var(--red)">Reprovados</h3><span class="si-status-chip rejected">${byType.filter(r=>r.status==='rejected').length} Reprovados</span></div>${renderReqCards(byType.filter(r=>r.status==='rejected'),false)}</section>
+    <section class="card req-status-panel"><div class="req-section-head"><span class="si-status-chip pending"><i></i>${byType.filter(r=>r.status==='pending').length} Pendentes</span></div>${renderReqCards(byType.filter(r=>r.status==='pending'),false)}</section>
+    <section class="card req-status-panel"><div class="req-section-head"><span class="si-status-chip approved"><i></i>${byType.filter(r=>r.status==='approved').length} Aprovados</span></div>${renderReqCards(byType.filter(r=>r.status==='approved'),false)}</section>
+    <section class="card req-status-panel"><div class="req-section-head"><span class="si-status-chip rejected"><i></i>${byType.filter(r=>r.status==='rejected').length} Reprovados</span></div>${renderReqCards(byType.filter(r=>r.status==='rejected'),false)}</section>
     ${footerHTML()}`;
   if($('goSIPanelFromReq')) $('goSIPanelFromReq').onclick=()=>{ siTab=t; sessionStorage.setItem('archiva-si-tab',siTab); go('si'); };
   if(allowed) setupReqForm(t);
@@ -3682,11 +3741,9 @@ function renderReqCards(list,showSIActions){
 function renderSIPanel(m){
   const byType=allRequests.filter(r=>r.type===siTab),pend=byType.filter(r=>r.status==='pending'),app=byType.filter(r=>r.status==='approved'),rej=byType.filter(r=>r.status==='rejected');
   m.innerHTML=`${backBarHTML()}<section class="card banner-card"><img src="Backbanner.jpg" class="profile-banner" style="max-height:150px"><div class="req-header-grid">${REQ_TYPES.map(t=>`<button class="req-tab-btn ${siTab===t?'active':''}" data-sitab="${t}">${REQ_ICONS[t]} ${t}</button>`).join('')}</div></section>
-  <section class="card">
-  <div class="req-section-head"><h3>Pendentes</h3><span class="si-status-chip pending">${pend.length} Pendentes</span></div>${renderReqCards(pend,true)}
-  <div class="req-section-head"><h3 style="color:var(--green)">Aprovados</h3><span class="si-status-chip approved">${app.length} Aprovados</span></div>${renderReqCards(app,true)}
-  <div class="req-section-head"><h3 style="color:var(--red)">Reprovados</h3><span class="si-status-chip rejected">${rej.length} Reprovados</span></div>${renderReqCards(rej,true)}
-  </section>${footerHTML()}`;
+  <section class="card req-status-panel"><div class="req-section-head"><span class="si-status-chip pending"><i></i>${pend.length} Pendentes</span></div>${renderReqCards(pend,true)}</section>
+  <section class="card req-status-panel"><div class="req-section-head"><span class="si-status-chip approved"><i></i>${app.length} Aprovados</span></div>${renderReqCards(app,true)}</section>
+  <section class="card req-status-panel"><div class="req-section-head"><span class="si-status-chip rejected"><i></i>${rej.length} Reprovados</span></div>${renderReqCards(rej,true)}</section>${footerHTML()}`;
   m.querySelectorAll('[data-sitab]').forEach(b=>b.onclick=()=>{siTab=b.dataset.sitab;sessionStorage.setItem('archiva-si-tab',siTab);render();});
   m.querySelectorAll('[data-edit-req]').forEach(b=>b.onclick=()=>{const r=allRequests.find(x=>x.id===b.dataset.editReq);if(r)openEditReqModal(r);});
   m.querySelectorAll('[data-toggle-status]').forEach(b=>b.onclick=()=>{const panel=m.querySelector(`[data-status-panel="${b.dataset.toggleStatus}"]`);if(panel)panel.classList.toggle('hide');});
@@ -3754,7 +3811,7 @@ function renderAdminPanel(m){
 
 function renderAdminProfileCustomization(m){
   const activeUsers=allUsers.filter(u=>u.approved);
-  m.innerHTML=`${backBarHTML()}<section class="card"><div class="between"><div><h2 style="margin:0;font-family:'Space Grotesk'">Personalização de perfil</h2><div class="small muted">Defina o nível exibido e o fundo do chip de cada usuário.</div></div><button class="btn alt sm" id="backAdminMain">Voltar ao painel</button></div></section><section class="card"><h3 style="margin:0 0 12px;font-family:'Space Grotesk'">Nível e aparência</h3>${activeUsers.map(u=>{const manual=u.manualLevel===null||u.manualLevel===undefined?'':String(u.manualLevel);const bg=u.levelBgStyle||'default';const locked=isFounder01(u)&&!isFounder01(me);return `<div class="entry-card" style="box-shadow:none;margin-bottom:9px"><div class="between" style="gap:12px;align-items:flex-start"><div style="min-width:120px"><b>${nickChipHTML(displayNick(u))}</b><div class="small muted">${safe(u.role||'member')}</div></div><div class="profile-level-fields" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;flex:1"><label class="small">Nível (vazio = automático)<input class="input" type="number" min="1" step="1" placeholder="Automático" value="${safe(manual)}" data-profile-level="${u.id}" ${locked?'disabled':''}></label><label class="small">Fundo do chip<select class="input" data-profile-bg="${u.id}" ${locked?'disabled':''}><option value="default" ${bg==='default'?'selected':''}>Cor padrão do nível</option><option value="black" ${bg==='black'?'selected':''}>Preto • Antissocial</option><option value="gray" ${bg==='gray'?'selected':''}>Cinza • Introvertido</option><option value="yellow" ${bg==='yellow'?'selected':''}>Amarelo • Extrovertido</option><option value="green" ${bg==='green'?'selected':''}>Verde • Tagarela</option><option value="blue" ${bg==='blue'?'selected':''}>Azul • Papagaio</option><option value="god" ${bg==='god'?'selected':''}>RGB • God</option><option value="radiant" ${bg==='radiant'?'selected':''}>Azul radiante</option><option value="dark" ${bg==='dark'?'selected':''}>Sombrio</option></select></label></div></div><div class="small muted" style="margin-top:7px">${manual?`Nível manual atual: ${safe(manual)}${Number(manual)>5&&Number(manual)!==999?' • Hacker':''}`:'Nível calculado automaticamente pelas publicações.'}</div><div class="row" style="justify-content:flex-end;margin-top:8px"><button class="btn sm" data-profile-save="${u.id}" ${locked?'disabled':''}>Salvar personalização</button></div></div>`;}).join('')||'<div class="muted small">Nenhuma conta ativa.</div>'}</section>${footerHTML()}`;
+  m.innerHTML=`${backBarHTML()}<section class="card"><div class="between"><div><h2 style="margin:0;font-family:'Space Grotesk'">Personalização de perfil</h2><div class="small muted">Defina o nível exibido e o fundo do chip de cada usuário.</div></div><button class="btn alt sm" id="backAdminMain">Voltar ao painel</button></div></section><section class="card"><h3 style="margin:0 0 12px;font-family:'Space Grotesk'">Nível e aparência</h3>${activeUsers.map(u=>{const manual=u.manualLevel===null||u.manualLevel===undefined?'':String(u.manualLevel);const bg=u.levelBgStyle||'default';const locked=isFounder01(u)&&!isFounder01(me);return `<div class="entry-card" style="box-shadow:none;margin-bottom:9px"><div class="between" style="gap:12px;align-items:flex-start"><div style="min-width:120px"><b>${nickChipHTML(displayNick(u))}</b><div class="small muted">${safe(u.role||'member')}</div></div><div class="profile-level-fields" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;flex:1"><label class="small">Nível (vazio = automático)<input class="input" type="number" min="1" step="1" placeholder="Automático" value="${safe(manual)}" data-profile-level="${u.id}" ${locked?'disabled':''}></label><label class="small">Fundo do chip<select class="input" data-profile-bg="${u.id}" ${locked?'disabled':''}><option value="default" ${bg==='default'?'selected':''}>Cor padrão do nível</option><option value="black" ${bg==='black'?'selected':''}>Preto • Antissocial</option><option value="gray" ${bg==='gray'?'selected':''}>Cinza • Introvertido</option><option value="yellow" ${bg==='yellow'?'selected':''}>Amarelo • Extrovertido</option><option value="green" ${bg==='green'?'selected':''}>Verde • Tagarela</option><option value="blue" ${bg==='blue'?'selected':''}>Azul • Papagaio</option><option value="god" ${bg==='god'?'selected':''}>RGB • God</option><option value="radiant" ${bg==='radiant'?'selected':''}>Azul radiante</option><option value="dark" ${bg==='dark'?'selected':''}>Sombrio</option><option value="emerald" ${bg==='emerald'?'selected':''}>Esmeralda • Verde</option><option value="pearl" ${bg==='pearl'?'selected':''}>Pérola • Branco</option><option value="sunset" ${bg==='sunset'?'selected':''}>Pôr do Sol</option><option value="ocean" ${bg==='ocean'?'selected':''}>Oceano</option><option value="amethyst" ${bg==='amethyst'?'selected':''}>Ametista</option></select></label></div></div><div class="small muted" style="margin-top:7px">${manual?`Nível manual atual: ${safe(manual)}${Number(manual)>5&&Number(manual)!==999?' • Hacker':''}`:'Nível calculado automaticamente pelas publicações.'}</div><div class="row" style="justify-content:flex-end;margin-top:8px"><button class="btn sm" data-profile-save="${u.id}" ${locked?'disabled':''}>Salvar personalização</button></div></div>`;}).join('')||'<div class="muted small">Nenhuma conta ativa.</div>'}</section>${footerHTML()}`;
   $('backAdminMain').onclick=()=>{adminSubPage='main';render();};
   m.querySelectorAll('[data-profile-save]').forEach(btn=>btn.onclick=async()=>{const uid=btn.dataset.profileSave,levelInput=m.querySelector(`[data-profile-level="${uid}"]`),bgInput=m.querySelector(`[data-profile-bg="${uid}"]`);const raw=levelInput.value.trim();let manualLevel=null;if(raw!==''){const n=Number(raw);if(!Number.isSafeInteger(n)||n<1)return toast('Informe um número inteiro positivo para o nível.');manualLevel=n;}try{await updateDoc(doc(db,'profiles',uid),{manualLevel,levelBgStyle:bgInput.value});toast('Personalização de perfil salva!');await refreshAll();render();}catch(e){toast('Não foi possível salvar: '+(e.code||e.message));}});
 }
