@@ -925,7 +925,7 @@ main{max-width:1240px;padding:18px 18px 88px}
 .req-status-panel .req-layout-card{box-shadow:none}
 .profile-history-content{min-width:0;max-width:100%;overflow:hidden}
 .profile-history-content .entry-author-mini{min-width:0;width:88px;max-width:88px;flex:0 0 88px;overflow-wrap:anywhere}
-.profile-history-content .entry-author-mini .user-level-badge{display:inline-flex;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;overflow-wrap:normal;text-align:center;font-size:9px;line-height:1;padding:3px 6px;gap:2px;margin-left:0;letter-spacing:-.15px}
+.profile-history-content .entry-author-mini .user-level-badge{display:inline-flex;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;overflow-wrap:normal;text-align:center;font-size:8.5px;line-height:1;padding:2px 4px;gap:2px;margin-left:0;letter-spacing:-.2px}
 .table-wrap{max-width:100%;overscroll-behavior-x:contain}
 table.data{font-size:11.5px;min-width:620px}
 table.data th,table.data td{padding:8px 9px}
@@ -942,7 +942,8 @@ table.data td{line-height:1.35;overflow-wrap:anywhere}
 .user-level-badge.lvl-rosegold{color:#4a2433;background:linear-gradient(110deg,#fce7f3,#eab4a1,#f9d5c4,#fff1e6,#dca6a6,#fce7f3);background-size:260% 100%;border-color:#d99a9a;animation:archivaChipFlow 5.6s linear infinite}
 .user-level-badge.lvl-galaxy{color:#f5f3ff;background:linear-gradient(110deg,#1e1b4b,#6d28d9,#db2777,#312e81,#0f172a,#1e1b4b);background-size:260% 100%;border-color:#a78bfa;animation:archivaChipFlow 5s linear infinite}
 /* Moldura da foto acompanha a cor de personalização do nível */
-.level-framed-avatar{border:2.5px solid var(--avatar-level-border,var(--pink))!important;box-shadow:0 0 0 2px color-mix(in srgb,var(--avatar-level-border,var(--pink)) 22%,transparent),0 3px 12px color-mix(in srgb,var(--avatar-level-border,var(--pink)) 24%,transparent)}
+.level-framed-avatar{border:3px solid transparent!important;background:linear-gradient(var(--panel),var(--panel)) padding-box,var(--avatar-level-gradient,var(--pink)) border-box;background-size:100% 100%,300% 100%;animation:archivaAvatarFlow var(--avatar-level-speed,4s) linear infinite;box-shadow:0 0 10px color-mix(in srgb,var(--avatar-level-border,var(--pink)) 48%,transparent)}
+@keyframes archivaAvatarFlow{from{background-position:0 0,0 0}to{background-position:0 0,300% 0}}
 
 @keyframes archivaChipFlow{to{background-position:260% 0}}
 @media(max-width:760px){
@@ -957,7 +958,8 @@ table.data td{line-height:1.35;overflow-wrap:anywhere}
  .top-user-meta{display:none}
  .req-status-panel{padding:10px;margin-bottom:9px}
  .req-status-panel .si-status-chip{font-size:11px;padding:5px 9px}
- .profile-history-content .entry-author-mini{width:70px;max-width:70px;flex-basis:70px}
+ .profile-history-content .entry-author-mini{width:66px;max-width:66px;flex-basis:66px}
+ .profile-history-content .entry-author-mini img{width:44px;height:44px}
  table.data{min-width:590px;font-size:10.5px}
  table.data th,table.data td{padding:7px 8px}
 }
@@ -985,9 +987,9 @@ table.data td{line-height:1.35;overflow-wrap:anywhere}
   <div class="auth-card" id="loginCard">
     <h2>Faça login para acessar o ARCHIVA</h2>
     <div class="auth-field">
-      <label>Insira seu nick ou e-mail:</label>
+      <label>Insira seu nick:</label>
       <div class="auth-input-wrap">
-        <input class="auth-input" id="loginNick" placeholder="Ex: Thiago ou thiago.szsa@gmail.com" autocomplete="username">
+        <input class="auth-input" id="loginNick" placeholder="Seu nick cadastrado" autocomplete="username">
       </div>
     </div>
     <div class="auth-field">
@@ -1090,11 +1092,11 @@ table.data td{line-height:1.35;overflow-wrap:anywhere}
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
 import {
   getAuth, onAuthStateChanged, signInWithEmailAndPassword,
-  createUserWithEmailAndPassword, signOut, updatePassword
+  createUserWithEmailAndPassword, signOut, updatePassword, updateEmail, deleteUser
 } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
 import {
   getFirestore, doc, getDoc, setDoc, addDoc, updateDoc, deleteDoc,
-  collection, getDocs, query, orderBy, serverTimestamp, increment
+  collection, getDocs, query, orderBy, serverTimestamp, increment, onSnapshot, runTransaction
 } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
 
 const firebaseConfig = {
@@ -1108,6 +1110,7 @@ const firebaseConfig = {
 
 const FOUNDER_UID = "nNC0I3GNZcatoCW7GXf4IsmTZoH2";
 const FOUNDER_EMAIL = "thiago.szsa@gmail.com";
+
 
 const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
@@ -1196,6 +1199,8 @@ let authUser = null, me = null, registeringNow = false;
 let allUsers = [], allFigures = [], allRequests = [], allAnnouncements = [], allHandouts = [];
 let allForumTopics = [], allForumThreads = [], allForumComments = [];
 let allSocialPosts = [], allSocialComments = [], allBadges = [], allUserRelationships = [];
+let realtimeUnsubs = [];
+let realtimeRenderQueued = false;
 let siteBanners = { socialBanner: 'Backbanner.jpg', badgesBanner: 'Backbanner.jpg' };
 
 let currentPage = 'home', previousPage = 'home';
@@ -1266,6 +1271,7 @@ const fmtActiveTime = mins => {
 const canManageHandouts = () => rankOf(me) >= 3;
 const canManageBadges = () => rankOf(me) >= 3;
 const canManageSocialBanner = () => rankOf(me) >= 3;
+const canPinSocial = () => rankOf(me) >= 2;
 const canModForum = item => Boolean(me && (item?.authorId === me.id || rankOf(me) >= 2));
 const canModSocial = item => Boolean(me && (item?.authorId === me.id || rankOf(me) >= 2));
 const calcReadTime = text => {
@@ -1611,6 +1617,13 @@ function levelBorderColor(user){
   const n=Number(getSocialStatsForUser(user?.id)?.level)||1;
   return ({1:'#404040',2:'#94a3b8',3:'#eab308',4:'#22c55e',5:'#3b82f6',999:'#a855f7'})[n]||(n>5?'#a78bfa':'#404040');
 }
+function levelBorderGradient(user){
+  const c=user?.levelBgStyle||'default';
+  const gradients={god:'linear-gradient(90deg,#ff315a,#ff9f1c,#e8e52c,#22c55e,#2799ff,#a855f7,#ff315a)',radiant:'linear-gradient(110deg,#075985,#38bdf8,#1d4ed8,#7dd3fc,#075985)',emerald:'linear-gradient(110deg,#064e3b,#10b981,#047857,#34d399,#064e3b)',pearl:'linear-gradient(110deg,#fff,#e5e7eb,#fafafa,#dbeafe,#fff)',sunset:'linear-gradient(110deg,#7c2d12,#f97316,#db2777,#fb7185,#7c2d12)',ocean:'linear-gradient(110deg,#082f49,#0284c7,#06b6d4,#2563eb,#082f49)',amethyst:'linear-gradient(110deg,#3b0764,#9333ea,#c026d3,#6d28d9,#3b0764)',divine:'linear-gradient(110deg,#fff7ff,#f9c8f0,#e9b7ff,#fff0fa,#fff7ff)',inferno:'linear-gradient(110deg,#4c0519,#dc2626,#f97316,#facc15,#991b1b,#4c0519)',aurora:'linear-gradient(110deg,#164e63,#06b6d4,#a3e635,#22c55e,#8b5cf6,#164e63)',rosegold:'linear-gradient(110deg,#fce7f3,#eab4a1,#f9d5c4,#fff1e6,#dca6a6,#fce7f3)',galaxy:'linear-gradient(110deg,#1e1b4b,#6d28d9,#db2777,#312e81,#0f172a,#1e1b4b)'};
+  if(gradients[c])return gradients[c];
+  const color=levelBorderColor(user);return `linear-gradient(110deg,${color},${color},${color})`;
+}
+function levelAnimationSpeed(user){const c=user?.levelBgStyle||'default';if(c==='default'&&Number(getSocialStatsForUser(user?.id)?.level)===999)return '3s';return ({god:'3s',dark:'6s',inferno:'3.2s',divine:'4.8s',radiant:'5s',emerald:'5s',sunset:'5s',ocean:'5.5s',amethyst:'5s',aurora:'6s',rosegold:'5.6s',galaxy:'5s',pearl:'6s'})[c]||'0s';}
 function levelBadgeHTML(user){
   if(!user) return '';
   const st=getSocialStatsForUser(user.id), n=Number(st.level)||1;
@@ -1637,6 +1650,12 @@ function nickChipHTML(nick, extraClass=''){
   if(!u) return `<b>${safe(label)}</b>`;
   return `<button type="button" class="nick-link ${extraClass}" data-open-user="${u.id}">${safe(label)}${crown}${level}</button>`;
 }
+
+function nickChipForUserId(uid, fallbackNick, extraClass=''){
+  const u = uid ? allUsers.find(x=>x.id===uid) : findUserByNick(fallbackNick);
+  return u ? `<button type="button" class="nick-link ${extraClass}" data-open-user="${u.id}">${nickDisplayHTML(u)}</button>` : nickChipHTML(fallbackNick,extraClass);
+}
+
 function figureHTML(name){
   const f = findFigureByName(name);
   if(!f) return `<b>${safe(name)}</b>`;
@@ -1707,6 +1726,37 @@ function applyTheme(){
   $('themeBtn').innerHTML = dark?ICONS.sun:ICONS.moon;
   $('authThemeBtn').innerHTML = dark?ICONS.sun:ICONS.moon;
 }
+
+function stopRealtimeSync(){realtimeUnsubs.forEach(fn=>{try{fn();}catch(_){}});realtimeUnsubs=[];}
+function queueRealtimeRender(){
+  if(realtimeRenderQueued)return;
+  realtimeRenderQueued=true;
+  setTimeout(()=>{
+    realtimeRenderQueued=false;
+    if(!me||!authUser||$('modalRoot')?.innerHTML.trim())return;
+    const active=document.activeElement;
+    if(active && ['INPUT','TEXTAREA','SELECT'].includes(active.tagName))return;
+    render();
+  },350);
+}
+function startRealtimeSync(){
+  stopRealtimeSync();
+  const configs=[
+    ['profiles',v=>{allUsers=v;if(authUser){const fresh=v.find(x=>x.id===authUser.uid);if(fresh){me={...me,...fresh};updateHeaderUser();}}},true],
+    ['figures',v=>allFigures=v],['requests',v=>allRequests=v.sort((a,b)=>tsMillis(b.createdAt)-tsMillis(a.createdAt))],
+    ['announcements',v=>allAnnouncements=v.sort((a,b)=>(b.pinned?1:0)-(a.pinned?1:0)||tsMillis(b.pinnedAt)-tsMillis(a.pinnedAt)||tsMillis(b.createdAt)-tsMillis(a.createdAt))],
+    ['handouts',v=>allHandouts=v.sort((a,b)=>(b.pinned?1:0)-(a.pinned?1:0)||Number(a.order??999999)-Number(b.order??999999)||tsMillis(b.createdAt)-tsMillis(a.createdAt))],
+    ['forum_topics',v=>allForumTopics=v.sort((a,b)=>tsMillis(b.createdAt)-tsMillis(a.createdAt))],
+    ['forum_threads',v=>allForumThreads=v.sort((a,b)=>tsMillis(b.createdAt)-tsMillis(a.createdAt))],
+    ['forum_comments',v=>allForumComments=v.sort((a,b)=>tsMillis(a.createdAt)-tsMillis(b.createdAt))],
+    ['social_posts',v=>allSocialPosts=v.sort((a,b)=>(b.pinned?1:0)-(a.pinned?1:0)||tsMillis(b.pinnedAt)-tsMillis(a.pinnedAt)||tsMillis(b.createdAt)-tsMillis(a.createdAt))],
+    ['social_comments',v=>allSocialComments=v.sort((a,b)=>tsMillis(a.createdAt)-tsMillis(b.createdAt))],
+    ['badges',v=>allBadges=v.sort((a,b)=>tsMillis(b.createdAt)-tsMillis(a.createdAt))],
+    ['user_relationships',v=>allUserRelationships=v.sort((a,b)=>tsMillis(b.createdAt)-tsMillis(a.createdAt))]
+  ];
+  configs.forEach(([name,apply])=>{const unsub=onSnapshot(collection(db,name),snap=>{const rows=snap.docs.map(d=>({id:d.id,...d.data()}));apply(rows);queueRealtimeRender();},err=>console.warn('Realtime '+name,err));realtimeUnsubs.push(unsub);});
+}
+
 function toggleTheme(){ localStorage.setItem('archiva-theme',localStorage.getItem('archiva-theme')==='dark'?'light':'dark'); applyTheme(); }
 
 async function refreshAll(){
@@ -1729,7 +1779,7 @@ async function refreshAll(){
     allUsers = uS.docs.map(d=>({id:d.id,...d.data()}));
     allFigures = fS.docs.map(d=>({id:d.id,...d.data()}));
     allRequests = rS.docs.map(d=>({id:d.id,...d.data()}));
-    allAnnouncements = aS.docs.map(d=>({id:d.id,...d.data()}));
+    allAnnouncements = aS.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(b.pinned?1:0)-(a.pinned?1:0)||(tsMillis(b.pinnedAt)-tsMillis(a.pinnedAt))||(tsMillis(b.createdAt)-tsMillis(a.createdAt)));
     allHandouts = (hS.docs || []).map(d=>({id:d.id,...d.data()})).sort((a,b)=>{
       const pa = a.pinned ? 1 : 0, pb = b.pinned ? 1 : 0;
       if(pa !== pb) return pb - pa;
@@ -1740,7 +1790,7 @@ async function refreshAll(){
     allForumTopics = (ftS.docs || []).map(d=>({id:d.id,...d.data()})).sort((a,b)=>tsMillis(b.createdAt)-tsMillis(a.createdAt));
     allForumThreads = (fthS.docs || []).map(d=>({id:d.id,...d.data()})).sort((a,b)=>tsMillis(b.createdAt)-tsMillis(a.createdAt));
     allForumComments = (fcS.docs || []).map(d=>({id:d.id,...d.data()})).sort((a,b)=>tsMillis(a.createdAt)-tsMillis(b.createdAt));
-    allSocialPosts = (spS.docs || []).map(d=>({id:d.id,...d.data()})).sort((a,b)=>tsMillis(b.createdAt)-tsMillis(a.createdAt));
+    allSocialPosts = (spS.docs || []).map(d=>({id:d.id,...d.data()})).sort((a,b)=>(b.pinned?1:0)-(a.pinned?1:0)||(tsMillis(b.pinnedAt)-tsMillis(a.pinnedAt))||(tsMillis(b.createdAt)-tsMillis(a.createdAt)));
     allSocialComments = (scS.docs || []).map(d=>({id:d.id,...d.data()})).sort((a,b)=>tsMillis(a.createdAt)-tsMillis(b.createdAt));
     allBadges = (bS.docs || []).map(d=>({id:d.id,...d.data()})).sort((a,b)=>tsMillis(b.createdAt)-tsMillis(a.createdAt));
     allUserRelationships = (relS.docs || []).map(d=>({id:d.id,...d.data()})).sort((a,b)=>tsMillis(b.createdAt)-tsMillis(a.createdAt));
@@ -1769,13 +1819,11 @@ async function refreshAll(){
   }catch(e){ toast('Erro ao carregar Firestore: '+e.message); }
 }
 
-function nickToEmail(nickOrEmail){
-  const v = nickOrEmail.trim();
-  if(v.includes('@')) return v.toLowerCase();
-  if(v.toLowerCase() === 'thiago') return FOUNDER_EMAIL;
-  const found = allUsers.find(u=>(u.nick||'').toLowerCase()===v.toLowerCase());
-  if(found?.email) return found.email.toLowerCase();
-  return `${v.toLowerCase()}@archiva.app`;
+function nickToEmail(nick){
+  const v = String(nick || '').trim().toLowerCase();
+  // O usuário informa somente o nick. O e-mail interno é usado pelo Firebase Authentication.
+  if(v === 'thiago') return FOUNDER_EMAIL;
+  return `${v}@archiva.app`;
 }
 
 function setAuthMsg(id,text,type='err'){ const el=$(id); el.className=`auth-msg ${type}`; el.textContent=text; }
@@ -1784,7 +1832,8 @@ async function handleLogin(){
   const input = $('loginNick').value.trim();
   const pass = $('loginPass').value;
   setAuthMsg('authMsg','');
-  if(!input || !pass) return setAuthMsg('authMsg','Preencha nick/e-mail e senha.');
+  if(!input || !pass) return setAuthMsg('authMsg','Preencha seu nick e sua senha.');
+  if(/[\s@/]/.test(input)) return setAuthMsg('authMsg','Informe somente seu nick cadastrado, sem espaços ou e-mail.');
   const btn=$('btnLogin');
   btn.disabled=true; btn.textContent='Entrando...';
   try{
@@ -1792,8 +1841,8 @@ async function handleLogin(){
     await signInWithEmailAndPassword(auth, email, pass);
   }catch(e){
     const messages={
-      'auth/invalid-credential':'Nick/e-mail ou senha incorretos.',
-      'auth/user-not-found':'Conta não encontrada. Confira o nick ou e-mail.',
+      'auth/invalid-credential':'Nick ou senha incorretos.',
+      'auth/user-not-found':'Conta não encontrada. Confira seu nick.',
       'auth/wrong-password':'Senha incorreta.',
       'auth/too-many-requests':'Muitas tentativas. Aguarde um pouco e tente novamente.',
       'auth/network-request-failed':'Falha de conexão. Verifique sua internet e tente novamente.'
@@ -1809,7 +1858,7 @@ async function handleRegister(){
   const pass2 = $('regPass2').value;
   setAuthMsg('regMsg','');
   if(!nick || !pass || !pass2) return setAuthMsg('regMsg','Preencha todos os campos.');
-  if(/\s/.test(nick) || nick.includes('@')) return setAuthMsg('regMsg','O nick não pode conter espaços ou @.');
+  if(/[\s@/]/.test(nick)) return setAuthMsg('regMsg','O nick não pode conter espaços ou @.');
   if(pass !== pass2) return setAuthMsg('regMsg','As senhas não coincidem.');
   if(pass.length < 6) return setAuthMsg('regMsg','A senha deve ter pelo menos 6 caracteres.');
 
@@ -1818,24 +1867,37 @@ async function handleRegister(){
   registeringNow = true;
   try{
     await refreshAll().catch(()=>{});
-    if(allUsers.some(u=>(u.nick||'').toLowerCase()===nick.toLowerCase())){
+    const nickLower=nick.toLowerCase();
+    if(allUsers.some(u=>(u.nickLower||u.nick||'').toLowerCase()===nickLower)){
       setAuthMsg('regMsg','Este nick já está em uso!','err');
       return;
     }
     const net = await detectClientNet(null);
-    const email = `${nick.toLowerCase()}@archiva.app`;
+    const email = `${nickLower}@archiva.app`;
     const cred = await createUserWithEmailAndPassword(auth, email, pass);
     const ipHistory = buildIpHistory(null, net);
-    await setDoc(doc(db,'profiles',cred.user.uid),{
-      nick, nickLower:nick.toLowerCase(), email,
-      role:'member', badges:[], following:[], status:'active', approved:false,
-      bio:'', birthDate:'', profileImage:'Backprofile.jpg', coverImage:'Backbanner.jpg',
-      createdAt:serverTimestamp(),
-      ip:net.ip, provider:net.provider, asn:net.asn, location:net.location, countryCode:net.countryCode,
-      device:net.device, browser:net.browser,
-      vpnSuspect:net.vpn, vpnLevel:net.vpnLevel, vpnReasons:net.vpnReasons, ipHistory,
-      activeMinutes:0, lastSeen:Date.now(), currentPage:'login', notifications:[]
-    });
+    try {
+      await runTransaction(db, async tx => {
+        const nickRef=doc(db,'nicknames',nickLower);
+        const nickSnap=await tx.get(nickRef);
+        if(nickSnap.exists()) throw new Error('Este nick já está em uso!');
+        tx.set(nickRef,{uid:cred.user.uid,createdAt:serverTimestamp()});
+        tx.set(doc(db,'profiles',cred.user.uid),{
+          nick, nickLower, email,
+          role:'member', badges:[], following:[], status:'active', approved:false,
+          bio:'', birthDate:'', profileImage:'Backprofile.jpg', coverImage:'Backbanner.jpg',
+          createdAt:serverTimestamp(),
+          ip:net.ip, provider:net.provider, asn:net.asn, location:net.location, countryCode:net.countryCode,
+          device:net.device, browser:net.browser,
+          vpnSuspect:net.vpn, vpnLevel:net.vpnLevel, vpnReasons:net.vpnReasons, ipHistory,
+          activeMinutes:0, lastSeen:Date.now(), currentPage:'login', notifications:[]
+        });
+      });
+    } catch (registrationError) {
+      // A conta Auth recém-criada fica sem perfil se a reserva falhar; remover a sessão e orientar suporte.
+      await deleteUser(cred.user).catch(()=>signOut(auth).catch(()=>{}));
+      throw registrationError;
+    }
     await signOut(auth);
     setAuthMsg('regMsg','Conta cadastrada! Aguardando a aprovação de um administrador.','ok');
     $('regNick').value=''; $('regPass').value=''; $('regPass2').value='';
@@ -2069,7 +2131,7 @@ function openBannerEditorModal(kind){
 function renderSocialPage(m){
   const stats = getSocialStatsForUser(me.id);
   const q = socialSearchNick.trim().toLowerCase();
-  const filtered = allSocialPosts.filter(p => !q || (p.author||'').toLowerCase().includes(q) || plainNick(findUserByNick(p.author)||{nick:p.author}).toLowerCase().includes(q));
+  const filtered = [...allSocialPosts].sort((a,b)=>(b.pinned?1:0)-(a.pinned?1:0)||(tsMillis(b.pinnedAt)-tsMillis(a.pinnedAt))||(tsMillis(b.createdAt)-tsMillis(a.createdAt))).filter(p => !q || (p.author||'').toLowerCase().includes(q) || plainNick(findUserByNick(p.author)||{nick:p.author}).toLowerCase().includes(q));
   const perPage = 10;
   const totalPages = Math.max(1, Math.ceil(filtered.length / perPage));
   if(socialPage > totalPages) socialPage = totalPages;
@@ -2134,8 +2196,9 @@ function renderSocialPage(m){
   if($('btnEditSocialBanner')) $('btnEditSocialBanner').onclick = () => openBannerEditorModal('social');
   $('btnPublishSocial').onclick = async()=>{
     const text = $('socialPostInput').value.trim();
-    let poll = window.__archivaPollDraft || null;
-    if(!poll && $('pollQuestion')){const question=$('pollQuestion').value.trim(),options=[1,2,3,4,5].map(i=>$('pollOpt'+i)?.value.trim()).filter(Boolean);if(question&&options.length>=2&&new Set(options).size===options.length)poll={question,options};else if(question||options.length)return toast('Complete a enquete: informe a pergunta e pelo menos duas opções diferentes.');}
+    let poll = null;
+    if($('pollQuestion')){const question=$('pollQuestion').value.trim(),options=[1,2,3,4,5].map(i=>$('pollOpt'+i)?.value.trim()).filter(Boolean);if(question&&options.length>=2&&new Set(options).size===options.length)poll={question,options};else if(question||options.length)return toast('Complete a enquete: informe a pergunta e pelo menos duas opções diferentes.');}
+    else poll = window.__archivaPollDraft || null;
     const quiz = $('socialQuizComposer')?.querySelector('[data-quiz-ready]') ? window.__archivaQuizDraft : null;
     if(!text && !poll && !quiz) return toast('Escreva algo ou adicione uma enquete ou quiz.');
     try {
@@ -2172,8 +2235,7 @@ function renderSocialPage(m){
     $('relSend').onclick=async()=>{const targetId=$('relTarget').value,type=$('relType').value,target=allUsers.find(u=>u.id===targetId);if(!target)return; if(allUserRelationships.some(r=>r.status==='pending'&&r.type===type&&((r.fromId===me.id&&r.toId===targetId)||(r.fromId===targetId&&r.toId===me.id))))return toast('Já existe uma solicitação pendente entre vocês.');if(allUserRelationships.some(r=>r.status==='accepted'&&r.type===type&&((r.fromId===me.id&&r.toId===targetId)||(r.fromId===targetId&&r.toId===me.id))))return toast('Esse vínculo já existe.');try{await addDoc(collection(db,'user_relationships'),{fromId:me.id,toId:targetId,fromNick:displayNick(me),toNick:displayNick(target),type,status:'pending',createdAt:serverTimestamp()});await pushUserNotification(targetId,{text:`${plainNick(me)} solicitou o vínculo ${type}.`,targetPage:'user',targetId:me.id});$('modalRoot').innerHTML='';toast('Solicitação enviada!');await refreshAll();render();}catch(e){toast('Não foi possível solicitar: '+(e.code||e.message));}};
   };
   $('btnAddPoll').onclick=()=>{
-    $('socialPollComposer').innerHTML=`<div class="social-poll-box"><div class="field"><label>Pergunta da enquete</label><input class="input" id="pollQuestion" placeholder="O que você quer perguntar?"></div><div class="field"><label>Opções (2 a 5)</label><input class="input" id="pollOpt1" placeholder="Opção 1"><input class="input" id="pollOpt2" placeholder="Opção 2" style="margin-top:6px"><input class="input" id="pollOpt3" placeholder="Opção 3 (opcional)" style="margin-top:6px"><input class="input" id="pollOpt4" placeholder="Opção 4 (opcional)" style="margin-top:6px"><input class="input" id="pollOpt5" placeholder="Opção 5 (opcional)" style="margin-top:6px"></div><div class="row"><button class="btn sm" type="button" id="pollReady">Adicionar enquete</button><button class="btn alt sm" type="button" id="pollCancel">Cancelar</button></div></div>`;
-    $('pollReady').onclick=()=>{const question=$('pollQuestion').value.trim(),options=[1,2,3,4,5].map(i=>$('pollOpt'+i).value.trim()).filter(Boolean);if(!question||options.length<2||new Set(options).size!==options.length)return toast('Informe uma pergunta e pelo menos duas opções diferentes.');window.__archivaPollDraft={question,options};$('socialPollComposer').innerHTML='<div class="social-poll-box" data-poll-ready>Enquete pronta para publicação: '+safe(question)+' ('+options.length+' opções). <button class="btn alt sm" type="button" id="pollRemove">Remover</button></div>';$('pollRemove').onclick=()=>{window.__archivaPollDraft=null;$('socialPollComposer').innerHTML='';};};
+    $('socialPollComposer').innerHTML=`<div class="social-poll-box"><div class="field"><label>Pergunta da enquete</label><input class="input" id="pollQuestion" placeholder="O que você quer perguntar?"></div><div class="field"><label>Opções (2 a 5)</label><input class="input" id="pollOpt1" placeholder="Opção 1"><input class="input" id="pollOpt2" placeholder="Opção 2" style="margin-top:6px"><input class="input" id="pollOpt3" placeholder="Opção 3 (opcional)" style="margin-top:6px"><input class="input" id="pollOpt4" placeholder="Opção 4 (opcional)" style="margin-top:6px"><input class="input" id="pollOpt5" placeholder="Opção 5 (opcional)" style="margin-top:6px"></div><div class="small muted">A enquete será publicada junto com o texto ao clicar em Publicar.</div><div class="row"><button class="btn alt sm" type="button" id="pollCancel">Remover enquete</button></div></div>`;
     $('pollCancel').onclick=()=>{$('socialPollComposer').innerHTML='';window.__archivaPollDraft=null;};
   };
   $('btnAddQuiz').onclick=()=>{
@@ -2181,7 +2243,7 @@ function renderSocialPage(m){
     let questionCount=1;
     const renderQuizBuilder=()=>{
       const blocks=Array.from({length:questionCount},(_,i)=>`<div class="social-poll-box" data-quiz-question="${i}"><div class="between"><b>Pergunta ${i+1}</b>${questionCount>1?`<button type="button" class="btn red sm" data-quiz-remove="${i}">Remover</button>`:''}</div><div class="field"><label>Pergunta</label><input class="input" id="quizQ_${i}" placeholder="Digite a pergunta"></div><div class="field"><label>Opções (uma por linha, 2 a 4)</label><textarea class="input" id="quizOpts_${i}" rows="4" placeholder="Primeira opção&#10;Segunda opção&#10;Terceira opção"></textarea></div><div class="field"><label>Qual é a resposta correta?</label><select class="input" id="quizCorrect_${i}"><option value="0">1ª opção</option><option value="1">2ª opção</option><option value="2">3ª opção</option><option value="3">4ª opção</option></select></div></div>`).join('');
-      $('modalRoot').innerHTML=`<div class="modal-back"><div class="modal" style="max-height:88vh;overflow:auto"><h3>✦ Criar quiz</h3><div class="field"><label>Título do quiz</label><input class="input" id="quizTitle" placeholder="Ex.: Quanto você sabe sobre animais?"></div><div class="field"><label>Descrição (opcional)</label><textarea class="input" id="quizDescription" rows="2" placeholder="Conte um pouquinho sobre o quiz..."></textarea></div><div id="quizQuestionBlocks">${blocks}</div><div class="row" style="justify-content:space-between;margin-top:10px"><button type="button" class="btn alt sm" id="quizAddQuestion" ${questionCount>=5?'disabled':''}>＋ Adicionar pergunta</button><span class="small muted">${questionCount}/5 perguntas</span></div><div class="row" style="justify-content:flex-end;margin-top:14px"><button class="btn alt" id="quizCancel">Cancelar</button><button class="btn" id="quizSave">Adicionar quiz</button></div></div></div>`;
+      $('modalRoot').innerHTML=`<div class="modal-back"><div class="modal" style="max-height:88vh;overflow:auto"><h3>✦ Criar quiz</h3><div class="field"><label>Título do quiz</label><input class="input" id="quizTitle" placeholder="Ex.: Quanto você sabe sobre animais?"></div><div class="field"><label>Descrição (opcional)</label><textarea class="input" id="quizDescription" rows="2" placeholder="Conte um pouquinho sobre o quiz..."></textarea></div><div id="quizQuestionBlocks">${blocks}</div><div class="row" style="justify-content:space-between;margin-top:10px"><button type="button" class="btn alt sm" id="quizAddQuestion" ${questionCount>=5?'disabled':''}>＋ Adicionar pergunta</button><span class="small muted">${questionCount}/5 perguntas</span></div><div class="row" style="justify-content:flex-end;margin-top:14px"><button class="btn alt" id="quizCancel">Cancelar</button><button class="btn" id="quizSave">Concluir quiz</button></div></div></div>`;
       $('quizCancel').onclick=()=>{$('modalRoot').innerHTML='';};
       $('quizAddQuestion').onclick=()=>{if(questionCount<5){questionCount++;renderQuizBuilder();}};
       $('modalRoot').querySelectorAll('[data-quiz-remove]').forEach(b=>b.onclick=()=>{if(questionCount>1){questionCount--;renderQuizBuilder();}});
@@ -2216,6 +2278,7 @@ function renderSocialPage(m){
   m.querySelectorAll('[data-rel-reject]').forEach(b=>b.onclick=()=>respondRelationship(b.dataset.relReject,'rejected'));
   bindSocialCardEvents(m);
   m.querySelectorAll('[data-spage]').forEach(b=>b.onclick=()=>{ socialPage = Number(b.dataset.spage); render(); });
+  m.querySelectorAll('[data-sp-pin]').forEach(b=>b.onclick=async()=>{const post=allSocialPosts.find(x=>x.id===b.dataset.spPin);if(!post||!canPinSocial())return;try{await updateDoc(doc(db,'social_posts',post.id),{pinned:!post.pinned,pinnedAt:!post.pinned?serverTimestamp():null});toast(post.pinned?'Publicação desafixada.':'Publicação fixada no topo!');await refreshAll();render();}catch(e){toast('Não foi possível alterar a fixação: '+(e.code||e.message));}});
 }
 
 async function getSharedSourcePost(share){
@@ -2233,7 +2296,7 @@ async function respondRelationship(id,status){
 
 function renderSocialPostCard(p){
   const u = allUsers.find(x=>x.id===p.authorId) || findUserByNick(p.author);
-  const avatar = p.authorImg || u?.profileImage || 'Backprofile.jpg';
+  const avatar = u?.profileImage || p.authorImg || 'Backprofile.jpg';
   const pStats = getSocialStatsForUser(p.authorId);
   const likes = Array.isArray(p.likes)?p.likes:[], dislikes = Array.isArray(p.dislikes)?p.dislikes:[];
   const iLiked = likes.includes(me.id), iDisliked = dislikes.includes(me.id);
@@ -2244,11 +2307,12 @@ function renderSocialPostCard(p){
 
   return `<article class="entry-card" style="box-shadow:none;margin-bottom:12px">
     <div class="entry-head">
+      ${p.pinned?'<span class="pill solid-pink" title="Publicação fixada">📌 Fixado</span>':''}
       <img src="${safe(avatar)}" onerror="this.src='Backprofile.jpg'">
       <div class="grow">
         <div class="row" style="gap:6px">
-          ${nickChipHTML(p.author||'—')}
-          <span class="pill">${safe(p.authorRole||'Membro')}</span>
+          ${nickChipForUserId(p.authorId,p.author||'—')}
+          <span class="pill">${safe(u?roleLabelFromRank(rankOf(u)):(p.authorRole||'Membro'))}</span>
           ${p.category&&p.category!=='Geral'?`<span class="pill">${safe(p.category)}</span>`:''}
 
         </div>
@@ -2258,13 +2322,14 @@ function renderSocialPostCard(p){
         <button type="button" class="social-dots-btn" data-sp-menu="${p.id}" title="Mais opções">${ICONS.dots}</button>
         <div class="social-menu ${isMenuOpen?'':'hide'}">
           ${!p.isShare?`<button type="button" data-sp-edit="${p.id}">${ICONS.edit} Editar</button>`:''}
+          ${canPinSocial()?`<button type="button" data-sp-pin="${p.id}">${p.pinned?'Desafixar':'Fixar no topo'}</button>`:''}
           <button type="button" class="danger" data-sp-del="${p.id}">${ICONS.trash} Apagar</button>
         </div>
       </div>`:''}
     </div>
 
     ${p.isShare && orig ? `
-      <div style="font-weight:700;font-size:13px;margin-bottom:6px">${nickChipHTML(p.author)} compartilhou uma publicação</div>
+      <div style="font-weight:700;font-size:13px;margin-bottom:6px">${nickChipForUserId(p.authorId,p.author)} compartilhou uma publicação</div>
       ${p.text?`<div class="social-text" style="margin-bottom:8px">${safe(p.text)}</div>`:''}
       <div class="social-share-box">
         <div class="social-share-label">${ICONS.share} Publicação original de ${nickChipHTML(orig.author||'—')} • ${safe(orig.date||'')}</div>
@@ -2300,9 +2365,9 @@ function renderSocialCommentNode(c, comments, depth=0){
   const indent=Math.min(depth,6)*10;
   return `<div class="social-comment social-thread-node" style="--reply-depth:${Math.min(depth,6)};margin-left:${indent}px">
     <div class="social-comment-row">
-      <img src="${safe(c.authorImg||u?.profileImage||'Backprofile.jpg')}" class="social-avatar ${depth?'sm':''}" alt="" onerror="this.onerror=null;this.src='Backprofile.jpg'">
+      <img src="${safe(u?.profileImage||c.authorImg||'Backprofile.jpg')}" class="social-avatar ${depth?'sm':''}" alt="" onerror="this.onerror=null;this.src='Backprofile.jpg'">
       <div class="social-body">
-        <div class="social-head"><div class="social-meta">${nickChipHTML(c.author||'—')}<span class="small muted">${fmtDate(c.createdAt)}</span></div>
+        <div class="social-head"><div class="social-meta">${nickChipForUserId(c.authorId,c.author||'—')}<span class="small muted">${fmtDate(c.createdAt)}</span></div>
           ${canModSocial(c)?`<div class="social-more-wrap" onclick="event.stopPropagation()"><button type="button" class="social-dots-btn" data-soc-menu="${c.id}" title="Mais opções">${ICONS.dots}</button><div class="social-menu ${openSocialCommentMenuId===c.id?'':'hide'}"><button type="button" data-soc-edit="${c.id}">${ICONS.edit} Editar</button><button type="button" class="danger" data-soc-del="${c.id}">${ICONS.trash} Apagar</button></div></div>`:''}
         </div>
         <div class="social-text">${formatCommentTextHTML(c)}</div>
@@ -2580,6 +2645,7 @@ function renderBadgesPage(m){
       ${pagerHTML(badgesPage,filteredBadges.length,perPage,'bpage')}
     </section>${footerHTML()}`;
   if($('badgeCategoryFilter')) $('badgeCategoryFilter').onchange=()=>{badgesCategory=$('badgeCategoryFilter').value;badgesPage=1;render();};
+  m.querySelectorAll('[data-bpage]').forEach(b=>b.onclick=()=>{badgesPage=Math.max(1,Number(b.dataset.bpage)||1);render();});
   m.querySelectorAll('.badge-catalog-img').forEach(img=>img.addEventListener('click',()=>openBadgePreview(img.src,img.alt)));
   if($('btnEditBadgesBanner')) $('btnEditBadgesBanner').onclick=()=>openBannerEditorModal('badges');
   if($('btnAddBadge')) $('btnAddBadge').onclick=()=>openBadgeModal(null);
@@ -2660,8 +2726,8 @@ function openHandoutEditorModal(existing = null){
 function renderHandoutReaderPage(m, h){
   const canEdit = canManageHandouts();
   const authorUser = allUsers.find(u=>u.id===h.authorId) || findUserByNick(h.author);
-  const authorImg = h.authorImg || authorUser?.profileImage || 'Backprofile.jpg';
-  const authorRole = h.authorRole || (authorUser ? roleLabelFromRank(rankOf(authorUser)) : 'Membro');
+  const authorImg = authorUser?.profileImage || h.authorImg || 'Backprofile.jpg';
+  const authorRole = authorUser ? roleLabelFromRank(rankOf(authorUser)) : (h.authorRole || 'Membro');
   const bannerSrc = (h.bannerImage || '').trim() || 'Backbanner.jpg';
   const dateLabel = fmtDate(h.updatedAt || h.createdAt);
   const likes = Array.isArray(h.likes) ? h.likes : [];
@@ -2701,7 +2767,7 @@ function renderHandoutReaderPage(m, h){
         <img src="${safe(authorImg)}" class="reader-author-avatar" alt="${safe(h.author||'Autor')}" onerror="this.onerror=null;this.src='Backprofile.jpg'">
         <div class="reader-author-meta">
           <div class="row">
-            ${nickChipHTML(h.author||'—')}
+            ${nickChipForUserId(h.authorId,h.author||'—')}
             <span class="pill">${safe(authorRole)}</span>
           </div>
           <div class="small muted">Publicado em ${safe(dateLabel)}</div>
@@ -2912,8 +2978,8 @@ function renderForumTopicPage(m, topic){
           <div class="forum-thread-main">
             <div class="forum-thread-title">${safe(th.title)}</div>
             <div class="forum-thread-meta">
-              ${nickChipHTML(th.author||'—')}
-              <span class="pill">${safe(th.authorRole||'Membro')}</span>
+              ${nickChipForUserId(th.authorId,th.author||'—')}
+              <span class="pill">${safe((allUsers.find(x=>x.id===th.authorId)?roleLabelFromRank(rankOf(allUsers.find(x=>x.id===th.authorId))):th.authorRole)||'Membro')}</span>
               <span>• ${fmtDate(th.createdAt)}</span>
               <span>• ${cCount} comentário(s)</span>
             </div>
@@ -2945,7 +3011,7 @@ function renderForumTopicPage(m, topic){
 
 function getCommentAvatar(c){
   const u = allUsers.find(x=>x.id===c.authorId) || findUserByNick(c.author);
-  return c.authorImg || u?.profileImage || 'Backprofile.jpg';
+  return u?.profileImage || c.authorImg || 'Backprofile.jpg';
 }
 
 function formatCommentTextHTML(c){
@@ -2997,8 +3063,8 @@ function renderForumThreadPage(m, th){
   const topic = allForumTopics.find(t=>t.id===th.topicId);
   const bannerSrc = (topic?.bannerImage||'').trim() || 'Backbanner.jpg';
   const authorUser = allUsers.find(u=>u.id===th.authorId) || findUserByNick(th.author);
-  const authorImg = th.authorImg || authorUser?.profileImage || 'Backprofile.jpg';
-  const authorRole = th.authorRole || (authorUser ? roleLabelFromRank(rankOf(authorUser)) : 'Membro');
+  const authorImg = authorUser?.profileImage || th.authorImg || 'Backprofile.jpg';
+  const authorRole = authorUser ? roleLabelFromRank(rankOf(authorUser)) : (th.authorRole || 'Membro');
   const likes = Array.isArray(th.likes)?th.likes:[], dislikes = Array.isArray(th.dislikes)?th.dislikes:[];
   const iLiked = likes.includes(me.id), iDisliked = dislikes.includes(me.id);
 
@@ -3042,7 +3108,7 @@ function renderForumThreadPage(m, th){
       <div class="reader-author-card">
         <img src="${safe(authorImg)}" class="reader-author-avatar" alt="${safe(th.author||'Autor')}" onerror="this.onerror=null;this.src='Backprofile.jpg'">
         <div class="reader-author-meta">
-          <div class="row">${nickChipHTML(th.author||'—')}<span class="pill">${safe(authorRole)}</span></div>
+          <div class="row">${nickChipForUserId(th.authorId,th.author||'—')}<span class="pill">${safe(authorRole)}</span></div>
           <div class="small muted">Publicado em ${safe(fmtDate(th.updatedAt||th.createdAt))}</div>
         </div>
       </div>
@@ -3064,7 +3130,7 @@ function renderForumThreadPage(m, th){
             <img src="${safe(getCommentAvatar(c))}" class="social-avatar" alt="" onerror="this.onerror=null;this.src='Backprofile.jpg'">
             <div class="social-body">
               <div class="social-head">
-                <div class="social-meta">${nickChipHTML(c.author||'—')}<span class="pill">${safe(c.authorRole||'Membro')}</span><span class="small muted">${fmtDate(c.createdAt)}</span></div>
+                <div class="social-meta">${nickChipForUserId(c.authorId,c.author||'—')}<span class="pill">${safe((allUsers.find(x=>x.id===c.authorId)?roleLabelFromRank(rankOf(allUsers.find(x=>x.id===c.authorId))):c.authorRole)||'Membro')}</span><span class="small muted">${fmtDate(c.createdAt)}</span></div>
                 ${renderCommentMenuHTML(c)}
               </div>
               <div class="social-text">${formatCommentTextHTML(c)}</div>
@@ -3086,7 +3152,7 @@ function renderForumThreadPage(m, th){
                     <img src="${safe(getCommentAvatar(r))}" class="social-avatar sm" alt="" onerror="this.onerror=null;this.src='Backprofile.jpg'">
                     <div class="social-body">
                       <div class="social-head">
-                        <div class="social-meta">${nickChipHTML(r.author||'—')}<span class="pill">${safe(r.authorRole||'Membro')}</span><span class="small muted">${fmtDate(r.createdAt)}</span></div>
+                        <div class="social-meta">${nickChipForUserId(r.authorId,r.author||'—')}<span class="pill">${safe((allUsers.find(x=>x.id===r.authorId)?roleLabelFromRank(rankOf(allUsers.find(x=>x.id===r.authorId))):r.authorRole)||'Membro')}</span><span class="small muted">${fmtDate(r.createdAt)}</span></div>
                         ${renderCommentMenuHTML(r)}
                       </div>
                       <div class="social-text">${formatCommentTextHTML(r)}</div>
@@ -3386,7 +3452,7 @@ function renderHome(m){
     </div>
     <section class="card">
       <h3 style="margin:0 0 10px;font-family:'Space Grotesk'">Últimos sociais</h3>
-      ${latestSocial.length?`<div class="social-carousel" id="homeSocialCarousel"><div class="social-carousel-track" id="homeSocialTrack" style="width:100%">${latestSocial.map(p=>{const label=p.isShare&&p.sharedFrom?`${nickChipHTML(p.author)} compartilhou uma publicação de ${nickChipHTML(p.sharedFrom.author||'—')}`:`${nickChipHTML(p.author)} postou no Social`;const previewText=p.isShare&&p.sharedFrom?p.sharedFrom.text:p.text;return `<article class="social-carousel-item"><div class="between"><div class="small">${label}</div><span class="small muted">${fmtDate(p.createdAt)}</span></div><div class="social-text" style="margin-top:7px">${safe(p.text||'')}${p.isShare&&previewText?`<div class="social-share-box" style="margin-top:8px">${safe(previewText)}</div>`:''}</div></article>`;}).join('')}</div></div><div class="social-carousel-dots">${latestSocial.map((p,i)=>`<button type="button" class="social-carousel-dot ${i===0?'active':''}" data-social-slide="${i}" aria-label="Ir para publicação ${i+1}"></button>`).join('')}</div>`:'<div class="muted small">Nenhuma postagem no Social ainda.</div>'}
+      ${latestSocial.length?`<div class="social-carousel" id="homeSocialCarousel"><div class="social-carousel-track" id="homeSocialTrack" style="width:100%">${latestSocial.map(p=>{const label=p.isShare&&p.sharedFrom?`${nickChipForUserId(p.authorId,p.author)} compartilhou uma publicação de ${nickChipHTML(p.sharedFrom.author||'—')}`:`${nickChipForUserId(p.authorId,p.author)} postou no Social`;const previewText=p.isShare&&p.sharedFrom?p.sharedFrom.text:p.text;return `<article class="social-carousel-item"><div class="between"><div class="small">${label}</div><span class="small muted">${fmtDate(p.createdAt)}</span></div><div class="social-text" style="margin-top:7px">${safe(p.text||'')}${p.isShare&&previewText?`<div class="social-share-box" style="margin-top:8px">${safe(previewText)}</div>`:''}</div></article>`;}).join('')}</div></div><div class="social-carousel-dots">${latestSocial.map((p,i)=>`<button type="button" class="social-carousel-dot ${i===0?'active':''}" data-social-slide="${i}" aria-label="Ir para publicação ${i+1}"></button>`).join('')}</div>`:'<div class="muted small">Nenhuma postagem no Social ainda.</div>'}
       <div style="text-align:center;margin-top:12px"><button type="button" class="btn alt sm" data-go="social">Ver tudo →</button></div>
     </section>
     <div class="home-split">
@@ -3404,7 +3470,7 @@ function renderHome(m){
       </div>
       <div>
         ${rankOf(me)>=3?`<section class="card"><h3 style="margin:0 0 10px;font-family:'Space Grotesk';display:flex;align-items:center;gap:6px">${ICONS.megaphone} Publicar comunicado oficial</h3><div class="field"><input class="input" id="annTitle" placeholder="Insira seu título aqui"></div>${bbToolbarHTML('annBody')}<div class="field"><textarea id="annBody" placeholder="Insira o conteúdo aqui (suporta BBCode)"></textarea></div><div class="bb-preview" id="annPrev"><span class="muted small">Pré-visualização...</span></div><div class="row" style="justify-content:flex-end;margin-top:10px"><button class="btn" id="btnPubAnn">${ICONS.send} Publicar</button></div></section>`:''}
-        <section class="card"><h3 style="margin:0 0 10px;font-family:'Space Grotesk'">Comunicados oficiais</h3>${allAnnouncements.length?allAnnouncements.map(a=>`<div class="entry-card" style="box-shadow:none;margin-bottom:10px"><div class="between" style="margin-bottom:6px"><b>${safe(a.title)}</b>${rankOf(me)>=3?`<div class="row"><button class="icon-btn" data-edit-ann="${a.id}">${ICONS.edit}</button><button class="icon-btn" data-del-ann="${a.id}">${ICONS.trash}</button></div>`:''}</div><div class="bb-preview" style="border:0;background:transparent;padding:0">${renderBB(a.body||'')}</div><div class="small muted" style="margin-top:8px">Postado por ${nickChipHTML(a.author)} • ${fmtDate(a.createdAt)}</div></div>`).join(''):'<div class="muted small">Nenhum comunicado publicado ainda.</div>'}</section>
+        <section class="card"><h3 style="margin:0 0 10px;font-family:'Space Grotesk'">Comunicados oficiais</h3>${allAnnouncements.length?allAnnouncements.map(a=>`<div class="entry-card" style="box-shadow:none;margin-bottom:10px;${a.pinned?'border-color:var(--pink)':''}"><div class="between" style="margin-bottom:6px"><div><b>${safe(a.title)}</b>${a.pinned?'<span class="pill solid-pink" style="margin-left:6px">📌 Fixado</span>':''}</div>${rankOf(me)>=3?`<div class="row"><button class="btn alt sm" data-ann-pin="${a.id}">${a.pinned?'Desafixar':'Fixar'}</button><button class="icon-btn" data-edit-ann="${a.id}">${ICONS.edit}</button><button class="icon-btn" data-del-ann="${a.id}">${ICONS.trash}</button></div>`:''}</div><div class="bb-preview" style="border:0;background:transparent;padding:0">${renderBB(a.body||'')}</div><div class="small muted" style="margin-top:8px">Postado por ${nickChipHTML(a.author)} • ${fmtDate(a.createdAt)}</div></div>`).join(''):'<div class="muted small">Nenhum comunicado publicado ainda.</div>'}</section>
 
       </div>
     </div>
@@ -3436,6 +3502,7 @@ function renderHome(m){
       }catch(e){ toast('Erro: '+e.message); }
     };
   }
+  m.querySelectorAll('[data-ann-pin]').forEach(b=>b.onclick=async()=>{const a=allAnnouncements.find(x=>x.id===b.dataset.annPin);if(!a)return;try{await updateDoc(doc(db,'announcements',a.id),{pinned:!a.pinned,pinnedAt:!a.pinned?serverTimestamp():null});toast(a.pinned?'Comunicado desafixado.':'Comunicado fixado no topo!');await refreshAll();render();}catch(e){toast('Não foi possível alterar a fixação: '+(e.code||e.message));}});
   m.querySelectorAll('[data-del-ann]').forEach(b=>b.onclick=()=>confirmModal('Apagar comunicado','Deseja apagar este comunicado oficial?',async()=>{
     const id = b.dataset.delAnn;
     await deleteDoc(doc(db,'announcements',id));
@@ -3454,6 +3521,7 @@ function renderHome(m){
 }
 
 async function deleteUserFootprint(user){
+  throw new Error('A exclusão completa de outra conta exige Firebase Admin SDK/Cloud Functions. Sem backend, não é seguro apagar o perfil nem liberar o nick, pois a conta continuará existindo no Firebase Authentication.');
   const uid=user.id, nick=plainNick(user).toLowerCase();
   const jobs=[];
   // Remover requerimentos dirigidos ao perfil excluído, preservando os que ele próprio enviou.
@@ -3469,7 +3537,8 @@ async function deleteUserFootprint(user){
     collectDescendantReplies(comment.id,allForumComments).forEach(reply=>deletedForumCommentIds.add(reply.id));
   }
   allForumComments.filter(x=>deletedThreadIds.includes(x.threadId)||deletedForumCommentIds.has(x.id)).forEach(x=>jobs.push(deleteDoc(doc(db,'forum_comments',x.id))));
-  const deletedPostIds=allSocialPosts.filter(x=>x.authorId===uid).map(x=>x.id);
+  const deletedPostIds=allSocialPosts.filter(x=>x.authorId===uid || x.sharedPostId && allSocialPosts.some(src=>src.id===x.sharedPostId&&src.authorId===uid) || x.sharedFrom?.authorId===uid).map(x=>x.id);
+  allHandouts.filter(x=>x.authorId===uid).forEach(x=>jobs.push(deleteDoc(doc(db,'handouts',x.id))));
   // Reduzir a contagem nas publicações originais dos compartilhamentos removidos.
   for(const share of allSocialPosts.filter(x=>x.authorId===uid && x.isShare)){
     const source=getSharedSourcePost(share);
@@ -3492,10 +3561,18 @@ async function deleteUserFootprint(user){
   // Limpar reações, seguidores e menções estruturadas em documentos de terceiros.
   for(const post of allSocialPosts.filter(x=>x.authorId!==uid)){
     const patch={};
+    if(post.pollVotes && Object.prototype.hasOwnProperty.call(post.pollVotes,uid)){patch.pollVotes={...post.pollVotes};delete patch.pollVotes[uid];}
+    if(post.quizResponses && Object.prototype.hasOwnProperty.call(post.quizResponses,uid)){patch.quizResponses={...post.quizResponses};delete patch.quizResponses[uid];}
     if(Array.isArray(post.likes)&&post.likes.includes(uid))patch.likes=post.likes.filter(x=>x!==uid);
     if(Array.isArray(post.dislikes)&&post.dislikes.includes(uid))patch.dislikes=post.dislikes.filter(x=>x!==uid);
     if(Array.isArray(post.likedBy)&&post.likedBy.includes(uid))patch.likedBy=post.likedBy.filter(x=>x!==uid);
     if(Object.keys(patch).length)jobs.push(updateDoc(doc(db,'social_posts',post.id),patch));
+  }
+  for(const comment of allSocialComments.filter(x=>x.authorId!==uid)){
+    const patch={};
+    if(Array.isArray(comment.likes)&&comment.likes.includes(uid))patch.likes=comment.likes.filter(x=>x!==uid);
+    if(Array.isArray(comment.dislikes)&&comment.dislikes.includes(uid))patch.dislikes=comment.dislikes.filter(x=>x!==uid);
+    if(Object.keys(patch).length)jobs.push(updateDoc(doc(db,'social_comments',comment.id),patch));
   }
   for(const topic of allForumTopics.filter(x=>x.authorId!==uid)){
     const patch={};
@@ -3509,6 +3586,7 @@ async function deleteUserFootprint(user){
     if(Array.isArray(item.dislikes)&&item.dislikes.includes(uid))patch.dislikes=item.dislikes.filter(x=>x!==uid);
     if(Object.keys(patch).length)jobs.push(updateDoc(doc(db,allForumThreads.includes(item)?'forum_threads':'forum_comments',item.id),patch));
   }
+  for(const badge of allBadges){if(Array.isArray(badge.claimedBy)&&badge.claimedBy.includes(uid))jobs.push(updateDoc(doc(db,'badges',badge.id),{claimedBy:badge.claimedBy.filter(x=>x!==uid)}));}
   for(const other of allUsers.filter(x=>x.id!==uid)){
     const patch={};
     if(Array.isArray(other.following)&&other.following.includes(uid))patch.following=other.following.filter(x=>x!==uid);
@@ -3531,16 +3609,15 @@ function renderUserProfile(m,u,isSelf){
   const iFollow = !isSelf && Array.isArray(me.following) && me.following.includes(u.id);
 
   m.innerHTML=`
-    <section class="card" style="padding:12px"><img src="${safe(u.coverImage||'Backbanner.jpg')}" class="profile-banner" onerror="this.src='Backbanner.jpg'"><div class="profile-top"><img src="${safe(u.profileImage||'Backprofile.jpg')}" class="profile-avatar level-framed-avatar" style="--avatar-level-border:${levelBorderColor(u)}" onerror="this.src='Backprofile.jpg'"><div class="profile-info-row"><span class="nick-pill">${safe(displayNick(u))}${rankOf(u)>=3&&u.adminBadgeEnabled?'<span class="admin-crown"> 👑</span>':''}${levelBadgeHTML(u)}</span>${statusPill}${!isSelf?`<button class="btn sm ${iFollow?'alt':''}" id="btnFollowUser">${iFollow?'Seguindo':'Seguir'}</button>`:''}${isSelf?`<button class="btn alt sm" id="btnOpenUserSet">${ICONS.gear} Configurações</button>`:''}${canTrash?`<button class="icon-btn" id="btnTrashUser">${ICONS.trash}</button>`:''}</div></div><div class="row" style="margin:12px 6px 2px;gap:14px"><button type="button" class="follow-stat-btn" id="btnOpenFollowing"><b>${followingIds.length}</b> <span class="muted">seguindo</span></button><button type="button" class="follow-stat-btn" id="btnOpenFollowers"><b>${followersList.length}</b> <span class="muted">seguidores</span></button></div><div style="margin-top:14px"><h3 style="margin:0 0 10px;font-family:'Space Grotesk';font-size:15px">FUNÇÕES</h3>${sealsHTML(u)}</div></section>
+    <section class="card" style="padding:12px"><img src="${safe(u.coverImage||'Backbanner.jpg')}" class="profile-banner" onerror="this.src='Backbanner.jpg'"><div class="profile-top"><img src="${safe(u.profileImage||'Backprofile.jpg')}" class="profile-avatar level-framed-avatar" style="--avatar-level-border:${levelBorderColor(u)};--avatar-level-gradient:${levelBorderGradient(u)};--avatar-level-speed:${levelAnimationSpeed(u)}" onerror="this.src='Backprofile.jpg'"><div class="profile-info-row"><span class="nick-pill">${safe(displayNick(u))}${rankOf(u)>=3&&u.adminBadgeEnabled?'<span class="admin-crown"> 👑</span>':''}${levelBadgeHTML(u)}</span>${statusPill}${!isSelf?`<button class="btn sm ${iFollow?'alt':''}" id="btnFollowUser">${iFollow?'Seguindo':'Seguir'}</button>`:''}${isSelf?`<button class="btn alt sm" id="btnOpenUserSet">${ICONS.gear} Configurações</button>`:''}</div></div><div class="row" style="margin:12px 6px 2px;gap:14px"><button type="button" class="follow-stat-btn" id="btnOpenFollowing"><b>${followingIds.length}</b> <span class="muted">seguindo</span></button><button type="button" class="follow-stat-btn" id="btnOpenFollowers"><b>${followersList.length}</b> <span class="muted">seguidores</span></button></div><div style="margin-top:14px"><h3 style="margin:0 0 10px;font-family:'Space Grotesk';font-size:15px">FUNÇÕES</h3>${sealsHTML(u)}</div></section>
     ${!isSelf?`<section class="card"><h3 style="margin:0 0 10px;font-family:'Space Grotesk'">Vínculos</h3><div class="row" style="flex-wrap:wrap">${['Best 🫂','Crush 💘','Love 💍','Demo 👹','Family 🤝🏻'].map(v=>`<button type="button" class="btn alt sm" data-rel-request="${safe(v)}">Solicitar ${safe(v)}</button>`).join('')}${isFounderUser(me)?'<button type="button" class="btn sm" data-rel-force>⚡ Forçar vínculo</button>':''}</div><div class="small muted" style="margin-top:8px">Solicitações dependem da aceitação do destinatário. A Fundação pode oficializar vínculos diretamente.</div></section>`:''}
     <section class="card"><h3 style="margin:0 0 10px;font-family:'Space Grotesk'">Vínculos aceitos</h3>${allUserRelationships.filter(r=>r.status==='accepted'&&(r.fromId===u.id||r.toId===u.id)).map(r=>{const other=allUsers.find(x=>x.id===(r.fromId===u.id?r.toId:r.fromId));return other?`<div class="between" style="gap:8px;margin:6px 0"><div><span class="relationship-chip">${safe(r.type)}</span> ${nickChipHTML(displayNick(other))}</div>${(me.id===r.fromId||me.id===r.toId)?`<button type="button" class="btn red sm" data-rel-end="${r.id}">Desfazer vínculo</button>`:''}</div>`:''}).join('')||'<div class="small muted">Nenhum vínculo formado ainda.</div>'}</section>
     <section class="card"><div style="margin-bottom:10px;display:flex;align-items:center;gap:6px">${ICONS.book} <span><b>Bio.:</b> ${safe(u.bio||'Sem biografia definida.')}</span></div><div class="profile-meta-line"><span class="profile-meta-item">${ICONS.cal} Ativo desde ${fmtDate(u.createdAt).split(' ')[0]}</span>${birthFmt?`<span class="profile-meta-item">${ICONS.cake} Nascido em ${safe(birthFmt)}</span>`:''}</div></section>
     <section class="card"><h3 style="margin:0 0 10px;font-family:'Space Grotesk';font-size:15px">EMBLEMAS</h3>${claimedBadges.length ? `<div class="profile-badges-grid">${claimedBadges.map(b=>`<div class="profile-badge-card" title="${safe(b.name)}"><img src="${safe(b.image||'Logo.png')}" class="profile-badge-img" alt="${safe(b.name)}" onerror="this.onerror=null;this.src='Logo.png'"><span class="profile-badge-name">${safe(b.name)}</span></div>`).join('')}</div>` : '<div class="emblem-empty">Sem emblemas adicionais</div>'}</section>
-    <section class="card"><h3 style="margin:0 0 12px;font-family:'Space Grotesk';font-size:15px">HISTÓRICO</h3>${approvedReqs.length?approvedReqs.map(r=>{const author=allUsers.find(x=>x.id===r.authorId)||findUserByNick(r.author);return `<div class="entry-card profile-history-card"><div class="profile-history-head"><div>${nickChipHTML(r.author)} postou uma <b style="color:${r.type==='Promoção'?'var(--green)':'var(--red)'}">${safe(r.type.toLowerCase())}</b></div><span class="small muted">${fmtDate(r.createdAt)}</span></div>${r.newRole?`<div class="req-role-change profile-history-role">${safe(roleLabelFromRank(ROLE_ORDER[r.oldRole]??0))} <span>→</span> ${safe(roleLabelFromRank(ROLE_ORDER[r.newRole]??0))}</div>`:''}<div class="entry-author-box profile-history-content"><div class="entry-author-mini"><img class="level-framed-avatar" style="--avatar-level-border:${levelBorderColor(author)}" src="${safe(r.authorImg||author?.profileImage||'Backprofile.jpg')}" onerror="this.onerror=null;this.src='Backprofile.jpg'">${nickChipHTML(r.author)}<span>${safe(r.authorRole||'Membro')}</span></div><div class="profile-history-reason"><b>Motivo:</b><div>${safe(r.description||'—')}</div></div></div>${reviewedLineHTML(r)}</div>`;}).join(''):'<div class="muted small">Nenhum registro aprovado no histórico.</div>'}</section>
+    <section class="card"><h3 style="margin:0 0 12px;font-family:'Space Grotesk';font-size:15px">HISTÓRICO</h3>${approvedReqs.length?approvedReqs.map(r=>{const author=allUsers.find(x=>x.id===r.authorId)||findUserByNick(r.author);return `<div class="entry-card profile-history-card"><div class="profile-history-head"><div>${nickChipForUserId(r.authorId,r.author)} postou uma <b style="color:${r.type==='Promoção'?'var(--green)':'var(--red)'}">${safe(r.type.toLowerCase())}</b></div><span class="small muted">${fmtDate(r.createdAt)}</span></div>${r.newRole?`<div class="req-role-change profile-history-role">${safe(roleLabelFromRank(ROLE_ORDER[r.oldRole]??0))} <span>→</span> ${safe(roleLabelFromRank(ROLE_ORDER[r.newRole]??0))}</div>`:''}<div class="entry-author-box profile-history-content"><div class="entry-author-mini"><img class="level-framed-avatar" style="--avatar-level-border:${levelBorderColor(author)};--avatar-level-gradient:${levelBorderGradient(author)};--avatar-level-speed:${levelAnimationSpeed(author)}" src="${safe(author?.profileImage||r.authorImg||'Backprofile.jpg')}" onerror="this.onerror=null;this.src='Backprofile.jpg'">${nickChipForUserId(r.authorId,r.author)}<span>${safe((allUsers.find(x=>x.id===r.authorId)?roleLabelFromRank(rankOf(allUsers.find(x=>x.id===r.authorId))):r.authorRole)||'Membro')}</span></div><div class="profile-history-reason"><b>Motivo:</b><div>${safe(r.description||'—')}</div></div></div>${reviewedLineHTML(r)}</div>`;}).join(''):'<div class="muted small">Nenhum registro aprovado no histórico.</div>'}</section>
     ${footerHTML()}`;
   m.querySelectorAll('.profile-badge-img').forEach(img=>img.addEventListener('click',()=>openBadgePreview(img.src,img.alt)));
   if(isSelf) $('btnOpenUserSet').onclick=()=>go('userSettings');
-  if(canTrash) $('btnTrashUser').onclick=()=>confirmModal('Apagar perfil',`Deseja apagar o perfil de ${displayNick(u)}?`,async()=>{ await deleteUserFootprint(u); toast('Perfil e conteúdos associados apagados.'); await refreshAll(); go('home'); },'Apagar',true);
   $('btnOpenFollowing').onclick = () => openFollowListModal(u, 'following');
   $('btnOpenFollowers').onclick = () => openFollowListModal(u, 'followers');
   m.querySelectorAll('[data-rel-end]').forEach(b=>b.onclick=()=>{
@@ -3577,15 +3654,41 @@ function renderUserProfile(m,u,isSelf){
 }
 
 function renderUserSettings(m){
-  m.innerHTML=`${backBarHTML()}<section class="card"><div class="between" style="margin-bottom:14px"><h2 style="margin:0;font-family:'Space Grotesk'">Configurações do Perfil</h2><button class="btn alt sm" id="backMyProf">Voltar</button></div><div class="field"><label>Biografia:</label><textarea id="setBio">${safe(me.bio||'')}</textarea></div><div class="field"><label>Data de nascimento:</label><input class="input" id="setBirth" type="date" value="${safe(me.birthDate||'')}"></div><div class="field"><label>Foto de capa:</label><input class="input" id="setCover" value="${safe(me.coverImage||'')}"></div><div class="field"><label>Foto de perfil:</label><input class="input" id="setAvatar" value="${safe(me.profileImage||'')}"></div>${rankOf(me)>=3?`<div class="field"><label><input type="checkbox" id="setAdminBadge" ${me.adminBadgeEnabled?'checked':''}> Ativar identificador de admin (👑 ao lado do nick)</label></div>`:''}<hr style="border:0;border-top:1px solid var(--line);margin:18px 0"><div class="field"><label>Mudar senha (opcional):</label><input class="input" id="setPass" type="password" placeholder="Nova senha"></div><div class="field"><label>Confirmar nova senha:</label><input class="input" id="setPass2" type="password" placeholder="Confirme a nova senha"></div><button class="btn" id="btnSaveUserSet">Salvar alterações</button></section>${footerHTML()}`;
+  m.innerHTML=`${backBarHTML()}<section class="card"><div class="between" style="margin-bottom:14px"><h2 style="margin:0;font-family:'Space Grotesk'">Configurações do Perfil</h2><button class="btn alt sm" id="backMyProf">Voltar</button></div><div class="field"><label>Nick:</label><input class="input" id="setNick" maxlength="24" value="${safe(displayNick(me))}" autocomplete="nickname"><div class="small muted">Sem espaços ou @. O nick precisa estar disponível.</div></div><div class="field"><label>Biografia:</label><textarea id="setBio">${safe(me.bio||'')}</textarea></div><div class="field"><label>Data de nascimento:</label><input class="input" id="setBirth" type="date" value="${safe(me.birthDate||'')}"></div><div class="field"><label>Foto de capa:</label><input class="input" id="setCover" value="${safe(me.coverImage||'')}"></div><div class="field"><label>Foto de perfil:</label><input class="input" id="setAvatar" value="${safe(me.profileImage||'')}"></div>${rankOf(me)>=3?`<div class="field"><label><input type="checkbox" id="setAdminBadge" ${me.adminBadgeEnabled?'checked':''}> Ativar identificador de admin (👑 ao lado do nick)</label></div>`:''}<hr style="border:0;border-top:1px solid var(--line);margin:18px 0"><div class="field"><label>Mudar senha (opcional):</label><input class="input" id="setPass" type="password" placeholder="Nova senha"><div class="small muted">O Firebase pode solicitar novo login se a sessão estiver antiga.</div></div><div class="field"><label>Confirmar nova senha:</label><input class="input" id="setPass2" type="password" placeholder="Confirme a nova senha"></div><button class="btn" id="btnSaveUserSet">Salvar alterações</button></section>${footerHTML()}`;
   $('backMyProf').onclick=()=>go('myprofile');
   $('btnSaveUserSet').onclick=async()=>{
     const p1=$('setPass').value,p2=$('setPass2').value;
+    const nextNick=$('setNick').value.trim();
+    if(!nextNick || /[\s@/]/.test(nextNick)) return toast('O nick não pode conter espaços ou @.');
+    if(p1||p2){ if(p1!==p2) return toast('As senhas não coincidem.'); if(p1.length<6) return toast('A senha deve ter pelo menos 6 caracteres.'); }
     try{
+      const oldNickLower=String(me.nickLower||me.nick||'').toLowerCase();
+      const newNickLower=nextNick.toLowerCase();
+      if(newNickLower!==oldNickLower){
+        const oldEmail=authUser.email;
+        const newEmail=`${newNickLower}@archiva.app`;
+        if(!authUser) throw new Error('Sessão de autenticação indisponível.');
+        await updateEmail(authUser,newEmail);
+        try{
+          await runTransaction(db,async tx=>{
+            const newNickRef=doc(db,'nicknames',newNickLower);
+            const oldNickRef=doc(db,'nicknames',oldNickLower);
+            const profileRef=doc(db,'profiles',me.id);
+            const newNickSnap=await tx.get(newNickRef);
+            if(newNickSnap.exists() && newNickSnap.data().uid!==me.id) throw new Error('Este nick já está em uso.');
+            if(!newNickSnap.exists()) tx.set(newNickRef,{uid:me.id,createdAt:serverTimestamp()});
+            if(oldNickLower!==newNickLower) tx.delete(oldNickRef);
+            tx.update(profileRef,{nick:nextNick,nickLower:newNickLower,email:newEmail});
+          });
+        }catch(err){
+          if(oldEmail) await updateEmail(authUser,oldEmail).catch(()=>{});
+          throw err;
+        }
+      }
       await updateDoc(doc(db,'profiles',me.id),{bio:$('setBio').value.trim(),birthDate:$('setBirth').value,coverImage:$('setCover').value.trim()||'Backbanner.jpg',profileImage:$('setAvatar').value.trim()||'Backprofile.jpg',...(rankOf(me)>=3?{adminBadgeEnabled:$('setAdminBadge')?.checked===true}:{})});
-      if(p1||p2){ if(p1!==p2) return toast('As senhas não coincidem.'); await updatePassword(authUser,p1); }
+      if(p1||p2) await updatePassword(authUser,p1);
       toast('Configurações salvas!'); await refreshAll(); go('myprofile');
-    }catch(e){ toast('Erro: '+e.message); }
+    }catch(e){ toast('Erro: '+(e.message||e.code)); }
   };
 }
 
@@ -3594,10 +3697,10 @@ function renderFigureProfile(m,f){
   const pos=histories.filter(x=>x.category==='Positivo').length, neg=histories.filter(x=>x.category==='Negativo').length, inf=histories.filter(x=>x.category==='Informativo').length;
   const likes=f.likes||[], dislikes=f.dislikes||[], iLiked=likes.includes(me.id), iDisliked=dislikes.includes(me.id), extras=f.extras||[];
   m.innerHTML=`
-    <section class="card" style="padding:12px"><img src="${safe(f.coverImage||'Backbanner.jpg')}" class="profile-banner" onerror="this.src='Backbanner.jpg'"><div class="profile-top"><img src="${safe(f.profileImage||'Backprofile.jpg')}" class="profile-avatar level-framed-avatar" style="--avatar-level-border:${levelBorderColor(f)}" onerror="this.src='Backprofile.jpg'"><div class="profile-info-row"><span class="nick-pill">${safe(f.name)}</span><span class="pill">Figura Pública</span>${r>=1?`<button class="btn alt sm" id="btnFigSet">${ICONS.gear} Configurações</button>`:''}</div></div><div style="margin:10px 6px 6px;font-weight:700;font-size:13px">Categoria: <span class="muted">${safe((f.category||'Outros').toLowerCase())}</span></div><div class="between" style="background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-top:8px;align-items:flex-end"><div style="font-size:13.5px;flex:1;min-width:0;overflow-wrap:anywhere">${ICONS.book} <b>Bio.:</b> ${safe(f.bio||'Sem biografia.')}</div>${r>=2?`<button class="icon-btn" id="btnEditFigBio" style="flex-shrink:0">${ICONS.edit}</button>`:''}</div></section>
+    <section class="card" style="padding:12px"><img src="${safe(f.coverImage||'Backbanner.jpg')}" class="profile-banner" onerror="this.src='Backbanner.jpg'"><div class="profile-top"><img src="${safe(f.profileImage||'Backprofile.jpg')}" class="profile-avatar level-framed-avatar" style="--avatar-level-border:${levelBorderColor(f)};--avatar-level-gradient:${levelBorderGradient(f)};--avatar-level-speed:${levelAnimationSpeed(f)}" onerror="this.src='Backprofile.jpg'"><div class="profile-info-row"><span class="nick-pill">${safe(f.name)}</span><span class="pill">Figura Pública</span>${r>=1?`<button class="btn alt sm" id="btnFigSet">${ICONS.gear} Configurações</button>`:''}</div></div><div style="margin:10px 6px 6px;font-weight:700;font-size:13px">Categoria: <span class="muted">${safe((f.category||'Outros').toLowerCase())}</span></div><div class="between" style="background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-top:8px;align-items:flex-end"><div style="font-size:13.5px;flex:1;min-width:0;overflow-wrap:anywhere">${ICONS.book} <b>Bio.:</b> ${safe(f.bio||'Sem biografia.')}</div>${r>=2?`<button class="icon-btn" id="btnEditFigBio" style="flex-shrink:0">${ICONS.edit}</button>`:''}</div></section>
     <section class="card"><div class="small muted" style="margin-bottom:8px;display:flex;align-items:center;gap:5px">${ICONS.cal} Cadastrado em ${fmtDate(f.createdAt).split(' ')[0]} por ${nickChipHTML(f.createdBy||'—')}</div><b style="font-size:13.5px">Reputação</b><div class="row" style="margin-top:8px"><span class="pill green">▲ ${pos} positivos</span><span class="pill red">▼ ${neg} negativos</span><span class="pill blue">ℹ ${inf} informativos</span></div><div class="row" style="margin-top:12px"><button class="btn sm ${iLiked?'green':'alt'}" id="btnLikeFig">${ICONS.thumbUp} ${likes.length}</button><button class="btn sm ${iDisliked?'red':'alt'}" id="btnDislikeFig">${ICONS.thumbDown} ${dislikes.length}</button></div></section>
     <section class="card"><div class="between" style="margin-bottom:10px"><h3 style="margin:0;font-family:'Space Grotesk';font-size:15px">Adicionais</h3>${r>=1?`<button class="btn sm" id="btnAddExtra">${ICONS.plus}</button>`:''}</div>${extras.length?extras.map((ex,idx)=>`<div class="between" style="padding:8px 0;border-bottom:1px solid var(--line)"><span style="font-size:13.5px">• ${safe(ex)}</span><div class="row">${r>=1?`<button class="icon-btn" data-edit-ex="${idx}">${ICONS.edit}</button>`:''}${r>=3?`<button class="icon-btn" data-del-ex="${idx}">${ICONS.trash}</button>`:''}</div></div>`).join(''):'<div class="muted small">Nenhum adicional registrado.</div>'}</section>
-    <section class="card"><h3 style="margin:0 0 12px;font-family:'Space Grotesk';font-size:15px">Histórico</h3>${histories.length?histories.map(h=>`<div class="entry-card" style="box-shadow:none;margin-bottom:10px"><div class="between"><div>${nickChipHTML(h.author)} postou um <b style="color:${h.category==='Positivo'?'var(--green)':h.category==='Negativo'?'var(--red)':'var(--blue)'}">histórico ${safe((h.category||'').toLowerCase())}</b></div><span class="small muted">${fmtDate(h.createdAt)}</span></div><div style="font-weight:800;margin:6px 0">Título: ${safe(h.title)}</div><div class="entry-author-box"><div class="entry-author-mini"><img src="${safe(h.authorImg||'Backprofile.jpg')}" onerror="this.src='Backprofile.jpg'">${nickChipHTML(h.author)}<span>${safe(h.authorRole||'')}</span></div><div><div><b class="small">Descrição:</b><div style="font-size:13px;margin:3px 0 6px;white-space:pre-line">${safe(h.description)}</div></div>${renderSourcesHTML(h.sources)}</div></div>${reviewedLineHTML(h)}</div>`).join(''):'<div class="muted small">Nenhum histórico aprovado ainda.</div>'}</section>
+    <section class="card"><h3 style="margin:0 0 12px;font-family:'Space Grotesk';font-size:15px">Histórico</h3>${histories.length?histories.map(h=>`<div class="entry-card" style="box-shadow:none;margin-bottom:10px"><div class="between"><div>${nickChipForUserId(h.authorId,h.author)} postou um <b style="color:${h.category==='Positivo'?'var(--green)':h.category==='Negativo'?'var(--red)':'var(--blue)'}">histórico ${safe((h.category||'').toLowerCase())}</b></div><span class="small muted">${fmtDate(h.createdAt)}</span></div><div style="font-weight:800;margin:6px 0">Título: ${safe(h.title)}</div><div class="entry-author-box"><div class="entry-author-mini"><img src="${safe((allUsers.find(x=>x.id===h.authorId)?.profileImage)||h.authorImg||'Backprofile.jpg')}" onerror="this.src='Backprofile.jpg'">${nickChipForUserId(h.authorId,h.author)}<span>${safe(h.authorRole||'')}</span></div><div><div><b class="small">Descrição:</b><div style="font-size:13px;margin:3px 0 6px;white-space:pre-line">${safe(h.description)}</div></div>${renderSourcesHTML(h.sources)}</div></div>${reviewedLineHTML(h)}</div>`).join(''):'<div class="muted small">Nenhum histórico aprovado ainda.</div>'}</section>
     ${footerHTML()}`;
   if(r>=1) $('btnFigSet').onclick=()=>go('figureSettings');
   $('btnLikeFig').onclick=async()=>{ let nl=[...likes],nd=dislikes.filter(id=>id!==me.id); if(iLiked) nl=nl.filter(id=>id!==me.id); else nl.push(me.id); await updateDoc(doc(db,'figures',f.id),{likes:nl,dislikes:nd}); await refreshAll(); render(); };
@@ -3750,8 +3853,8 @@ function renderReqCards(list,showSIActions){
       : '';
     return `<div class="entry-card req-layout-card">
       <div class="req-layout-head">
-        <img src="${safe(r.authorImg||'Backprofile.jpg')}" onerror="this.src='Backprofile.jpg'">
-        <div class="req-layout-author"><div><b>${nickChipHTML(r.author)}</b> postou um(a) <b class="req-type-name">${safe(r.type.toLowerCase())}</b></div><span class="small muted">${fmtDate(r.createdAt)}</span></div>
+        <img src="${safe((allUsers.find(x=>x.id===r.authorId)?.profileImage)||r.authorImg||'Backprofile.jpg')}" onerror="this.src='Backprofile.jpg'">
+        <div class="req-layout-author"><div><b>${nickChipForUserId(r.authorId,r.author)}</b> postou um(a) <b class="req-type-name">${safe(r.type.toLowerCase())}</b></div><span class="small muted">${fmtDate(r.createdAt)}</span></div>
         <span class="pill ${statusClass}">${statusLabel}</span>
       </div>
       ${isRoleMove?`<div class="req-role-change">${safe(r.oldRole?roleLabelFromRank(ROLE_ORDER[r.oldRole]??0):'Função anterior')} <span>→</span> ${safe(r.newRole?roleLabelFromRank(ROLE_ORDER[r.newRole]??0):'Nova função')}</div>`:''}
@@ -3813,22 +3916,20 @@ function renderAdminPanel(m){
   m.innerHTML=`
     ${backBarHTML()}
     <div class="stats-grid" style="grid-template-columns:repeat(3,minmax(0,1fr))"><div class="stat-card"><div class="stat-top"><div class="stat-ico">${ICONS.users}</div><span>Aprovações pendentes</span></div><div class="stat-num">${pendingUsers.length}</div></div><div class="stat-card"><div class="stat-top"><div class="stat-ico">${ICONS.shield}</div><span>Contas ativas</span></div><div class="stat-num">${activeUsers.length}</div></div><div class="stat-card"><div class="stat-top"><div class="stat-ico">${ICONS.warn}</div><span>Alertas de VPN / IP</span></div><div class="stat-num">${ipFlagsCount}</div></div></div>
-    <section class="card"><div class="between" style="gap:10px"><div><h3 style="margin:0;font-family:'Space Grotesk'">Personalização de perfil</h3><div class="small muted">Gerencie níveis e aparência dos chips de todos os usuários.</div></div><button class="btn" id="openAdminProfileCustomization">Abrir personalização</button></div></section>
-    <section class="card"><h3 style="margin:0 0 12px;font-family:'Space Grotesk'">Contas aguardando aprovação</h3>${pendingUsers.length?pendingUsers.map(u=>`<div class="entry-card" style="box-shadow:none"><div class="between"><div><b>${safe(u.nick)}</b> <span class="small muted">(${safe(u.email)})</span><div class="small muted">Cadastro: ${fmtDate(u.createdAt)}</div><div class="small muted">IP: ${safe(u.ip||'—')} • ${safe(u.provider||'—')} • ${safe(u.location||'—')} • ${safe(u.device||'—')}</div></div><div class="row"><button class="btn green sm" data-app-u="${u.id}">Aprovar</button><button class="btn red sm" data-rej-u="${u.id}">Reprovar</button></div></div></div>`).join(''):'<div class="muted small">Nenhuma conta pendente.</div>'}</section>
+    <section class="card"><div class="between" style="gap:10px;flex-wrap:wrap"><div><h3 style="margin:0;font-family:'Space Grotesk'">Personalização de perfil</h3><div class="small muted">Gerencie níveis e aparência dos chips de todos os usuários.</div></div><div class="row"><button class="btn" id="openAdminProfileCustomization">Abrir personalização</button></div></div></section>
+    <section class="card"><h3 style="margin:0 0 12px;font-family:'Space Grotesk'">Contas aguardando aprovação</h3>${pendingUsers.length?pendingUsers.map(u=>`<div class="entry-card" style="box-shadow:none"><div class="between"><div><b>${safe(u.nick)}</b> <span class="small muted">(${safe(u.email)})</span><div class="small muted">Cadastro: ${fmtDate(u.createdAt)}</div><div class="small muted">IP: ${safe(u.ip||'—')} • ${safe(u.provider||'—')} • ${safe(u.location||'—')} • ${safe(u.device||'—')}</div></div><div class="row"><button class="btn green sm" data-app-u="${u.id}">Aprovar</button></div></div></div>`).join(''):'<div class="muted small">Nenhuma conta pendente.</div>'}</section>
     <section class="card"><h3 style="margin:0 0 12px;font-family:'Space Grotesk'">Gerenciamento de usuários e telemetria</h3><div class="table-wrap"><table class="data"><thead><tr><th>Usuário</th><th>Função</th><th>Rede / IP</th><th>Dispositivo</th><th>VPN / IP</th><th>Status</th><th>Ações</th></tr></thead><tbody>${activeUsers.map(u=>{
       const r=rankOf(u), locked=isFounder01(u)&&!isFounder01(me);
       const hist = Array.isArray(u.ipHistory)&&u.ipHistory.length ? u.ipHistory : [{ip:u.ip||'desconhecido',provider:u.provider||'desconhecido',asn:u.asn||'',location:u.location||'Desconhecido',device:u.device||'Desconhecido',browser:u.browser||'',vpn:Boolean(u.vpnSuspect),vpnReasons:u.vpnReasons||[]}];
       const latestEntry = hist[hist.length - 1];
       const cls = classifyIpEntry(latestEntry, activeUsers, u.id);
       const anyVpn = hist.some(h => classifyIpEntry(h, activeUsers, u.id).isVpn);
-      return `<tr><td><b>${nickChipHTML(displayNick(u))}</b><div class="small muted">${safe(u.email||'')}</div></td><td>${r===4?'<span class="pill">Fundador</span>':`<select data-role-u="${u.id}" ${locked?'disabled':''}>${['member','si','moderator','admin'].map(rk=>`<option value="${rk}" ${u.role===rk?'selected':''}>${roleLabelFromRank(ROLE_ORDER[rk])}</option>`).join('')}</select>`}</td><td><div><b>${safe(u.ip||'—')}</b></div><div class="small muted">${safe(u.provider||'—')} ${safe(u.asn||'')}</div><div class="small muted">${safe(u.location||'—')}</div></td><td><div>${safe(u.device||'—')}</div><div class="small muted">${safe(u.browser||'—')}</div></td><td><span class="pill ${cls.tone}">${cls.badge}</span>${anyVpn?'<div class="small" style="color:var(--red);font-weight:700;margin-top:3px">Histórico com VPN</div>':''}</td><td><span class="pill ${u.status==='banned'?'red':'green'}">${u.status==='banned'?'Banido':'Ativo'}</span></td><td><div class="row"><button class="btn alt sm" data-hist-u="${u.id}">Histórico IPs (${hist.length})</button>${!locked?`<button class="btn alt sm" data-ban-u="${u.id}">${u.status==='banned'?'Desbanir':'Banir'}</button><button class="icon-btn" data-del-u="${u.id}">${ICONS.trash}</button>`:''}</div></td></tr>`;
+      return `<tr><td><b>${nickChipHTML(displayNick(u))}</b><div class="small muted">${safe(u.email||'')}</div></td><td>${r===4?'<span class="pill">Fundador</span>':`<select data-role-u="${u.id}" ${locked?'disabled':''}>${['member','si','moderator','admin'].map(rk=>`<option value="${rk}" ${u.role===rk?'selected':''}>${roleLabelFromRank(ROLE_ORDER[rk])}</option>`).join('')}</select>`}</td><td><div><b>${safe(u.ip||'—')}</b></div><div class="small muted">${safe(u.provider||'—')} ${safe(u.asn||'')}</div><div class="small muted">${safe(u.location||'—')}</div></td><td><div>${safe(u.device||'—')}</div><div class="small muted">${safe(u.browser||'—')}</div></td><td><span class="pill ${cls.tone}">${cls.badge}</span>${anyVpn?'<div class="small" style="color:var(--red);font-weight:700;margin-top:3px">Histórico com VPN</div>':''}</td><td><span class="pill ${u.status==='banned'?'red':'green'}">${u.status==='banned'?'Banido':'Ativo'}</span></td><td><div class="row"><button class="btn alt sm" data-hist-u="${u.id}">Histórico IPs (${hist.length})</button>${!locked?`<button class="btn alt sm" data-ban-u="${u.id}">${u.status==='banned'?'Desbanir':'Banir'}</button>`:''}</div></td></tr>`;
     }).join('')}</tbody></table></div></section>${footerHTML()}`;
   m.querySelectorAll('[data-app-u]').forEach(b=>b.onclick=async()=>{ await updateDoc(doc(db,'profiles',b.dataset.appU),{approved:true,status:'active'}); toast('Conta aprovada!'); await refreshAll(); render(); });
-  m.querySelectorAll('[data-rej-u]').forEach(b=>b.onclick=()=>confirmModal('Reprovar conta','Deseja excluir esta conta pendente?',async()=>{ await deleteDoc(doc(db,'profiles',b.dataset.rejU)); toast('Conta reprovada.'); await refreshAll(); render(); },'Reprovar',true));
   m.querySelectorAll('[data-role-u]').forEach(s=>s.onchange=async()=>{await updateDoc(doc(db,'profiles',s.dataset.roleU),{role:s.value,...(ROLE_ORDER[s.value]<3?{adminBadgeEnabled:false,badges:[]}:{})});toast('Cargo atualizado!');await refreshAll();render();});
   m.querySelectorAll('[data-ban-u]').forEach(b=>b.onclick=async()=>{ const u=allUsers.find(x=>x.id===b.dataset.banU); await updateDoc(doc(db,'profiles',u.id),{status:u.status==='banned'?'active':'banned'}); toast('Status atualizado.'); await refreshAll(); render(); });
-  m.querySelectorAll('[data-del-u]').forEach(b=>b.onclick=()=>confirmModal('Excluir conta','Deseja excluir permanentemente este perfil do Firestore?',async()=>{ const target=allUsers.find(x=>x.id===b.dataset.delU); if(target) await deleteUserFootprint(target); toast('Perfil e conteúdos associados excluídos.'); await refreshAll(); render(); },'Excluir',true));
-  m.querySelectorAll('[data-hist-u]').forEach(b=>b.onclick=()=>openIpHistoryModal(b.dataset.histU));
+    m.querySelectorAll('[data-hist-u]').forEach(b=>b.onclick=()=>openIpHistoryModal(b.dataset.histU));
   $('openAdminProfileCustomization').onclick=()=>{adminSubPage='profile';render();};
 }
 
@@ -3941,7 +4042,7 @@ applyTheme();
 onAuthStateChanged(auth,async user=>{
   authUser=user;
   if(registeringNow) return;
-  if(!user){ clearInterval(activeTimer); me=null; seenNotifCount=0; $('app').classList.add('hide'); $('authView').classList.remove('hide'); refreshAll().catch(()=>{}); return; }
+  if(!user){ stopRealtimeSync(); clearInterval(activeTimer); me=null; seenNotifCount=0; $('app').classList.add('hide'); $('authView').classList.remove('hide'); refreshAll().catch(()=>{}); return; }
   try{await refreshAll();}catch(e){setAuthMsg('authMsg','Não foi possível carregar seu perfil: '+(e.code||e.message));await signOut(auth);return;}
   const profile=allUsers.find(u=>u.id===user.uid);
   if(!profile){ await signOut(auth); setAuthMsg('authMsg','Perfil não encontrado no Firestore.'); return; }
@@ -3953,7 +4054,7 @@ onAuthStateChanged(auth,async user=>{
   currentPage=route.page;
   const synced=await syncUserTelemetry(user.uid,profile);
   me={...profile,...synced,currentPage};
-  updateHeaderUser(); renderDrawer(); go(currentPage,{syncHash:true});
+  updateHeaderUser(); renderDrawer(); go(currentPage,{syncHash:true}); startRealtimeSync();
   clearInterval(activeTimer);
   activeTimer=setInterval(async()=>{
     if(!me||!authUser) return;
