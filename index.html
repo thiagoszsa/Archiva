@@ -861,7 +861,7 @@ main{max-width:1240px;padding:18px 18px 88px}
 .profile-history-head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:13px}
 .profile-history-content{margin-top:9px;padding:10px;gap:11px}
 .profile-history-content .entry-author-mini{min-width:78px;max-width:100px;padding-right:10px}
-.profile-history-content .entry-author-mini img{width:38px;height:38px}
+.profile-history-content .entry-author-mini img{width:46px;height:46px}
 .profile-history-reason{font-size:13px;line-height:1.5;justify-content:flex-start!important}
 .profile-history-reason>div{margin-top:3px;white-space:pre-line}
 .profile-history-role{font-size:clamp(16px,2vw,20px);margin:9px 0}
@@ -891,7 +891,7 @@ main{max-width:1240px;padding:18px 18px 88px}
   .req-actions .btn{font-size:12px;padding:8px 9px}
   .profile-history-content{gap:9px;padding:9px}
   .profile-history-content .entry-author-mini{min-width:68px;max-width:82px;padding-right:8px}
-  .profile-history-content .entry-author-mini img{width:34px;height:34px}
+  .profile-history-content .entry-author-mini img{width:42px;height:42px}
   .profile-history-content .nick-chip{font-size:10px;padding:2px 6px}
   .social-thread-node{margin-left:calc(var(--reply-depth,0)*3px)!important}
 }
@@ -917,15 +917,15 @@ main{max-width:1240px;padding:18px 18px 88px}
 .top-user{padding:3px 5px;gap:5px}
 .top-user img{width:30px;height:30px}
 .req-status-panel{padding:12px 13px;margin-bottom:10px}
-.req-status-panel .req-section-head{margin:0;padding:0;border:0;justify-content:flex-start}
-.req-status-panel .si-status-chip{display:inline-flex;align-items:center;gap:7px;border:1px solid transparent;border-radius:999px;padding:5px 10px;font-size:11.5px;line-height:1.2;font-weight:800}
+.req-status-panel .req-section-head{margin:0;padding:0;border:0;justify-content:flex-end}
+.req-status-panel .si-status-chip{display:inline-flex;align-items:center;gap:6px;border:1px solid transparent;border-radius:999px;padding:4px 8px;font-size:10.5px;line-height:1.15;font-weight:800}
 .si-status-chip i{display:block;width:6px;height:6px;border-radius:50%;background:currentColor;flex:0 0 6px}
 .req-status-panel .req-layout-card:first-child{margin-top:10px}
 .req-status-panel .req-layout-card:last-child{margin-bottom:0}
 .req-status-panel .req-layout-card{box-shadow:none}
 .profile-history-content{min-width:0;max-width:100%;overflow:hidden}
 .profile-history-content .entry-author-mini{min-width:0;width:88px;max-width:88px;flex:0 0 88px;overflow-wrap:anywhere}
-.profile-history-content .entry-author-mini .user-level-badge{max-width:100%;white-space:normal;overflow-wrap:anywhere;text-align:center}
+.profile-history-content .entry-author-mini .user-level-badge{display:inline-flex;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;overflow-wrap:normal;text-align:center;font-size:9px;line-height:1;padding:3px 6px;gap:2px;margin-left:0;letter-spacing:-.15px}
 .table-wrap{max-width:100%;overscroll-behavior-x:contain}
 table.data{font-size:11.5px;min-width:620px}
 table.data th,table.data td{padding:8px 9px}
@@ -936,6 +936,14 @@ table.data td{line-height:1.35;overflow-wrap:anywhere}
 .user-level-badge.lvl-sunset{color:#fff7ed;background:linear-gradient(110deg,#7c2d12,#f97316,#db2777,#fb7185,#7c2d12);background-size:260% 100%;border-color:#fb7185;animation:archivaChipFlow 5s linear infinite}
 .user-level-badge.lvl-ocean{color:#effaff;background:linear-gradient(110deg,#082f49,#0284c7,#06b6d4,#2563eb,#082f49);background-size:260% 100%;border-color:#38bdf8;animation:archivaChipFlow 5.5s linear infinite}
 .user-level-badge.lvl-amethyst{color:#faf5ff;background:linear-gradient(110deg,#3b0764,#9333ea,#c026d3,#6d28d9,#3b0764);background-size:260% 100%;border-color:#c084fc;animation:archivaChipFlow 5s linear infinite}
+.user-level-badge.lvl-divine{color:#713b70;background:linear-gradient(110deg,#fff7ff,#f9c8f0,#e9b7ff,#fff0fa,#fff7ff);background-size:260% 100%;border-color:#f3a8e1;animation:archivaChipFlow 4.8s linear infinite;text-shadow:0 1px 1px rgba(255,255,255,.6)}
+.user-level-badge.lvl-inferno{color:#fff7ed;background:linear-gradient(110deg,#4c0519,#dc2626,#f97316,#facc15,#991b1b,#4c0519);background-size:260% 100%;border-color:#fb923c;animation:archivaChipFlow 3.2s linear infinite;text-shadow:0 1px 2px #7f1d1d}
+.user-level-badge.lvl-aurora{color:#ecfeff;background:linear-gradient(110deg,#164e63,#06b6d4,#a3e635,#22c55e,#8b5cf6,#164e63);background-size:260% 100%;border-color:#67e8f9;animation:archivaChipFlow 6s linear infinite}
+.user-level-badge.lvl-rosegold{color:#4a2433;background:linear-gradient(110deg,#fce7f3,#eab4a1,#f9d5c4,#fff1e6,#dca6a6,#fce7f3);background-size:260% 100%;border-color:#d99a9a;animation:archivaChipFlow 5.6s linear infinite}
+.user-level-badge.lvl-galaxy{color:#f5f3ff;background:linear-gradient(110deg,#1e1b4b,#6d28d9,#db2777,#312e81,#0f172a,#1e1b4b);background-size:260% 100%;border-color:#a78bfa;animation:archivaChipFlow 5s linear infinite}
+/* Moldura da foto acompanha a cor de personalização do nível */
+.level-framed-avatar{border:2.5px solid var(--avatar-level-border,var(--pink))!important;box-shadow:0 0 0 2px color-mix(in srgb,var(--avatar-level-border,var(--pink)) 22%,transparent),0 3px 12px color-mix(in srgb,var(--avatar-level-border,var(--pink)) 24%,transparent)}
+
 @keyframes archivaChipFlow{to{background-position:260% 0}}
 @media(max-width:760px){
  .top{height:54px;gap:3px;padding-inline:6px}
@@ -961,7 +969,7 @@ table.data td{line-height:1.35;overflow-wrap:anywhere}
  .top-user img{width:27px;height:27px}
 }
 @media(prefers-reduced-motion:reduce){
- .user-level-badge.lvl-emerald,.user-level-badge.lvl-pearl,.user-level-badge.lvl-sunset,.user-level-badge.lvl-ocean,.user-level-badge.lvl-amethyst{animation:none}
+ .user-level-badge.lvl-emerald,.user-level-badge.lvl-pearl,.user-level-badge.lvl-sunset,.user-level-badge.lvl-ocean,.user-level-badge.lvl-amethyst,.user-level-badge.lvl-divine,.user-level-badge.lvl-inferno,.user-level-badge.lvl-aurora,.user-level-badge.lvl-rosegold,.user-level-badge.lvl-galaxy{animation:none}
 }
 
 </style>
@@ -1198,6 +1206,8 @@ let handoutSearch = '';
 let forumTopicPage = 1, forumCommentPage = 1, forumCategoryFilter = 'Todas';
 let socialSearchNick = '', socialPage = 1, openSocialMenuId = null, openSocialCommentMenuId = null, expandedSocialComments = new Set(), expandedSocialReply = new Set();
 let badgesPage = 1;
+let badgesCategory = 'Todas';
+const BADGE_CATEGORIES = ['Todas','LGBTQIAPN+','Caricaturas','Memes','Personagens','Eventos','Pautas','Diversos'];
 let expandedRoots = new Set();
 let openCommentMenuId = null;
 let reqMenuOpen = false;
@@ -1594,6 +1604,13 @@ function findFigureByName(name){
   return allFigures.find(f=>f.approved!==false && (f.name||'').trim().toLowerCase()===clean) || null;
 }
 function isFounderUser(user){return !!user && (user.role==='founder' || user.id==='nNC0I3GNZcatoCW7GXf4IsmTZoH2');}
+function levelBorderColor(user){
+  const colors={default:null,gray:'#94a3b8',black:'#404040',yellow:'#eab308',green:'#22c55e',blue:'#3b82f6',god:'#a855f7',radiant:'#38bdf8',dark:'#7c3aed',emerald:'#10b981',pearl:'#cbd5e1',sunset:'#fb7185',ocean:'#06b6d4',amethyst:'#c084fc',divine:'#f3a8e1',inferno:'#f97316',aurora:'#67e8f9',rosegold:'#d99a9a',galaxy:'#a78bfa'};
+  const custom=user?.levelBgStyle||'default';
+  if(colors[custom])return colors[custom];
+  const n=Number(getSocialStatsForUser(user?.id)?.level)||1;
+  return ({1:'#404040',2:'#94a3b8',3:'#eab308',4:'#22c55e',5:'#3b82f6',999:'#a855f7'})[n]||(n>5?'#a78bfa':'#404040');
+}
 function levelBadgeHTML(user){
   if(!user) return '';
   const st=getSocialStatsForUser(user.id), n=Number(st.level)||1;
@@ -1602,7 +1619,7 @@ function levelBadgeHTML(user){
   const labels={1:'🤐 N1 • Antissocial',2:'😐 N2 • Introvertido',3:'😄 N3 • Extrovertido',4:'🥳 N4 • Tagarela',5:'🦜 N5 • Papagaio',999:'🔥🎖 N999 • God'};
   const label=labels[n]||(n>5?`🎭 N${n} • Hacker`:labels[1]);
   const styles={
-    gray:'lvl-gray',black:'lvl-black',yellow:'lvl-yellow',green:'lvl-green',blue:'lvl-blue',god:'lvl-god',radiant:'lvl-radiant',dark:'lvl-dark',emerald:'lvl-emerald',pearl:'lvl-pearl',sunset:'lvl-sunset',ocean:'lvl-ocean',amethyst:'lvl-amethyst'
+    gray:'lvl-gray',black:'lvl-black',yellow:'lvl-yellow',green:'lvl-green',blue:'lvl-blue',god:'lvl-god',radiant:'lvl-radiant',dark:'lvl-dark',emerald:'lvl-emerald',pearl:'lvl-pearl',sunset:'lvl-sunset',ocean:'lvl-ocean',amethyst:'lvl-amethyst',divine:'lvl-divine',inferno:'lvl-inferno',aurora:'lvl-aurora',rosegold:'lvl-rosegold',galaxy:'lvl-galaxy'
   };
   const custom=user.levelBgStyle||'default';
   const cls=custom!=='default'&&styles[custom]?styles[custom]:meta[2];
@@ -2117,7 +2134,8 @@ function renderSocialPage(m){
   if($('btnEditSocialBanner')) $('btnEditSocialBanner').onclick = () => openBannerEditorModal('social');
   $('btnPublishSocial').onclick = async()=>{
     const text = $('socialPostInput').value.trim();
-    const poll = $('socialPollComposer')?.querySelector('[data-poll-ready]') ? window.__archivaPollDraft : null;
+    let poll = window.__archivaPollDraft || null;
+    if(!poll && $('pollQuestion')){const question=$('pollQuestion').value.trim(),options=[1,2,3,4,5].map(i=>$('pollOpt'+i)?.value.trim()).filter(Boolean);if(question&&options.length>=2&&new Set(options).size===options.length)poll={question,options};else if(question||options.length)return toast('Complete a enquete: informe a pergunta e pelo menos duas opções diferentes.');}
     const quiz = $('socialQuizComposer')?.querySelector('[data-quiz-ready]') ? window.__archivaQuizDraft : null;
     if(!text && !poll && !quiz) return toast('Escreva algo ou adicione uma enquete ou quiz.');
     try {
@@ -2179,9 +2197,9 @@ function renderSocialPage(m){
         }
         if(!title)return toast('Dê um título ao quiz.');
         window.__archivaQuizDraft={title,description,questions};
-        $('modalRoot').innerHTML=`<div class="modal-back"><div class="modal"><h3>Quiz pronto!</h3><p>${safe(title)}</p><p class="small muted">${questions.length} pergunta(s) • ${questions.reduce((n,q)=>n+q.options.length,0)} alternativas</p><div class="row" style="justify-content:flex-end"><button class="btn alt" id="quizEdit">Editar</button><button class="btn" id="quizConfirm">Usar no post</button></div></div></div>`;
-        $('quizEdit').onclick=renderQuizBuilder;
-        $('quizConfirm').onclick=()=>{$('modalRoot').innerHTML='';$('socialQuizComposer').innerHTML=`<div class="social-poll-box" data-quiz-ready><b>✦ ${safe(title)}</b><div class="small muted">${questions.length} pergunta(s) • pronto para publicar</div><button type="button" class="btn alt sm" id="quizRemoveDraft" style="margin-top:8px">Remover quiz</button></div>`;$('quizRemoveDraft').onclick=()=>{window.__archivaQuizDraft=null;$('socialQuizComposer').innerHTML='';};};
+        $('modalRoot').innerHTML='';
+        $('socialQuizComposer').innerHTML=`<div class="social-poll-box" data-quiz-ready><b>✦ ${safe(title)}</b><div class="small muted">${questions.length} pergunta(s) • pronto para publicar</div><button type="button" class="btn alt sm" id="quizRemoveDraft" style="margin-top:8px">Remover quiz</button></div>`;
+        $('quizRemoveDraft').onclick=()=>{window.__archivaQuizDraft=null;$('socialQuizComposer').innerHTML='';};
       };
     };
     renderQuizBuilder();
@@ -2492,6 +2510,7 @@ function openBadgeModal(existing = null){
     <div class="field"><label>Nome do emblema (opcional):</label><input class="input" id="bName" value="${safe(existing?.name||'')}" placeholder="Ex: Pioneiro ARCHIVA"></div>
     <div class="field"><label>Imagem (arquivo no GitHub ou URL — 1024x1024):</label><input class="input" id="bImg" value="${safe(existing?.image||'')}" placeholder="Ex: emblema_pioneiro.png"></div>
     <div class="field"><label>Preço (0 = gratuito):</label><input class="input" id="bPrice" type="number" min="0" value="${Number(existing?.price ?? 0)}"></div>
+    <div class="field"><label>Categoria (opcional):</label><select class="input" id="bCategory"><option value="">Sem categoria</option>${BADGE_CATEGORIES.filter(c=>c!=='Todas').map(c=>`<option value="${safe(c)}" ${(existing?.category||'')===c?'selected':''}>${safe(c)}</option>`).join('')}</select></div>
     <div class="field"><label>Disponibilidade:</label><select id="bAvail">
       <option value="available" ${(existing?.status||'available')==='available'?'selected':''}>Disponível</option>
       <option value="sold_out" ${existing?.status==='sold_out'?'selected':''}>Esgotado</option>
@@ -2504,7 +2523,8 @@ function openBadgeModal(existing = null){
     const image = $('bImg').value.trim() || 'Logo.png';
     const price = Math.max(0, Number($('bPrice').value || 0));
     const status = $('bAvail').value;
-    const payload = { name, image, price, status, updatedAt:serverTimestamp() };
+    const category = $('bCategory').value || '';
+    const payload = { name, image, price, status, category, updatedAt:serverTimestamp() };
     try {
       if(isEdit){
         await updateDoc(doc(db,'badges',existing.id), payload);
@@ -2526,9 +2546,10 @@ function openBadgeModal(existing = null){
 function renderBadgesPage(m){
   const canManage = canManageBadges();
   const perPage = 24;
-  const totalPages = Math.max(1, Math.ceil(allBadges.length / perPage));
+  const filteredBadges = badgesCategory==='Todas' ? allBadges : allBadges.filter(b=>(b.category||'')===badgesCategory);
+  const totalPages = Math.max(1, Math.ceil(filteredBadges.length / perPage));
   if(badgesPage > totalPages) badgesPage = totalPages;
-  const slice = allBadges.slice((badgesPage - 1) * perPage, badgesPage * perPage);
+  const slice = filteredBadges.slice((badgesPage - 1) * perPage, badgesPage * perPage);
   const bannerSrc = siteBanners.badgesBanner || 'Backbanner.jpg';
   m.innerHTML=`
     ${backBarHTML()}
@@ -2543,6 +2564,7 @@ function renderBadgesPage(m){
       </div>
     </section>
     <section class="card">
+      <div class="field" style="max-width:320px;margin-bottom:13px"><label for="badgeCategoryFilter">Filtrar por categoria</label><select class="input" id="badgeCategoryFilter">${BADGE_CATEGORIES.map(c=>`<option value="${safe(c)}" ${badgesCategory===c?'selected':''}>${safe(c)}</option>`).join('')}</select></div>
       ${slice.length ? `<div class="badge-catalog-grid">${slice.map(b=>{
         const claimed=Array.isArray(b.claimedBy)?b.claimedBy:[], already=claimed.includes(me.id), soldOut=b.status==='sold_out';
         return `<article class="badge-catalog-card">
@@ -2555,8 +2577,9 @@ function renderBadgesPage(m){
           </div>
         </article>`;
       }).join('')}</div>`:'<div class="emblem-empty">Nenhum emblema cadastrado no catálogo ainda.</div>'}
-      ${pagerHTML(badgesPage,allBadges.length,perPage,'bpage')}
+      ${pagerHTML(badgesPage,filteredBadges.length,perPage,'bpage')}
     </section>${footerHTML()}`;
+  if($('badgeCategoryFilter')) $('badgeCategoryFilter').onchange=()=>{badgesCategory=$('badgeCategoryFilter').value;badgesPage=1;render();};
   m.querySelectorAll('.badge-catalog-img').forEach(img=>img.addEventListener('click',()=>openBadgePreview(img.src,img.alt)));
   if($('btnEditBadgesBanner')) $('btnEditBadgesBanner').onclick=()=>openBannerEditorModal('badges');
   if($('btnAddBadge')) $('btnAddBadge').onclick=()=>openBadgeModal(null);
@@ -3508,12 +3531,12 @@ function renderUserProfile(m,u,isSelf){
   const iFollow = !isSelf && Array.isArray(me.following) && me.following.includes(u.id);
 
   m.innerHTML=`
-    <section class="card" style="padding:12px"><img src="${safe(u.coverImage||'Backbanner.jpg')}" class="profile-banner" onerror="this.src='Backbanner.jpg'"><div class="profile-top"><img src="${safe(u.profileImage||'Backprofile.jpg')}" class="profile-avatar" onerror="this.src='Backprofile.jpg'"><div class="profile-info-row"><span class="nick-pill">${safe(displayNick(u))}${rankOf(u)>=3&&u.adminBadgeEnabled?'<span class="admin-crown"> 👑</span>':''}${levelBadgeHTML(u)}</span>${statusPill}${!isSelf?`<button class="btn sm ${iFollow?'alt':''}" id="btnFollowUser">${iFollow?'Seguindo':'Seguir'}</button>`:''}${isSelf?`<button class="btn alt sm" id="btnOpenUserSet">${ICONS.gear} Configurações</button>`:''}${canTrash?`<button class="icon-btn" id="btnTrashUser">${ICONS.trash}</button>`:''}</div></div><div class="row" style="margin:12px 6px 2px;gap:14px"><button type="button" class="follow-stat-btn" id="btnOpenFollowing"><b>${followingIds.length}</b> <span class="muted">seguindo</span></button><button type="button" class="follow-stat-btn" id="btnOpenFollowers"><b>${followersList.length}</b> <span class="muted">seguidores</span></button></div><div style="margin-top:14px"><h3 style="margin:0 0 10px;font-family:'Space Grotesk';font-size:15px">FUNÇÕES</h3>${sealsHTML(u)}</div></section>
+    <section class="card" style="padding:12px"><img src="${safe(u.coverImage||'Backbanner.jpg')}" class="profile-banner" onerror="this.src='Backbanner.jpg'"><div class="profile-top"><img src="${safe(u.profileImage||'Backprofile.jpg')}" class="profile-avatar level-framed-avatar" style="--avatar-level-border:${levelBorderColor(u)}" onerror="this.src='Backprofile.jpg'"><div class="profile-info-row"><span class="nick-pill">${safe(displayNick(u))}${rankOf(u)>=3&&u.adminBadgeEnabled?'<span class="admin-crown"> 👑</span>':''}${levelBadgeHTML(u)}</span>${statusPill}${!isSelf?`<button class="btn sm ${iFollow?'alt':''}" id="btnFollowUser">${iFollow?'Seguindo':'Seguir'}</button>`:''}${isSelf?`<button class="btn alt sm" id="btnOpenUserSet">${ICONS.gear} Configurações</button>`:''}${canTrash?`<button class="icon-btn" id="btnTrashUser">${ICONS.trash}</button>`:''}</div></div><div class="row" style="margin:12px 6px 2px;gap:14px"><button type="button" class="follow-stat-btn" id="btnOpenFollowing"><b>${followingIds.length}</b> <span class="muted">seguindo</span></button><button type="button" class="follow-stat-btn" id="btnOpenFollowers"><b>${followersList.length}</b> <span class="muted">seguidores</span></button></div><div style="margin-top:14px"><h3 style="margin:0 0 10px;font-family:'Space Grotesk';font-size:15px">FUNÇÕES</h3>${sealsHTML(u)}</div></section>
     ${!isSelf?`<section class="card"><h3 style="margin:0 0 10px;font-family:'Space Grotesk'">Vínculos</h3><div class="row" style="flex-wrap:wrap">${['Best 🫂','Crush 💘','Love 💍','Demo 👹','Family 🤝🏻'].map(v=>`<button type="button" class="btn alt sm" data-rel-request="${safe(v)}">Solicitar ${safe(v)}</button>`).join('')}${isFounderUser(me)?'<button type="button" class="btn sm" data-rel-force>⚡ Forçar vínculo</button>':''}</div><div class="small muted" style="margin-top:8px">Solicitações dependem da aceitação do destinatário. A Fundação pode oficializar vínculos diretamente.</div></section>`:''}
     <section class="card"><h3 style="margin:0 0 10px;font-family:'Space Grotesk'">Vínculos aceitos</h3>${allUserRelationships.filter(r=>r.status==='accepted'&&(r.fromId===u.id||r.toId===u.id)).map(r=>{const other=allUsers.find(x=>x.id===(r.fromId===u.id?r.toId:r.fromId));return other?`<div class="between" style="gap:8px;margin:6px 0"><div><span class="relationship-chip">${safe(r.type)}</span> ${nickChipHTML(displayNick(other))}</div>${(me.id===r.fromId||me.id===r.toId)?`<button type="button" class="btn red sm" data-rel-end="${r.id}">Desfazer vínculo</button>`:''}</div>`:''}).join('')||'<div class="small muted">Nenhum vínculo formado ainda.</div>'}</section>
     <section class="card"><div style="margin-bottom:10px;display:flex;align-items:center;gap:6px">${ICONS.book} <span><b>Bio.:</b> ${safe(u.bio||'Sem biografia definida.')}</span></div><div class="profile-meta-line"><span class="profile-meta-item">${ICONS.cal} Ativo desde ${fmtDate(u.createdAt).split(' ')[0]}</span>${birthFmt?`<span class="profile-meta-item">${ICONS.cake} Nascido em ${safe(birthFmt)}</span>`:''}</div></section>
     <section class="card"><h3 style="margin:0 0 10px;font-family:'Space Grotesk';font-size:15px">EMBLEMAS</h3>${claimedBadges.length ? `<div class="profile-badges-grid">${claimedBadges.map(b=>`<div class="profile-badge-card" title="${safe(b.name)}"><img src="${safe(b.image||'Logo.png')}" class="profile-badge-img" alt="${safe(b.name)}" onerror="this.onerror=null;this.src='Logo.png'"><span class="profile-badge-name">${safe(b.name)}</span></div>`).join('')}</div>` : '<div class="emblem-empty">Sem emblemas adicionais</div>'}</section>
-    <section class="card"><h3 style="margin:0 0 12px;font-family:'Space Grotesk';font-size:15px">HISTÓRICO</h3>${approvedReqs.length?approvedReqs.map(r=>{const author=allUsers.find(x=>x.id===r.authorId)||findUserByNick(r.author);return `<div class="entry-card profile-history-card"><div class="profile-history-head"><div>${nickChipHTML(r.author)} postou uma <b style="color:${r.type==='Promoção'?'var(--green)':'var(--red)'}">${safe(r.type.toLowerCase())}</b></div><span class="small muted">${fmtDate(r.createdAt)}</span></div>${r.newRole?`<div class="req-role-change profile-history-role">${safe(roleLabelFromRank(ROLE_ORDER[r.oldRole]??0))} <span>→</span> ${safe(roleLabelFromRank(ROLE_ORDER[r.newRole]??0))}</div>`:''}<div class="entry-author-box profile-history-content"><div class="entry-author-mini"><img src="${safe(r.authorImg||author?.profileImage||'Backprofile.jpg')}" onerror="this.onerror=null;this.src='Backprofile.jpg'">${nickChipHTML(r.author)}<span>${safe(r.authorRole||'Membro')}</span></div><div class="profile-history-reason"><b>Motivo:</b><div>${safe(r.description||'—')}</div></div></div>${reviewedLineHTML(r)}</div>`;}).join(''):'<div class="muted small">Nenhum registro aprovado no histórico.</div>'}</section>
+    <section class="card"><h3 style="margin:0 0 12px;font-family:'Space Grotesk';font-size:15px">HISTÓRICO</h3>${approvedReqs.length?approvedReqs.map(r=>{const author=allUsers.find(x=>x.id===r.authorId)||findUserByNick(r.author);return `<div class="entry-card profile-history-card"><div class="profile-history-head"><div>${nickChipHTML(r.author)} postou uma <b style="color:${r.type==='Promoção'?'var(--green)':'var(--red)'}">${safe(r.type.toLowerCase())}</b></div><span class="small muted">${fmtDate(r.createdAt)}</span></div>${r.newRole?`<div class="req-role-change profile-history-role">${safe(roleLabelFromRank(ROLE_ORDER[r.oldRole]??0))} <span>→</span> ${safe(roleLabelFromRank(ROLE_ORDER[r.newRole]??0))}</div>`:''}<div class="entry-author-box profile-history-content"><div class="entry-author-mini"><img class="level-framed-avatar" style="--avatar-level-border:${levelBorderColor(author)}" src="${safe(r.authorImg||author?.profileImage||'Backprofile.jpg')}" onerror="this.onerror=null;this.src='Backprofile.jpg'">${nickChipHTML(r.author)}<span>${safe(r.authorRole||'Membro')}</span></div><div class="profile-history-reason"><b>Motivo:</b><div>${safe(r.description||'—')}</div></div></div>${reviewedLineHTML(r)}</div>`;}).join(''):'<div class="muted small">Nenhum registro aprovado no histórico.</div>'}</section>
     ${footerHTML()}`;
   m.querySelectorAll('.profile-badge-img').forEach(img=>img.addEventListener('click',()=>openBadgePreview(img.src,img.alt)));
   if(isSelf) $('btnOpenUserSet').onclick=()=>go('userSettings');
@@ -3571,7 +3594,7 @@ function renderFigureProfile(m,f){
   const pos=histories.filter(x=>x.category==='Positivo').length, neg=histories.filter(x=>x.category==='Negativo').length, inf=histories.filter(x=>x.category==='Informativo').length;
   const likes=f.likes||[], dislikes=f.dislikes||[], iLiked=likes.includes(me.id), iDisliked=dislikes.includes(me.id), extras=f.extras||[];
   m.innerHTML=`
-    <section class="card" style="padding:12px"><img src="${safe(f.coverImage||'Backbanner.jpg')}" class="profile-banner" onerror="this.src='Backbanner.jpg'"><div class="profile-top"><img src="${safe(f.profileImage||'Backprofile.jpg')}" class="profile-avatar" onerror="this.src='Backprofile.jpg'"><div class="profile-info-row"><span class="nick-pill">${safe(f.name)}</span><span class="pill">Figura Pública</span>${r>=1?`<button class="btn alt sm" id="btnFigSet">${ICONS.gear} Configurações</button>`:''}</div></div><div style="margin:10px 6px 6px;font-weight:700;font-size:13px">Categoria: <span class="muted">${safe((f.category||'Outros').toLowerCase())}</span></div><div class="between" style="background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-top:8px;align-items:flex-end"><div style="font-size:13.5px;flex:1;min-width:0;overflow-wrap:anywhere">${ICONS.book} <b>Bio.:</b> ${safe(f.bio||'Sem biografia.')}</div>${r>=2?`<button class="icon-btn" id="btnEditFigBio" style="flex-shrink:0">${ICONS.edit}</button>`:''}</div></section>
+    <section class="card" style="padding:12px"><img src="${safe(f.coverImage||'Backbanner.jpg')}" class="profile-banner" onerror="this.src='Backbanner.jpg'"><div class="profile-top"><img src="${safe(f.profileImage||'Backprofile.jpg')}" class="profile-avatar level-framed-avatar" style="--avatar-level-border:${levelBorderColor(f)}" onerror="this.src='Backprofile.jpg'"><div class="profile-info-row"><span class="nick-pill">${safe(f.name)}</span><span class="pill">Figura Pública</span>${r>=1?`<button class="btn alt sm" id="btnFigSet">${ICONS.gear} Configurações</button>`:''}</div></div><div style="margin:10px 6px 6px;font-weight:700;font-size:13px">Categoria: <span class="muted">${safe((f.category||'Outros').toLowerCase())}</span></div><div class="between" style="background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-top:8px;align-items:flex-end"><div style="font-size:13.5px;flex:1;min-width:0;overflow-wrap:anywhere">${ICONS.book} <b>Bio.:</b> ${safe(f.bio||'Sem biografia.')}</div>${r>=2?`<button class="icon-btn" id="btnEditFigBio" style="flex-shrink:0">${ICONS.edit}</button>`:''}</div></section>
     <section class="card"><div class="small muted" style="margin-bottom:8px;display:flex;align-items:center;gap:5px">${ICONS.cal} Cadastrado em ${fmtDate(f.createdAt).split(' ')[0]} por ${nickChipHTML(f.createdBy||'—')}</div><b style="font-size:13.5px">Reputação</b><div class="row" style="margin-top:8px"><span class="pill green">▲ ${pos} positivos</span><span class="pill red">▼ ${neg} negativos</span><span class="pill blue">ℹ ${inf} informativos</span></div><div class="row" style="margin-top:12px"><button class="btn sm ${iLiked?'green':'alt'}" id="btnLikeFig">${ICONS.thumbUp} ${likes.length}</button><button class="btn sm ${iDisliked?'red':'alt'}" id="btnDislikeFig">${ICONS.thumbDown} ${dislikes.length}</button></div></section>
     <section class="card"><div class="between" style="margin-bottom:10px"><h3 style="margin:0;font-family:'Space Grotesk';font-size:15px">Adicionais</h3>${r>=1?`<button class="btn sm" id="btnAddExtra">${ICONS.plus}</button>`:''}</div>${extras.length?extras.map((ex,idx)=>`<div class="between" style="padding:8px 0;border-bottom:1px solid var(--line)"><span style="font-size:13.5px">• ${safe(ex)}</span><div class="row">${r>=1?`<button class="icon-btn" data-edit-ex="${idx}">${ICONS.edit}</button>`:''}${r>=3?`<button class="icon-btn" data-del-ex="${idx}">${ICONS.trash}</button>`:''}</div></div>`).join(''):'<div class="muted small">Nenhum adicional registrado.</div>'}</section>
     <section class="card"><h3 style="margin:0 0 12px;font-family:'Space Grotesk';font-size:15px">Histórico</h3>${histories.length?histories.map(h=>`<div class="entry-card" style="box-shadow:none;margin-bottom:10px"><div class="between"><div>${nickChipHTML(h.author)} postou um <b style="color:${h.category==='Positivo'?'var(--green)':h.category==='Negativo'?'var(--red)':'var(--blue)'}">histórico ${safe((h.category||'').toLowerCase())}</b></div><span class="small muted">${fmtDate(h.createdAt)}</span></div><div style="font-weight:800;margin:6px 0">Título: ${safe(h.title)}</div><div class="entry-author-box"><div class="entry-author-mini"><img src="${safe(h.authorImg||'Backprofile.jpg')}" onerror="this.src='Backprofile.jpg'">${nickChipHTML(h.author)}<span>${safe(h.authorRole||'')}</span></div><div><div><b class="small">Descrição:</b><div style="font-size:13px;margin:3px 0 6px;white-space:pre-line">${safe(h.description)}</div></div>${renderSourcesHTML(h.sources)}</div></div>${reviewedLineHTML(h)}</div>`).join(''):'<div class="muted small">Nenhum histórico aprovado ainda.</div>'}</section>
@@ -3811,7 +3834,7 @@ function renderAdminPanel(m){
 
 function renderAdminProfileCustomization(m){
   const activeUsers=allUsers.filter(u=>u.approved);
-  m.innerHTML=`${backBarHTML()}<section class="card"><div class="between"><div><h2 style="margin:0;font-family:'Space Grotesk'">Personalização de perfil</h2><div class="small muted">Defina o nível exibido e o fundo do chip de cada usuário.</div></div><button class="btn alt sm" id="backAdminMain">Voltar ao painel</button></div></section><section class="card"><h3 style="margin:0 0 12px;font-family:'Space Grotesk'">Nível e aparência</h3>${activeUsers.map(u=>{const manual=u.manualLevel===null||u.manualLevel===undefined?'':String(u.manualLevel);const bg=u.levelBgStyle||'default';const locked=isFounder01(u)&&!isFounder01(me);return `<div class="entry-card" style="box-shadow:none;margin-bottom:9px"><div class="between" style="gap:12px;align-items:flex-start"><div style="min-width:120px"><b>${nickChipHTML(displayNick(u))}</b><div class="small muted">${safe(u.role||'member')}</div></div><div class="profile-level-fields" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;flex:1"><label class="small">Nível (vazio = automático)<input class="input" type="number" min="1" step="1" placeholder="Automático" value="${safe(manual)}" data-profile-level="${u.id}" ${locked?'disabled':''}></label><label class="small">Fundo do chip<select class="input" data-profile-bg="${u.id}" ${locked?'disabled':''}><option value="default" ${bg==='default'?'selected':''}>Cor padrão do nível</option><option value="black" ${bg==='black'?'selected':''}>Preto • Antissocial</option><option value="gray" ${bg==='gray'?'selected':''}>Cinza • Introvertido</option><option value="yellow" ${bg==='yellow'?'selected':''}>Amarelo • Extrovertido</option><option value="green" ${bg==='green'?'selected':''}>Verde • Tagarela</option><option value="blue" ${bg==='blue'?'selected':''}>Azul • Papagaio</option><option value="god" ${bg==='god'?'selected':''}>RGB • God</option><option value="radiant" ${bg==='radiant'?'selected':''}>Azul radiante</option><option value="dark" ${bg==='dark'?'selected':''}>Sombrio</option><option value="emerald" ${bg==='emerald'?'selected':''}>Esmeralda • Verde</option><option value="pearl" ${bg==='pearl'?'selected':''}>Pérola • Branco</option><option value="sunset" ${bg==='sunset'?'selected':''}>Pôr do Sol</option><option value="ocean" ${bg==='ocean'?'selected':''}>Oceano</option><option value="amethyst" ${bg==='amethyst'?'selected':''}>Ametista</option></select></label></div></div><div class="small muted" style="margin-top:7px">${manual?`Nível manual atual: ${safe(manual)}${Number(manual)>5&&Number(manual)!==999?' • Hacker':''}`:'Nível calculado automaticamente pelas publicações.'}</div><div class="row" style="justify-content:flex-end;margin-top:8px"><button class="btn sm" data-profile-save="${u.id}" ${locked?'disabled':''}>Salvar personalização</button></div></div>`;}).join('')||'<div class="muted small">Nenhuma conta ativa.</div>'}</section>${footerHTML()}`;
+  m.innerHTML=`${backBarHTML()}<section class="card"><div class="between"><div><h2 style="margin:0;font-family:'Space Grotesk'">Personalização de perfil</h2><div class="small muted">Defina o nível exibido e o fundo do chip de cada usuário.</div></div><button class="btn alt sm" id="backAdminMain">Voltar ao painel</button></div></section><section class="card"><h3 style="margin:0 0 12px;font-family:'Space Grotesk'">Nível e aparência</h3>${activeUsers.map(u=>{const manual=u.manualLevel===null||u.manualLevel===undefined?'':String(u.manualLevel);const bg=u.levelBgStyle||'default';const locked=isFounder01(u)&&!isFounder01(me);return `<div class="entry-card" style="box-shadow:none;margin-bottom:9px"><div class="between" style="gap:12px;align-items:flex-start"><div style="min-width:120px"><b>${nickChipHTML(displayNick(u))}</b><div class="small muted">${safe(u.role||'member')}</div></div><div class="profile-level-fields" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;flex:1"><label class="small">Nível (vazio = automático)<input class="input" type="number" min="1" step="1" placeholder="Automático" value="${safe(manual)}" data-profile-level="${u.id}" ${locked?'disabled':''}></label><label class="small">Fundo do chip<select class="input" data-profile-bg="${u.id}" ${locked?'disabled':''}><option value="default" ${bg==='default'?'selected':''}>Cor padrão do nível</option><option value="black" ${bg==='black'?'selected':''}>Preto • Antissocial</option><option value="gray" ${bg==='gray'?'selected':''}>Cinza • Introvertido</option><option value="yellow" ${bg==='yellow'?'selected':''}>Amarelo • Extrovertido</option><option value="green" ${bg==='green'?'selected':''}>Verde • Tagarela</option><option value="blue" ${bg==='blue'?'selected':''}>Azul • Papagaio</option><option value="god" ${bg==='god'?'selected':''}>RGB • God</option><option value="radiant" ${bg==='radiant'?'selected':''}>Azul radiante</option><option value="dark" ${bg==='dark'?'selected':''}>Sombrio</option><option value="emerald" ${bg==='emerald'?'selected':''}>Esmeralda • Verde</option><option value="pearl" ${bg==='pearl'?'selected':''}>Pérola • Branco</option><option value="sunset" ${bg==='sunset'?'selected':''}>Pôr do Sol</option><option value="ocean" ${bg==='ocean'?'selected':''}>Oceano</option><option value="amethyst" ${bg==='amethyst'?'selected':''}>Ametista</option><option value="divine" ${bg==='divine'?'selected':''}>Rosa divino</option><option value="inferno" ${bg==='inferno'?'selected':''}>Fogo infernal</option><option value="aurora" ${bg==='aurora'?'selected':''}>Aurora</option><option value="rosegold" ${bg==='rosegold'?'selected':''}>Rosé Gold</option><option value="galaxy" ${bg==='galaxy'?'selected':''}>Galáxia</option></select></label></div></div><div class="small muted" style="margin-top:7px">${manual?`Nível manual atual: ${safe(manual)}${Number(manual)>5&&Number(manual)!==999?' • Hacker':''}`:'Nível calculado automaticamente pelas publicações.'}</div><div class="row" style="justify-content:flex-end;margin-top:8px"><button class="btn sm" data-profile-save="${u.id}" ${locked?'disabled':''}>Salvar personalização</button></div></div>`;}).join('')||'<div class="muted small">Nenhuma conta ativa.</div>'}</section>${footerHTML()}`;
   $('backAdminMain').onclick=()=>{adminSubPage='main';render();};
   m.querySelectorAll('[data-profile-save]').forEach(btn=>btn.onclick=async()=>{const uid=btn.dataset.profileSave,levelInput=m.querySelector(`[data-profile-level="${uid}"]`),bgInput=m.querySelector(`[data-profile-bg="${uid}"]`);const raw=levelInput.value.trim();let manualLevel=null;if(raw!==''){const n=Number(raw);if(!Number.isSafeInteger(n)||n<1)return toast('Informe um número inteiro positivo para o nível.');manualLevel=n;}try{await updateDoc(doc(db,'profiles',uid),{manualLevel,levelBgStyle:bgInput.value});toast('Personalização de perfil salva!');await refreshAll();render();}catch(e){toast('Não foi possível salvar: '+(e.code||e.message));}});
 }
