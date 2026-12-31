@@ -892,7 +892,7 @@ main{max-width:1240px;padding:18px 18px 88px}
   .profile-history-content{gap:9px;padding:9px}
   .profile-history-content .entry-author-mini{min-width:68px;max-width:82px;padding-right:8px}
   .profile-history-content .entry-author-mini img{width:42px;height:42px}
-  .profile-history-content .nick-chip{font-size:10px;padding:2px 6px}
+  .profile-history-content .nick-chip{font-size:9px;padding:1px 4px;max-width:100%}
   .social-thread-node{margin-left:calc(var(--reply-depth,0)*3px)!important}
 }
 @media(max-width:420px){
@@ -1230,6 +1230,8 @@ let clientNet = {
 let activeTimer = null, seenNotifCount = 0;
 let socialCarouselIndex = 0, socialCarouselTimer = null;
 let adminSubPage = 'main';
+let ipUserSearch = '';
+let actionHistoryFilter = 'admin';
 
 const $ = id => document.getElementById(id);
 const safe = s => String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -2416,6 +2418,7 @@ function bindSocialCardEvents(m){
         if(source && Number(source.sharesCount||0)>0) await updateDoc(doc(db,'social_posts',source.id),{sharesCount:increment(-1)});
       }
       await deleteDoc(doc(db,'social_posts',p.id));
+      await recordAction('operational','excluiu uma publicação',null,`${p.author||'Autor desconhecido'} • ${String(p.text||'').slice(0,100)}`);
       toast('Postagem apagada.'); await refreshAll(); render();
     },'Apagar',true);
   });
@@ -2524,6 +2527,7 @@ function bindSocialCardEvents(m){
     confirmModal('Apagar comentário','Deseja apagar este comentário e todas as respostas vinculadas?',async()=>{
       const descendants=collectDescendantReplies(c.id,allSocialComments);
       await Promise.all([...descendants.map(x=>deleteDoc(doc(db,'social_comments',x.id))),deleteDoc(doc(db,'social_comments',c.id))]);
+      await recordAction('operational','excluiu um comentário do Social',null,String(c.text||'').slice(0,100));
       toast('Comentário e respostas apagados.');await refreshAll();render();
     },'Apagar',true);
   });
@@ -2938,6 +2942,7 @@ function renderForumPage(m){
     if(!t || !canModForum(t)) return;
     confirmModal('Apagar tópico',`Deseja apagar "${t.name}"?`,async()=>{
       await deleteDoc(doc(db,'forum_topics',t.id));
+      await recordAction('operational','excluiu um tópico',null,t.name||'');
       toast('Tópico apagado.');
       await refreshAll();
       render();
@@ -3180,7 +3185,7 @@ function renderForumThreadPage(m, th){
 
   $('btnBackTopic').onclick = () => { viewingForumTopic = th.topicId; sessionStorage.setItem('archiva-view-forum-topic', viewingForumTopic); go('forumTopic'); };
   if($('btnEditThread')) $('btnEditThread').onclick = () => openForumThreadModal(topic, th);
-  if($('btnDelThread')) $('btnDelThread').onclick = () => confirmModal('Apagar discussão',`Deseja apagar "${th.title}"?`,async()=>{ await deleteDoc(doc(db,'forum_threads',th.id)); toast('Discussão apagada.'); await refreshAll(); go('forumTopic'); },'Apagar',true);
+  if($('btnDelThread')) $('btnDelThread').onclick = () => confirmModal('Apagar discussão',`Deseja apagar "${th.title}"?`,async()=>{ await deleteDoc(doc(db,'forum_threads',th.id)); await recordAction('operational','excluiu uma discussão',null,th.title||''); toast('Discussão apagada.'); await refreshAll(); go('forumTopic'); },'Apagar',true);
 
   $('btnLikeThread').onclick = async()=>{
     const nl = iLiked ? likes.filter(id=>id!==me.id) : [...likes, me.id];
@@ -3295,6 +3300,7 @@ function renderForumThreadPage(m, th){
       const threadComments=allForumComments.filter(x=>x.threadId===c.threadId);
       const descendants=collectDescendantReplies(c.id,threadComments);
       await Promise.all([...descendants.map(x=>deleteDoc(doc(db,'forum_comments',x.id))),deleteDoc(doc(db,'forum_comments',c.id))]);
+      await recordAction('operational','excluiu um comentário do Fórum',null,String(c.text||'').slice(0,100));
       toast('Comentário e respostas apagados.');
       await refreshAll(); render();
     },'Apagar',true);
@@ -3422,7 +3428,7 @@ function renderHandoutsPage(m){
     const h = allHandouts.find(x=>x.id===btn.dataset.hDel);
     if(!h) return;
     confirmModal('Apagar apostila',`Deseja excluir "${h.title}"?`,async()=>{
-      await deleteDoc(doc(db,'handouts',h.id));
+      await deleteDoc(doc(db,'handouts',h.id)); await recordAction('operational','excluiu uma apostila',null,h.title||'');
       toast('Apostila apagada.');
       await refreshAll();
       render();
@@ -3604,7 +3610,7 @@ function renderUserProfile(m,u,isSelf){
   const birthFmt = fmtBirthDate(u.birthDate);
   const claimedBadges = allBadges.filter(b => Array.isArray(b.claimedBy) && b.claimedBy.includes(u.id));
   const sStats = getSocialStatsForUser(u.id);
-  const followingIds = Array.isArray(u.following) ? u.following : [];
+  const followingIds = Array.isArray(u.following) ? [...new Set(u.following)].filter(id=>allUsers.some(x=>x.id===id&&x.approved&&x.status!=='banned')) : [];
   const followersList = getFollowersOf(u.id);
   const iFollow = !isSelf && Array.isArray(me.following) && me.following.includes(u.id);
 
@@ -3725,7 +3731,7 @@ function renderFigureSettings(m,f){
     }
     toast('Figura pública atualizada.'); await refreshAll(); go('figure');
   };
-  if(canDelete) $('btnDelFig').onclick=()=>confirmModal('Apagar figura pública',`Excluir permanentemente ${f.name}?`,async()=>{ await deleteDoc(doc(db,'figures',f.id)); toast('Figura pública apagada.'); await refreshAll(); go('home'); },'Apagar',true);
+  if(canDelete) $('btnDelFig').onclick=()=>confirmModal('Apagar figura pública',`Excluir permanentemente ${f.name}?`,async()=>{ await deleteDoc(doc(db,'figures',f.id)); await recordAction('operational','excluiu a figura pública',null,f.name); toast('Figura pública apagada.'); await refreshAll(); go('home'); },'Apagar',true);
 }
 
 function renderReqPage(m){
@@ -3873,7 +3879,7 @@ function renderSIPanel(m){
   m.querySelectorAll('[data-sitab]').forEach(b=>b.onclick=()=>{siTab=b.dataset.sitab;sessionStorage.setItem('archiva-si-tab',siTab);render();});
   m.querySelectorAll('[data-edit-req]').forEach(b=>b.onclick=()=>{const r=allRequests.find(x=>x.id===b.dataset.editReq);if(r)openEditReqModal(r);});
   m.querySelectorAll('[data-toggle-status]').forEach(b=>b.onclick=()=>{const panel=m.querySelector(`[data-status-panel="${b.dataset.toggleStatus}"]`);if(panel)panel.classList.toggle('hide');});
-  m.querySelectorAll('[data-del-req]').forEach(b=>b.onclick=()=>confirmModal('Apagar requerimento','Deseja apagar este requerimento?',async()=>{await deleteDoc(doc(db,'requests',b.dataset.delReq));toast('Requerimento apagado.');await refreshAll();render();},'Apagar',true));
+  m.querySelectorAll('[data-del-req]').forEach(b=>b.onclick=()=>confirmModal('Apagar requerimento','Deseja apagar este requerimento?',async()=>{const targetReq=allRequests.find(x=>x.id===b.dataset.delReq);await deleteDoc(doc(db,'requests',b.dataset.delReq));await recordAction('operational','excluiu um requerimento',null,`${targetReq?.type||'Requerimento'} • ${targetReq?.subject||''}`);toast('Requerimento apagado.');await refreshAll();render();},'Apagar',true));
   m.querySelectorAll('[data-approve]').forEach(b=>b.onclick=()=>decideReq(b.dataset.approve,'approved'));
   m.querySelectorAll('[data-reject]').forEach(b=>b.onclick=()=>decideReq(b.dataset.reject,'rejected'));
 }
@@ -3909,35 +3915,69 @@ async function decideReq(id,status){
   toast(status==='approved'?'Requerimento aprovado!':'Requerimento reprovado.'); await refreshAll(); render();
 }
 
+async function recordAction(kind, action, targetUser=null, details=''){
+  if(!me?.id) return;
+  const collectionName = kind === 'admin' ? 'admin_action_history' : 'operational_action_history';
+  try{
+    await addDoc(collection(db,collectionName),{
+      actorId:me.id, actorNick:displayNick(me), action:String(action),
+      targetId:targetUser?.id||'', targetNick:targetUser?displayNick(targetUser):'',
+      details:String(details||''), createdAt:serverTimestamp()
+    });
+  }catch(e){ console.warn('Não foi possível registrar histórico:',e); }
+}
+
+async function renderAdminActionHistory(m){
+  const collectionName=actionHistoryFilter==='admin'?'admin_action_history':'operational_action_history';
+  let rows=[];
+  try{const snap=await getDocs(collection(db,collectionName));rows=snap.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>tsMillis(b.createdAt)-tsMillis(a.createdAt));}
+  catch(e){m.innerHTML=`${backBarHTML()}<section class="card"><h2>Histórico de ações</h2><p class="muted">Não foi possível carregar o histórico: ${safe(e.code||e.message)}</p></section>`;return;}
+  m.innerHTML=`${backBarHTML()}<section class="card"><div class="between"><div><h2 style="margin:0;font-family:'Space Grotesk'">Histórico de ações</h2><div class="small muted">Registro de atividades administrativas e operacionais.</div></div><button class="btn alt sm" id="backAdminMain">Voltar</button></div><div class="row" style="margin-top:12px;flex-wrap:wrap"><button class="btn ${actionHistoryFilter==='admin'?'':'alt'} sm" id="filterAdminActions">Ações Administrativas</button><button class="btn ${actionHistoryFilter==='operational'?'':'alt'} sm" id="filterOperationalActions">Ações Operacionais</button></div></section><section class="card">${rows.length?rows.map(x=>`<div class="entry-card" style="box-shadow:none;margin-bottom:8px"><div><b>${safe(x.actorNick||'Usuário desconhecido')}</b> ${safe(x.action||'realizou uma ação')} ${x.targetNick?`<b>${safe(x.targetNick)}</b>`:''}</div>${x.details?`<div class="small muted">${safe(x.details)}</div>`:''}<div class="small muted" style="margin-top:5px">${fmtDate(x.createdAt)}</div></div>`).join(''):'<div class="muted small">Nenhuma ação registrada nesta categoria.</div>'}</section>${footerHTML()}`;
+  $('backAdminMain').onclick=()=>{adminSubPage='main';render();};
+  $('filterAdminActions').onclick=()=>{actionHistoryFilter='admin';render();};
+  $('filterOperationalActions').onclick=()=>{actionHistoryFilter='operational';render();};
+}
+
+function renderAdminAccounts(m){
+  const users=allUsers.filter(u=>u.approved).sort((a,b)=>displayNick(a).localeCompare(displayNick(b),'pt-BR'));
+  m.innerHTML=`${backBarHTML()}<section class="card"><div class="between"><div><h2 style="margin:0;font-family:'Space Grotesk'">Gerenciar contas</h2><div class="small muted">Consulta de contas cadastradas.</div></div><button class="btn alt sm" id="backAdminMain">Voltar</button></div><div class="notice" style="margin-top:12px">A alteração de senha ou do e-mail de login de outra pessoa exige privilégios do Firebase Authentication (Admin SDK). As regras do Firestore não concedem esses privilégios. Para evitar contas com nick e login divergentes, essas alterações não serão simuladas nesta versão.</div></section><section class="card"><h3>Usuários cadastrados</h3>${users.map(u=>`<div class="between" style="padding:9px 0;border-bottom:1px solid var(--line)"><div>${nickChipHTML(displayNick(u))}<div class="small muted">${safe(u.email||'Login interno não informado')}</div></div><span class="pill green">Ativo</span></div>`).join('')}</section>${footerHTML()}`;
+  $('backAdminMain').onclick=()=>{adminSubPage='main';render();};
+}
+
 function renderAdminPanel(m){
   if(adminSubPage==='profile') return renderAdminProfileCustomization(m);
+  if(adminSubPage==='accounts') return renderAdminAccounts(m);
+  if(adminSubPage==='history') return renderAdminActionHistory(m);
   const pendingUsers=allUsers.filter(u=>!u.approved), activeUsers=allUsers.filter(u=>u.approved);
   const ipFlagsCount=activeUsers.filter(u=>u.vpnSuspect||(Array.isArray(u.ipHistory)&&u.ipHistory.some(h=>classifyIpEntry(h,activeUsers,u.id).isVpn))).length;
   m.innerHTML=`
     ${backBarHTML()}
     <div class="stats-grid" style="grid-template-columns:repeat(3,minmax(0,1fr))"><div class="stat-card"><div class="stat-top"><div class="stat-ico">${ICONS.users}</div><span>Aprovações pendentes</span></div><div class="stat-num">${pendingUsers.length}</div></div><div class="stat-card"><div class="stat-top"><div class="stat-ico">${ICONS.shield}</div><span>Contas ativas</span></div><div class="stat-num">${activeUsers.length}</div></div><div class="stat-card"><div class="stat-top"><div class="stat-ico">${ICONS.warn}</div><span>Alertas de VPN / IP</span></div><div class="stat-num">${ipFlagsCount}</div></div></div>
     <section class="card"><div class="between" style="gap:10px;flex-wrap:wrap"><div><h3 style="margin:0;font-family:'Space Grotesk'">Personalização de perfil</h3><div class="small muted">Gerencie níveis e aparência dos chips de todos os usuários.</div></div><div class="row"><button class="btn" id="openAdminProfileCustomization">Abrir personalização</button></div></div></section>
+    <section class="card"><h3 style="margin:0 0 10px;font-family:'Space Grotesk'">Gerenciamento</h3><div class="row" style="flex-wrap:wrap"><button class="btn" id="openAdminAccounts">Gerenciar contas</button><button class="btn alt" id="openAdminHistory">Histórico de ações</button></div></section>
     <section class="card"><h3 style="margin:0 0 12px;font-family:'Space Grotesk'">Contas aguardando aprovação</h3>${pendingUsers.length?pendingUsers.map(u=>`<div class="entry-card" style="box-shadow:none"><div class="between"><div><b>${safe(u.nick)}</b> <span class="small muted">(${safe(u.email)})</span><div class="small muted">Cadastro: ${fmtDate(u.createdAt)}</div><div class="small muted">IP: ${safe(u.ip||'—')} • ${safe(u.provider||'—')} • ${safe(u.location||'—')} • ${safe(u.device||'—')}</div></div><div class="row"><button class="btn green sm" data-app-u="${u.id}">Aprovar</button></div></div></div>`).join(''):'<div class="muted small">Nenhuma conta pendente.</div>'}</section>
-    <section class="card"><h3 style="margin:0 0 12px;font-family:'Space Grotesk'">Gerenciamento de usuários e telemetria</h3><div class="table-wrap"><table class="data"><thead><tr><th>Usuário</th><th>Função</th><th>Rede / IP</th><th>Dispositivo</th><th>VPN / IP</th><th>Status</th><th>Ações</th></tr></thead><tbody>${activeUsers.map(u=>{
+    <section class="card"><h3 style="margin:0 0 12px;font-family:'Space Grotesk'">Gerenciamento de usuários e telemetria</h3><input class="input" id="ipUserSearch" placeholder="Pesquisar nick de usuário..." value="${safe(ipUserSearch)}" style="margin-bottom:10px"><div class="table-wrap"><table class="data"><thead><tr><th>Usuário</th><th>Rede / IP</th><th>Dispositivo</th><th>VPN / IP</th><th>Status</th><th>Ações</th></tr></thead><tbody>${activeUsers.filter(u=>!ipUserSearch||displayNick(u).toLowerCase().includes(ipUserSearch.toLowerCase())).map(u=>{
       const r=rankOf(u), locked=isFounder01(u)&&!isFounder01(me);
       const hist = Array.isArray(u.ipHistory)&&u.ipHistory.length ? u.ipHistory : [{ip:u.ip||'desconhecido',provider:u.provider||'desconhecido',asn:u.asn||'',location:u.location||'Desconhecido',device:u.device||'Desconhecido',browser:u.browser||'',vpn:Boolean(u.vpnSuspect),vpnReasons:u.vpnReasons||[]}];
       const latestEntry = hist[hist.length - 1];
       const cls = classifyIpEntry(latestEntry, activeUsers, u.id);
       const anyVpn = hist.some(h => classifyIpEntry(h, activeUsers, u.id).isVpn);
-      return `<tr><td><b>${nickChipHTML(displayNick(u))}</b><div class="small muted">${safe(u.email||'')}</div></td><td>${r===4?'<span class="pill">Fundador</span>':`<select data-role-u="${u.id}" ${locked?'disabled':''}>${['member','si','moderator','admin'].map(rk=>`<option value="${rk}" ${u.role===rk?'selected':''}>${roleLabelFromRank(ROLE_ORDER[rk])}</option>`).join('')}</select>`}</td><td><div><b>${safe(u.ip||'—')}</b></div><div class="small muted">${safe(u.provider||'—')} ${safe(u.asn||'')}</div><div class="small muted">${safe(u.location||'—')}</div></td><td><div>${safe(u.device||'—')}</div><div class="small muted">${safe(u.browser||'—')}</div></td><td><span class="pill ${cls.tone}">${cls.badge}</span>${anyVpn?'<div class="small" style="color:var(--red);font-weight:700;margin-top:3px">Histórico com VPN</div>':''}</td><td><span class="pill ${u.status==='banned'?'red':'green'}">${u.status==='banned'?'Banido':'Ativo'}</span></td><td><div class="row"><button class="btn alt sm" data-hist-u="${u.id}">Histórico IPs (${hist.length})</button>${!locked?`<button class="btn alt sm" data-ban-u="${u.id}">${u.status==='banned'?'Desbanir':'Banir'}</button>`:''}</div></td></tr>`;
+      return `<tr><td><b>${nickChipHTML(displayNick(u))}</b><div class="small muted">${safe(u.email||'')}</div></td><td><div><b>${safe(u.ip||'—')}</b></div><div class="small muted">${safe(u.provider||'—')} ${safe(u.asn||'')}</div><div class="small muted">${safe(u.location||'—')}</div></td><td><div>${safe(u.device||'—')}</div><div class="small muted">${safe(u.browser||'—')}</div></td><td><span class="pill ${cls.tone}">${cls.badge}</span>${anyVpn?'<div class="small" style="color:var(--red);font-weight:700;margin-top:3px">Histórico com VPN</div>':''}</td><td><span class="pill ${u.status==='banned'?'red':'green'}">${u.status==='banned'?'Banido':'Ativo'}</span></td><td><div class="row"><button class="btn alt sm" data-hist-u="${u.id}">Histórico IPs (${hist.length})</button></div></td></tr>`;
     }).join('')}</tbody></table></div></section>${footerHTML()}`;
-  m.querySelectorAll('[data-app-u]').forEach(b=>b.onclick=async()=>{ await updateDoc(doc(db,'profiles',b.dataset.appU),{approved:true,status:'active'}); toast('Conta aprovada!'); await refreshAll(); render(); });
-  m.querySelectorAll('[data-role-u]').forEach(s=>s.onchange=async()=>{await updateDoc(doc(db,'profiles',s.dataset.roleU),{role:s.value,...(ROLE_ORDER[s.value]<3?{adminBadgeEnabled:false,badges:[]}:{})});toast('Cargo atualizado!');await refreshAll();render();});
-  m.querySelectorAll('[data-ban-u]').forEach(b=>b.onclick=async()=>{ const u=allUsers.find(x=>x.id===b.dataset.banU); await updateDoc(doc(db,'profiles',u.id),{status:u.status==='banned'?'active':'banned'}); toast('Status atualizado.'); await refreshAll(); render(); });
-    m.querySelectorAll('[data-hist-u]').forEach(b=>b.onclick=()=>openIpHistoryModal(b.dataset.histU));
+  m.querySelectorAll('[data-app-u]').forEach(b=>b.onclick=async()=>{ const target=allUsers.find(u=>u.id===b.dataset.appU); await updateDoc(doc(db,'profiles',b.dataset.appU),{approved:true,status:'active'}); await recordAction('admin','aprovou o cadastro de',target); toast('Conta aprovada!'); await refreshAll(); render(); });
+
+    $('ipUserSearch').oninput=e=>{ipUserSearch=e.target.value;const pos=e.target.selectionStart;render();const input=$('ipUserSearch');input.focus();input.setSelectionRange(pos,pos);};
+  m.querySelectorAll('[data-hist-u]').forEach(b=>b.onclick=()=>openIpHistoryModal(b.dataset.histU));
   $('openAdminProfileCustomization').onclick=()=>{adminSubPage='profile';render();};
+  $('openAdminAccounts').onclick=()=>{adminSubPage='accounts';render();};
+  $('openAdminHistory').onclick=()=>{adminSubPage='history';render();};
 }
 
 function renderAdminProfileCustomization(m){
   const activeUsers=allUsers.filter(u=>u.approved);
   m.innerHTML=`${backBarHTML()}<section class="card"><div class="between"><div><h2 style="margin:0;font-family:'Space Grotesk'">Personalização de perfil</h2><div class="small muted">Defina o nível exibido e o fundo do chip de cada usuário.</div></div><button class="btn alt sm" id="backAdminMain">Voltar ao painel</button></div></section><section class="card"><h3 style="margin:0 0 12px;font-family:'Space Grotesk'">Nível e aparência</h3>${activeUsers.map(u=>{const manual=u.manualLevel===null||u.manualLevel===undefined?'':String(u.manualLevel);const bg=u.levelBgStyle||'default';const locked=isFounder01(u)&&!isFounder01(me);return `<div class="entry-card" style="box-shadow:none;margin-bottom:9px"><div class="between" style="gap:12px;align-items:flex-start"><div style="min-width:120px"><b>${nickChipHTML(displayNick(u))}</b><div class="small muted">${safe(u.role||'member')}</div></div><div class="profile-level-fields" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;flex:1"><label class="small">Nível (vazio = automático)<input class="input" type="number" min="1" step="1" placeholder="Automático" value="${safe(manual)}" data-profile-level="${u.id}" ${locked?'disabled':''}></label><label class="small">Fundo do chip<select class="input" data-profile-bg="${u.id}" ${locked?'disabled':''}><option value="default" ${bg==='default'?'selected':''}>Cor padrão do nível</option><option value="black" ${bg==='black'?'selected':''}>Preto • Antissocial</option><option value="gray" ${bg==='gray'?'selected':''}>Cinza • Introvertido</option><option value="yellow" ${bg==='yellow'?'selected':''}>Amarelo • Extrovertido</option><option value="green" ${bg==='green'?'selected':''}>Verde • Tagarela</option><option value="blue" ${bg==='blue'?'selected':''}>Azul • Papagaio</option><option value="god" ${bg==='god'?'selected':''}>RGB • God</option><option value="radiant" ${bg==='radiant'?'selected':''}>Azul radiante</option><option value="dark" ${bg==='dark'?'selected':''}>Sombrio</option><option value="emerald" ${bg==='emerald'?'selected':''}>Esmeralda • Verde</option><option value="pearl" ${bg==='pearl'?'selected':''}>Pérola • Branco</option><option value="sunset" ${bg==='sunset'?'selected':''}>Pôr do Sol</option><option value="ocean" ${bg==='ocean'?'selected':''}>Oceano</option><option value="amethyst" ${bg==='amethyst'?'selected':''}>Ametista</option><option value="divine" ${bg==='divine'?'selected':''}>Rosa divino</option><option value="inferno" ${bg==='inferno'?'selected':''}>Fogo infernal</option><option value="aurora" ${bg==='aurora'?'selected':''}>Aurora</option><option value="rosegold" ${bg==='rosegold'?'selected':''}>Rosé Gold</option><option value="galaxy" ${bg==='galaxy'?'selected':''}>Galáxia</option></select></label></div></div><div class="small muted" style="margin-top:7px">${manual?`Nível manual atual: ${safe(manual)}${Number(manual)>5&&Number(manual)!==999?' • Hacker':''}`:'Nível calculado automaticamente pelas publicações.'}</div><div class="row" style="justify-content:flex-end;margin-top:8px"><button class="btn sm" data-profile-save="${u.id}" ${locked?'disabled':''}>Salvar personalização</button></div></div>`;}).join('')||'<div class="muted small">Nenhuma conta ativa.</div>'}</section>${footerHTML()}`;
   $('backAdminMain').onclick=()=>{adminSubPage='main';render();};
-  m.querySelectorAll('[data-profile-save]').forEach(btn=>btn.onclick=async()=>{const uid=btn.dataset.profileSave,levelInput=m.querySelector(`[data-profile-level="${uid}"]`),bgInput=m.querySelector(`[data-profile-bg="${uid}"]`);const raw=levelInput.value.trim();let manualLevel=null;if(raw!==''){const n=Number(raw);if(!Number.isSafeInteger(n)||n<1)return toast('Informe um número inteiro positivo para o nível.');manualLevel=n;}try{await updateDoc(doc(db,'profiles',uid),{manualLevel,levelBgStyle:bgInput.value});toast('Personalização de perfil salva!');await refreshAll();render();}catch(e){toast('Não foi possível salvar: '+(e.code||e.message));}});
+  m.querySelectorAll('[data-profile-save]').forEach(btn=>btn.onclick=async()=>{const uid=btn.dataset.profileSave,levelInput=m.querySelector(`[data-profile-level="${uid}"]`),bgInput=m.querySelector(`[data-profile-bg="${uid}"]`);const raw=levelInput.value.trim();let manualLevel=null;if(raw!==''){const n=Number(raw);if(!Number.isSafeInteger(n)||n<1)return toast('Informe um número inteiro positivo para o nível.');manualLevel=n;}try{await updateDoc(doc(db,'profiles',uid),{manualLevel,levelBgStyle:bgInput.value});await recordAction('admin','alterou nível e personalização de',allUsers.find(x=>x.id===uid),`Nível: ${manualLevel??'automático'} • Cor: ${bgInput.value}`);toast('Personalização de perfil salva!');await refreshAll();render();}catch(e){toast('Não foi possível salvar: '+(e.code||e.message));}});
 }
 
 function openIpHistoryModal(userId){
@@ -3958,6 +3998,7 @@ function openIpHistoryModal(userId){
     orig[realIdx] = { ...orig[realIdx], adminVerdict: nextTrusted ? 'trusted' : null, vpn: nextTrusted ? false : orig[realIdx].vpn, vpnReasons: nextTrusted ? [] : (orig[realIdx].vpnReasons||[]) };
     const stillSuspect = orig.some(e => classifyIpEntry(e, allUsers, u.id).isVpn);
     await updateDoc(doc(db,'profiles',u.id),{ ipHistory: orig, vpnSuspect: stillSuspect });
+    await recordAction('admin',nextTrusted?'marcou IP como confiável para':'removeu confiança de IP de',u,orig[realIdx].ip||'');
     toast(nextTrusted ? 'IP marcado como confiável!' : 'Marcação removida.');
     await refreshAll(); openIpHistoryModal(u.id); render();
   });
