@@ -1256,12 +1256,14 @@ const nowStr = () => { const d=new Date(),p=n=>String(n).padStart(2,'0'); return
 const fmtDate = ts => { if(!ts) return nowStr(); const d=ts.toDate?ts.toDate():new Date(ts); if(isNaN(d)) return nowStr(); const p=n=>String(n).padStart(2,'0'); return `${p(d.getDate())}/${p(d.getMonth()+1)}/${d.getFullYear()} ${p(d.getHours())}:${p(d.getMinutes())}`; };
 const fmtBirthDate = v => { const m = String(v||'').match(/^(\d{4})-(\d{2})-(\d{2})$/); return m ? `${m[3]}/${m[2]}/${m[1]}` : String(v||''); };
 const reviewedLineHTML = r => {
-  if(!r?.reviewedBy) return '';
+  if(!r?.reviewedById && !r?.reviewedBy) return '';
+  const reviewer = (r.reviewedById && allUsers.find(u=>u.id===r.reviewedById)) || findUserByNick(r.reviewedBy);
+  const reviewerNick = reviewer ? displayNick(reviewer) : (r.reviewedBy || 'Usuário desconhecido');
   const stamp = r.reviewedAt ? fmtDate(r.reviewedAt) : '';
   const parts = stamp.split(' ');
   const date = parts[0] || '';
   const time = parts[1] || '';
-  return `<footer class="req-reviewed-footer"><span>Analisado por <b>${safe(r.reviewedById)}</b></span>${date?`<span> • ${safe(date)}</span>`:''}${time?`<span> • ${safe(time)}</span>`:''}</footer>`;
+  return `<footer class="req-reviewed-footer"><span>Analisado por <b>${safe(reviewerNick)}</b></span>${date?`<span> • ${safe(date)}</span>`:''}${time?`<span> • ${safe(time)}</span>`:''}</footer>`;
 };
 const heroDateStr = () => { const dias=['DOM','SEG','TER','QUA','QUI','SEX','SÁB'], meses=['Jan','Fev','Mar','Abr','Mai','Jun','Jul','Ago','Set','Out','Nov','Dez'], d=new Date(), p=n=>String(n).padStart(2,'0'); return `${dias[d.getDay()]}, ${p(d.getDate())} ${meses[d.getMonth()]} ${d.getFullYear()} • ${p(d.getHours())}:${p(d.getMinutes())}`; };
 const fmtActiveTime = mins => {
@@ -1605,6 +1607,10 @@ function findUserByNick(nick){
   if(!nick) return null;
   const clean = String(nick).replace(/\s*\[\d+\]\s*$/,'').trim().toLowerCase();
   return allUsers.find(u=>(u.nick||'').toLowerCase()===clean || displayNick(u).toLowerCase()===String(nick).trim().toLowerCase()) || null;
+}
+function currentNickForUserId(uid, fallbackNick='—'){
+  const user = uid ? allUsers.find(u=>u.id===uid) : null;
+  return user ? displayNick(user) : String(fallbackNick||'—');
 }
 function findFigureByName(name){
   if(!name) return null;
@@ -2133,7 +2139,7 @@ function openBannerEditorModal(kind){
 function renderSocialPage(m){
   const stats = getSocialStatsForUser(me.id);
   const q = socialSearchNick.trim().toLowerCase();
-  const filtered = [...allSocialPosts].sort((a,b)=>(b.pinned?1:0)-(a.pinned?1:0)||(tsMillis(b.pinnedAt)-tsMillis(a.pinnedAt))||(tsMillis(b.createdAt)-tsMillis(a.createdAt))).filter(p => !q || (p.author||'').toLowerCase().includes(q) || plainNick(findUserByNick(p.author)||{nick:p.author}).toLowerCase().includes(q));
+  const filtered = [...allSocialPosts].sort((a,b)=>(b.pinned?1:0)-(a.pinned?1:0)||(tsMillis(b.pinnedAt)-tsMillis(a.pinnedAt))||(tsMillis(b.createdAt)-tsMillis(a.createdAt))).filter(p => !q || currentNickForUserId(p.authorId,p.author).toLowerCase().includes(q) || (p.author||'').toLowerCase().includes(q));
   const perPage = 10;
   const totalPages = Math.max(1, Math.ceil(filtered.length / perPage));
   if(socialPage > totalPages) socialPage = totalPages;
@@ -2334,7 +2340,7 @@ function renderSocialPostCard(p){
       <div style="font-weight:700;font-size:13px;margin-bottom:6px">${nickChipForUserId(p.authorId,p.author)} compartilhou uma publicação</div>
       ${p.text?`<div class="social-text" style="margin-bottom:8px">${safe(p.text)}</div>`:''}
       <div class="social-share-box">
-        <div class="social-share-label">${ICONS.share} Publicação original de ${nickChipHTML(orig.author||'—')} • ${safe(orig.date||'')}</div>
+        <div class="social-share-label">${ICONS.share} Publicação original de ${nickChipForUserId(orig.authorId,orig.author||'—')} • ${safe(orig.date||'')}</div>
         <div class="social-text" style="margin-top:0">${safe(orig.text||'')}</div>
       </div>
     ` : `<div class="social-text">${safe(p.text||'')}</div>`}
@@ -2446,7 +2452,7 @@ function bindSocialCardEvents(m){
     const p = allSocialPosts.find(x=>x.id===b.dataset.spShare); if(!p) return;
     const orig = p.isShare && p.sharedFrom ? p.sharedFrom : { author:p.author, text:p.text, date:fmtDate(p.createdAt) };
     const origAuthorId = p.isShare && p.sharedFrom?.authorId ? p.sharedFrom.authorId : p.authorId;
-    $('modalRoot').innerHTML=`<div class="modal-back"><div class="modal"><h3>Compartilhar publicação</h3><p class="small muted">Adicione uma mensagem antes de compartilhar (opcional).</p><textarea id="shareCaption" placeholder="Escreva algo sobre esta publicação..."></textarea><div class="social-share-box"><b>${safe(orig.author||'')}</b><div class="social-text">${safe(orig.text||'')}</div></div><div class="row" style="justify-content:flex-end;margin-top:12px"><button class="btn alt" id="shareCancel">Cancelar</button><button class="btn" id="shareConfirm">Compartilhar</button></div></div></div>`;
+    $('modalRoot').innerHTML=`<div class="modal-back"><div class="modal"><h3>Compartilhar publicação</h3><p class="small muted">Adicione uma mensagem antes de compartilhar (opcional).</p><textarea id="shareCaption" placeholder="Escreva algo sobre esta publicação..."></textarea><div class="social-share-box">${nickChipForUserId(orig.authorId,orig.author||'—')}<div class="social-text">${safe(orig.text||'')}</div></div><div class="row" style="justify-content:flex-end;margin-top:12px"><button class="btn alt" id="shareCancel">Cancelar</button><button class="btn" id="shareConfirm">Compartilhar</button></div></div></div>`;
     $('shareCancel').onclick=()=>$('modalRoot').innerHTML='';
     $('shareConfirm').onclick=async()=>{try{const caption=$('shareCaption').value.trim();const docRef=await addDoc(collection(db,'social_posts'),{text:caption,isShare:true,sharedPostId:p.id,sharedFrom:{...orig,authorId:origAuthorId||p.authorId},likes:[],dislikes:[],sharesCount:0,author:displayNick(me),authorId:me.id,authorRole:roleLabelFromRank(rankOf(me)),authorImg:me.profileImage||'Backprofile.jpg',createdAt:serverTimestamp()});await updateDoc(doc(db,'social_posts',p.id),{sharesCount:increment(1)});if(origAuthorId&&origAuthorId!==me.id)await pushUserNotification(origAuthorId,{text:`${plainNick(me)} compartilhou sua publicação.`,targetPage:'social',targetId:docRef.id});await notifyFollowers(me,`${plainNick(me)} compartilhou uma publicação no Social.`,'social',docRef.id);$('modalRoot').innerHTML='';toast('Publicação compartilhada!');await refreshAll();render();}catch(e){toast('Não foi possível compartilhar: '+(e.code||e.message));}};
   });
@@ -2919,7 +2925,7 @@ function renderForumPage(m){
             <h3 class="forum-topic-title">${safe(t.name)}</h3>
             <p class="forum-topic-desc">${safe(t.description||'')}</p>
             <div class="handout-foot">
-              <span class="small muted">Por ${safe(t.author||'—')}</span>
+              <span class="small muted">Por ${nickChipForUserId(t.authorId,t.author||'—')}</span>
               <div class="row">
                 ${canModForum(t)?`<button type="button" class="icon-btn" data-ft-edit="${t.id}" title="Editar">${ICONS.edit}</button><button type="button" class="icon-btn" data-ft-del="${t.id}" title="Apagar">${ICONS.trash}</button>`:''}
                 <button type="button" class="btn alt sm" data-ft-open="${t.id}">Abrir tópico →</button>
@@ -3142,16 +3148,16 @@ function renderForumThreadPage(m, th){
               <div class="social-actions">
                 <button type="button" class="social-act-btn ${cLikes.includes(me.id)?'active-like':''}" data-c-like="${c.id}">${ICONS.thumbUp} ${cLikes.length}</button>
                 <button type="button" class="social-act-btn ${cDislikes.includes(me.id)?'active-dislike':''}" data-c-dislike="${c.id}">${ICONS.thumbDown} ${cDislikes.length}</button>
-                <button type="button" class="social-act-btn" data-c-reply-toggle="${c.id}" data-reply-nick="${safe(plainNick(findUserByNick(c.author)||{nick:c.author}))}" title="Responder">${ICONS.replyBubble}</button>
+                <button type="button" class="social-act-btn" data-c-reply-toggle="${c.id}" data-reply-nick="${safe(plainNick(allUsers.find(u=>u.id===c.authorId)||findUserByNick(c.author)||{nick:c.author}))}" title="Responder">${ICONS.replyBubble}</button>
               </div>
               <div id="replyBox_${c.id}" class="hide" style="margin-top:8px">
                 <input class="input" id="replyInput_${c.id}" placeholder="Escreva sua resposta...">
-                <div class="row" style="justify-content:flex-end;margin-top:6px"><button type="button" class="btn sm" data-c-reply-send="${c.id}" data-reply-nick="${safe(plainNick(findUserByNick(c.author)||{nick:c.author}))}">Enviar resposta</button></div>
+                <div class="row" style="justify-content:flex-end;margin-top:6px"><button type="button" class="btn sm" data-c-reply-send="${c.id}" data-reply-nick="${safe(plainNick(allUsers.find(u=>u.id===c.authorId)||findUserByNick(c.author)||{nick:c.author}))}">Enviar resposta</button></div>
               </div>
               ${replies.length ? `<button type="button" class="social-toggle-btn" data-toggle-replies="${c.id}">${isExpanded ? `Ocultar (${replies.length}) respostas` : `Mostrar (${replies.length}) respostas`}</button>` : ''}
               ${replies.length && isExpanded ? `<div class="social-replies">${replies.map(r=>{
                 const rLikes = Array.isArray(r.likes)?r.likes:[], rDislikes = Array.isArray(r.dislikes)?r.dislikes:[];
-                const rNick = plainNick(findUserByNick(r.author)||{nick:r.author});
+                const rNick = plainNick(allUsers.find(u=>u.id===r.authorId)||findUserByNick(r.author)||{nick:r.author});
                 return `<div class="social-reply-item">
                   <div class="social-comment-row">
                     <img src="${safe(getCommentAvatar(r))}" class="social-avatar sm" alt="" onerror="this.onerror=null;this.src='Backprofile.jpg'">
@@ -3346,7 +3352,7 @@ function renderHandoutsPage(m){
         <div class="handout-banner-overlay">
           <div>
             <div style="display:flex;align-items:center;gap:8px;font:800 22px 'Space Grotesk',sans-serif;color:#fff">${ICONS.book} Apostilas • Resumos & Estudos</div>
-            <div class="small" style="color:rgba(243,238,252,0.85);margin-top:3px">Resumos e materiais de estudo.</div>
+            <div class="small" style="color:rgba(243,238,252,0.85);margin-top:3px">Resumos, materiais de estudo e diretrizes oficiais do ARCHIVA.</div>
           </div>
           ${canManage?`<button class="btn" id="btnNewHandout">${ICONS.plus} Nova Apostila</button>`:''}
         </div>
@@ -3384,7 +3390,7 @@ function renderHandoutsPage(m){
             <button type="button" class="icon-btn" data-h-del="${h.id}" title="Apagar">${ICONS.trash}</button>
           </div>`:''}
           <div class="handout-foot">
-            <span class="small muted">Por ${safe(h.authorId||'—')} • ${ICONS.thumbUp} ${likesCount}</span>
+            <span class="small muted">Por ${nickChipForUserId(h.authorId,h.author||'—')} • ${ICONS.thumbUp} ${likesCount}</span>
             <button type="button" class="btn alt sm" data-h-open="${h.id}">Ler Apostila →</button>
           </div>
         </article>`;
@@ -3458,7 +3464,7 @@ function renderHome(m){
     </div>
     <section class="card">
       <h3 style="margin:0 0 10px;font-family:'Space Grotesk'">Últimos sociais</h3>
-      ${latestSocial.length?`<div class="social-carousel" id="homeSocialCarousel"><div class="social-carousel-track" id="homeSocialTrack" style="width:100%">${latestSocial.map(p=>{const label=p.isShare&&p.sharedFrom?`${nickChipForUserId(p.authorId,p.author)} compartilhou uma publicação de ${nickChipHTML(p.sharedFrom.author||'—')}`:`${nickChipForUserId(p.authorId,p.author)} postou no Social`;const previewText=p.isShare&&p.sharedFrom?p.sharedFrom.text:p.text;return `<article class="social-carousel-item"><div class="between"><div class="small">${label}</div><span class="small muted">${fmtDate(p.createdAt)}</span></div><div class="social-text" style="margin-top:7px">${safe(p.text||'')}${p.isShare&&previewText?`<div class="social-share-box" style="margin-top:8px">${safe(previewText)}</div>`:''}</div></article>`;}).join('')}</div></div><div class="social-carousel-dots">${latestSocial.map((p,i)=>`<button type="button" class="social-carousel-dot ${i===0?'active':''}" data-social-slide="${i}" aria-label="Ir para publicação ${i+1}"></button>`).join('')}</div>`:'<div class="muted small">Nenhuma postagem no Social ainda.</div>'}
+      ${latestSocial.length?`<div class="social-carousel" id="homeSocialCarousel"><div class="social-carousel-track" id="homeSocialTrack" style="width:100%">${latestSocial.map(p=>{const label=p.isShare&&p.sharedFrom?`${nickChipForUserId(p.authorId,p.author)} compartilhou uma publicação de ${nickChipForUserId(p.sharedFrom.authorId,p.sharedFrom.author||'—')}`:`${nickChipForUserId(p.authorId,p.author)} postou no Social`;const previewText=p.isShare&&p.sharedFrom?p.sharedFrom.text:p.text;return `<article class="social-carousel-item"><div class="between"><div class="small">${label}</div><span class="small muted">${fmtDate(p.createdAt)}</span></div><div class="social-text" style="margin-top:7px">${safe(p.text||'')}${p.isShare&&previewText?`<div class="social-share-box" style="margin-top:8px">${safe(previewText)}</div>`:''}</div></article>`;}).join('')}</div></div><div class="social-carousel-dots">${latestSocial.map((p,i)=>`<button type="button" class="social-carousel-dot ${i===0?'active':''}" data-social-slide="${i}" aria-label="Ir para publicação ${i+1}"></button>`).join('')}</div>`:'<div class="muted small">Nenhuma postagem no Social ainda.</div>'}
       <div style="text-align:center;margin-top:12px"><button type="button" class="btn alt sm" data-go="social">Ver tudo →</button></div>
     </section>
     <div class="home-split">
@@ -3476,7 +3482,7 @@ function renderHome(m){
       </div>
       <div>
         ${rankOf(me)>=3?`<section class="card"><h3 style="margin:0 0 10px;font-family:'Space Grotesk';display:flex;align-items:center;gap:6px">${ICONS.megaphone} Publicar comunicado oficial</h3><div class="field"><input class="input" id="annTitle" placeholder="Insira seu título aqui"></div>${bbToolbarHTML('annBody')}<div class="field"><textarea id="annBody" placeholder="Insira o conteúdo aqui (suporta BBCode)"></textarea></div><div class="bb-preview" id="annPrev"><span class="muted small">Pré-visualização...</span></div><div class="row" style="justify-content:flex-end;margin-top:10px"><button class="btn" id="btnPubAnn">${ICONS.send} Publicar</button></div></section>`:''}
-        <section class="card"><h3 style="margin:0 0 10px;font-family:'Space Grotesk'">Comunicados oficiais</h3>${allAnnouncements.length?allAnnouncements.map(a=>`<div class="entry-card" style="box-shadow:none;margin-bottom:10px;${a.pinned?'border-color:var(--pink)':''}"><div class="between" style="margin-bottom:6px"><div><b>${safe(a.title)}</b>${a.pinned?'<span class="pill solid-pink" style="margin-left:6px">📌 Fixado</span>':''}</div>${rankOf(me)>=3?`<div class="row"><button class="btn alt sm" data-ann-pin="${a.id}">${a.pinned?'Desafixar':'Fixar'}</button><button class="icon-btn" data-edit-ann="${a.id}">${ICONS.edit}</button><button class="icon-btn" data-del-ann="${a.id}">${ICONS.trash}</button></div>`:''}</div><div class="bb-preview" style="border:0;background:transparent;padding:0">${renderBB(a.body||'')}</div><div class="small muted" style="margin-top:8px">Postado por ${nickChipHTML(a.author)} • ${fmtDate(a.createdAt)}</div></div>`).join(''):'<div class="muted small">Nenhum comunicado publicado ainda.</div>'}</section>
+        <section class="card"><h3 style="margin:0 0 10px;font-family:'Space Grotesk'">Comunicados oficiais</h3>${allAnnouncements.length?allAnnouncements.map(a=>`<div class="entry-card" style="box-shadow:none;margin-bottom:10px;${a.pinned?'border-color:var(--pink)':''}"><div class="between" style="margin-bottom:6px"><div><b>${safe(a.title)}</b>${a.pinned?'<span class="pill solid-pink" style="margin-left:6px">📌 Fixado</span>':''}</div>${rankOf(me)>=3?`<div class="row"><button class="btn alt sm" data-ann-pin="${a.id}">${a.pinned?'Desafixar':'Fixar'}</button><button class="icon-btn" data-edit-ann="${a.id}">${ICONS.edit}</button><button class="icon-btn" data-del-ann="${a.id}">${ICONS.trash}</button></div>`:''}</div><div class="bb-preview" style="border:0;background:transparent;padding:0">${renderBB(a.body||'')}</div><div class="small muted" style="margin-top:8px">Postado por ${nickChipForUserId(a.authorId,a.author||'—')} • ${fmtDate(a.createdAt)}</div></div>`).join(''):'<div class="muted small">Nenhum comunicado publicado ainda.</div>'}</section>
 
       </div>
     </div>
@@ -3502,7 +3508,7 @@ function renderHome(m){
       const title=$('annTitle').value.trim(),body=annBody.value.trim();
       if(!title||!body) return toast('Preencha título e conteúdo.');
       try{
-        const docRef = await addDoc(collection(db,'announcements'),{title,body,author:displayNick(me),createdAt:serverTimestamp()});
+        const docRef = await addDoc(collection(db,'announcements'),{title,body,author:displayNick(me),authorId:me.id,createdAt:serverTimestamp()});
         await notifyAllApprovedAnnouncement(docRef.id, title);
         toast('Comunicado publicado!'); await refreshAll(); render();
       }catch(e){ toast('Erro: '+e.message); }
@@ -3704,7 +3710,7 @@ function renderFigureProfile(m,f){
   const likes=f.likes||[], dislikes=f.dislikes||[], iLiked=likes.includes(me.id), iDisliked=dislikes.includes(me.id), extras=f.extras||[];
   m.innerHTML=`
     <section class="card" style="padding:12px"><img src="${safe(f.coverImage||'Backbanner.jpg')}" class="profile-banner" onerror="this.src='Backbanner.jpg'"><div class="profile-top"><img src="${safe(f.profileImage||'Backprofile.jpg')}" class="profile-avatar level-framed-avatar" style="--avatar-level-border:${levelBorderColor(f)};--avatar-level-gradient:${levelBorderGradient(f)};--avatar-level-speed:${levelAnimationSpeed(f)}" onerror="this.src='Backprofile.jpg'"><div class="profile-info-row"><span class="nick-pill">${safe(f.name)}</span><span class="pill">Figura Pública</span>${r>=1?`<button class="btn alt sm" id="btnFigSet">${ICONS.gear} Configurações</button>`:''}</div></div><div style="margin:10px 6px 6px;font-weight:700;font-size:13px">Categoria: <span class="muted">${safe((f.category||'Outros').toLowerCase())}</span></div><div class="between" style="background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-top:8px;align-items:flex-end"><div style="font-size:13.5px;flex:1;min-width:0;overflow-wrap:anywhere">${ICONS.book} <b>Bio.:</b> ${safe(f.bio||'Sem biografia.')}</div>${r>=2?`<button class="icon-btn" id="btnEditFigBio" style="flex-shrink:0">${ICONS.edit}</button>`:''}</div></section>
-    <section class="card"><div class="small muted" style="margin-bottom:8px;display:flex;align-items:center;gap:5px">${ICONS.cal} Cadastrado em ${fmtDate(f.createdAt).split(' ')[0]} por ${nickChipHTML(f.createdBy||'—')}</div><b style="font-size:13.5px">Reputação</b><div class="row" style="margin-top:8px"><span class="pill green">▲ ${pos} positivos</span><span class="pill red">▼ ${neg} negativos</span><span class="pill blue">ℹ ${inf} informativos</span></div><div class="row" style="margin-top:12px"><button class="btn sm ${iLiked?'green':'alt'}" id="btnLikeFig">${ICONS.thumbUp} ${likes.length}</button><button class="btn sm ${iDisliked?'red':'alt'}" id="btnDislikeFig">${ICONS.thumbDown} ${dislikes.length}</button></div></section>
+    <section class="card"><div class="small muted" style="margin-bottom:8px;display:flex;align-items:center;gap:5px">${ICONS.cal} Cadastrado em ${fmtDate(f.createdAt).split(' ')[0]} por ${nickChipForUserId(f.createdById,f.createdBy||'—')}</div><b style="font-size:13.5px">Reputação</b><div class="row" style="margin-top:8px"><span class="pill green">▲ ${pos} positivos</span><span class="pill red">▼ ${neg} negativos</span><span class="pill blue">ℹ ${inf} informativos</span></div><div class="row" style="margin-top:12px"><button class="btn sm ${iLiked?'green':'alt'}" id="btnLikeFig">${ICONS.thumbUp} ${likes.length}</button><button class="btn sm ${iDisliked?'red':'alt'}" id="btnDislikeFig">${ICONS.thumbDown} ${dislikes.length}</button></div></section>
     <section class="card"><div class="between" style="margin-bottom:10px"><h3 style="margin:0;font-family:'Space Grotesk';font-size:15px">Adicionais</h3>${r>=1?`<button class="btn sm" id="btnAddExtra">${ICONS.plus}</button>`:''}</div>${extras.length?extras.map((ex,idx)=>`<div class="between" style="padding:8px 0;border-bottom:1px solid var(--line)"><span style="font-size:13.5px">• ${safe(ex)}</span><div class="row">${r>=1?`<button class="icon-btn" data-edit-ex="${idx}">${ICONS.edit}</button>`:''}${r>=3?`<button class="icon-btn" data-del-ex="${idx}">${ICONS.trash}</button>`:''}</div></div>`).join(''):'<div class="muted small">Nenhum adicional registrado.</div>'}</section>
     <section class="card"><h3 style="margin:0 0 12px;font-family:'Space Grotesk';font-size:15px">Histórico</h3>${histories.length?histories.map(h=>`<div class="entry-card" style="box-shadow:none;margin-bottom:10px"><div class="between"><div>${nickChipForUserId(h.authorId,h.author)} postou um <b style="color:${h.category==='Positivo'?'var(--green)':h.category==='Negativo'?'var(--red)':'var(--blue)'}">histórico ${safe((h.category||'').toLowerCase())}</b></div><span class="small muted">${fmtDate(h.createdAt)}</span></div><div style="font-weight:800;margin:6px 0">Título: ${safe(h.title)}</div><div class="entry-author-box"><div class="entry-author-mini"><img src="${safe((allUsers.find(x=>x.id===h.authorId)?.profileImage)||h.authorImg||'Backprofile.jpg')}" onerror="this.src='Backprofile.jpg'">${nickChipForUserId(h.authorId,h.author)}<span>${safe(h.authorRole||'')}</span></div><div><div><b class="small">Descrição:</b><div style="font-size:13px;margin:3px 0 6px;white-space:pre-line">${safe(h.description)}</div></div>${renderSourcesHTML(h.sources)}</div></div>${reviewedLineHTML(h)}</div>`).join(''):'<div class="muted small">Nenhum histórico aprovado ainda.</div>'}</section>
     ${footerHTML()}`;
@@ -3804,7 +3810,7 @@ function bindFormSuggest(kind,roleAutoMode=null){
 function openEditReqModal(req){
   const isRoleType = ['Promoção','Rebaixamento'].includes(req.type), isHist = req.type === 'Histórico', isCad = req.type === 'Cadastro';
   const suggestKind = isHist ? 'figure' : (isCad ? null : 'user');
-  $('modalRoot').innerHTML=`<div class="modal-back"><div class="modal"><h3 style="margin:0 0 12px;font-family:'Space Grotesk'">Editar requerimento</h3><div class="field"><label>Postado por (não editável):</label><input class="input" value="${safe(req.author)}" readonly></div><div class="field"><label>Envolvido / Nome:</label><input class="input" id="edReqSubj" value="${safe(req.subject||'')}" autocomplete="off"><div id="edReqSuggest" class="suggest hide"></div></div>${isHist?`<div class="field"><label>Título:</label><input class="input" id="edReqTitle" value="${safe(req.title||'')}"></div>`:''}${(isHist||isCad)?`<div class="field"><label>Categoria / Modalidade:</label><input class="input" id="edReqCat" value="${safe(req.category||'')}"></div>`:''}${isRoleType?`<div class="field"><label>Função:</label><select id="edReqRole">${['member','si','moderator','admin','founder'].map(rk=>`<option value="${rk}" ${req.newRole===rk?'selected':''}>${roleLabelFromRank(ROLE_ORDER[rk])}</option>`).join('')}</select></div>`:''}<div class="field"><label>Descrição / Motivo:</label><textarea id="edReqDesc">${safe(req.description||'')}</textarea></div>${isHist?`<div class="field"><label>Fontes (1 por linha):</label><textarea id="edReqSources">${safe(req.sources||'')}</textarea></div>`:''}<div class="row" style="justify-content:flex-end"><button class="btn alt" id="edReqC">Cancelar</button><button class="btn" id="edReqS">Salvar alterações</button></div></div></div>`;
+  $('modalRoot').innerHTML=`<div class="modal-back"><div class="modal"><h3 style="margin:0 0 12px;font-family:'Space Grotesk'">Editar requerimento</h3><div class="field"><label>Postado por (não editável):</label><input class="input" value="${safe(currentNickForUserId(req.authorId,req.author))}" readonly></div><div class="field"><label>Envolvido / Nome:</label><input class="input" id="edReqSubj" value="${safe(req.subject||'')}" autocomplete="off"><div id="edReqSuggest" class="suggest hide"></div></div>${isHist?`<div class="field"><label>Título:</label><input class="input" id="edReqTitle" value="${safe(req.title||'')}"></div>`:''}${(isHist||isCad)?`<div class="field"><label>Categoria / Modalidade:</label><input class="input" id="edReqCat" value="${safe(req.category||'')}"></div>`:''}${isRoleType?`<div class="field"><label>Função:</label><select id="edReqRole">${['member','si','moderator','admin','founder'].map(rk=>`<option value="${rk}" ${req.newRole===rk?'selected':''}>${roleLabelFromRank(ROLE_ORDER[rk])}</option>`).join('')}</select></div>`:''}<div class="field"><label>Descrição / Motivo:</label><textarea id="edReqDesc">${safe(req.description||'')}</textarea></div>${isHist?`<div class="field"><label>Fontes (1 por linha):</label><textarea id="edReqSources">${safe(req.sources||'')}</textarea></div>`:''}<div class="row" style="justify-content:flex-end"><button class="btn alt" id="edReqC">Cancelar</button><button class="btn" id="edReqS">Salvar alterações</button></div></div></div>`;
   if(suggestKind) attachSuggest($('edReqSubj'),$('edReqSuggest'),suggestKind);
   $('edReqC').onclick=()=>$('modalRoot').innerHTML='';
   $('edReqS').onclick=async()=>{
@@ -3887,10 +3893,10 @@ function renderSIPanel(m){
 async function decideReq(id,status){
   const r=allRequests.find(x=>x.id===id); if(!r) return;
   const note=document.querySelector(`.si-note[data-id="${id}"]`)?.value.trim()||'';
-  await updateDoc(doc(db,'requests',id),{status,siNote:note,reviewedBy:displayNick(me),reviewedAt:serverTimestamp()});
+  await updateDoc(doc(db,'requests',id),{status,siNote:note,reviewedBy:displayNick(me),reviewedById:me.id,reviewedAt:serverTimestamp()});
   if(status==='approved'){
     if(r.type==='Cadastro'){
-      await addDoc(collection(db,'figures'),{name:r.subject,category:r.category||'Outros',bio:r.description||'',extras:r.extras||[],profileImage:'Backprofile.jpg',coverImage:'Backbanner.jpg',likes:[],dislikes:[],approved:true,createdBy:r.author,createdAt:serverTimestamp()});
+      await addDoc(collection(db,'figures'),{name:r.subject,category:r.category||'Outros',bio:r.description||'',extras:r.extras||[],profileImage:'Backprofile.jpg',coverImage:'Backbanner.jpg',likes:[],dislikes:[],approved:true,createdBy:r.author,createdById:r.authorId||'',createdAt:serverTimestamp()});
     }
     const target=allUsers.find(u=>(u.nick||'').toLowerCase()===(r.subject||'').toLowerCase());
     if(target){
@@ -3932,7 +3938,7 @@ async function renderAdminActionHistory(m){
   let rows=[];
   try{const snap=await getDocs(collection(db,collectionName));rows=snap.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>tsMillis(b.createdAt)-tsMillis(a.createdAt));}
   catch(e){m.innerHTML=`${backBarHTML()}<section class="card"><h2>Histórico de ações</h2><p class="muted">Não foi possível carregar o histórico: ${safe(e.code||e.message)}</p></section>`;return;}
-  m.innerHTML=`${backBarHTML()}<section class="card"><div class="between"><div><h2 style="margin:0;font-family:'Space Grotesk'">Histórico de ações</h2><div class="small muted">Registro de atividades administrativas e operacionais.</div></div><button class="btn alt sm" id="backAdminMain">Voltar</button></div><div class="row" style="margin-top:12px;flex-wrap:wrap"><button class="btn ${actionHistoryFilter==='admin'?'':'alt'} sm" id="filterAdminActions">Ações Administrativas</button><button class="btn ${actionHistoryFilter==='operational'?'':'alt'} sm" id="filterOperationalActions">Ações Operacionais</button></div></section><section class="card">${rows.length?rows.map(x=>`<div class="entry-card" style="box-shadow:none;margin-bottom:8px"><div><b>${safe(x.actorNick||'Usuário desconhecido')}</b> ${safe(x.action||'realizou uma ação')} ${x.targetNick?`<b>${safe(x.targetNick)}</b>`:''}</div>${x.details?`<div class="small muted">${safe(x.details)}</div>`:''}<div class="small muted" style="margin-top:5px">${fmtDate(x.createdAt)}</div></div>`).join(''):'<div class="muted small">Nenhuma ação registrada nesta categoria.</div>'}</section>${footerHTML()}`;
+  m.innerHTML=`${backBarHTML()}<section class="card"><div class="between"><div><h2 style="margin:0;font-family:'Space Grotesk'">Histórico de ações</h2><div class="small muted">Registro de atividades administrativas e operacionais.</div></div><button class="btn alt sm" id="backAdminMain">Voltar</button></div><div class="row" style="margin-top:12px;flex-wrap:wrap"><button class="btn ${actionHistoryFilter==='admin'?'':'alt'} sm" id="filterAdminActions">Ações Administrativas</button><button class="btn ${actionHistoryFilter==='operational'?'':'alt'} sm" id="filterOperationalActions">Ações Operacionais</button></div></section><section class="card">${rows.length?rows.map(x=>`<div class="entry-card" style="box-shadow:none;margin-bottom:8px"><div>${nickChipForUserId(x.actorId,x.actorNick||'Usuário desconhecido')} ${safe(x.action||'realizou uma ação')} ${x.targetNick?nickChipForUserId(x.targetId,x.targetNick):''}</div>${x.details?`<div class="small muted">${safe(x.details)}</div>`:''}<div class="small muted" style="margin-top:5px">${fmtDate(x.createdAt)}</div></div>`).join(''):'<div class="muted small">Nenhuma ação registrada nesta categoria.</div>'}</section>${footerHTML()}`;
   $('backAdminMain').onclick=()=>{adminSubPage='main';render();};
   $('filterAdminActions').onclick=()=>{actionHistoryFilter='admin';render();};
   $('filterOperationalActions').onclick=()=>{actionHistoryFilter='operational';render();};
