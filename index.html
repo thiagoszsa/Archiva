@@ -288,7 +288,7 @@ main{max-width:1180px;margin:0 auto;padding:20px 18px 96px}
 .social-body{flex:1;min-width:0}
 .social-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
 .social-meta{display:flex;align-items:center;gap:6px;flex-wrap:wrap;min-width:0}
-.social-text{margin-top:4px;font-size:13.5px;line-height:1.45;white-space:pre-line;overflow-wrap:anywhere}
+.social-text{margin-top:4px;font-size:13.5px;line-height:1.45;white-space:pre-line;overflow-wrap:anywhere}.archiva-inline-image{display:block;max-width:100%;max-height:520px;width:auto;height:auto;object-fit:contain;border-radius:12px;margin:9px 0}.archiva-sticker{display:inline-block;width:54px;height:54px;max-width:18vw;object-fit:contain;vertical-align:middle;margin:0 3px;border-radius:7px}.sticker-picker-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;margin-top:12px}.sticker-picker-item{border:1px solid var(--line);background:var(--panel2);border-radius:12px;padding:6px;min-height:76px;display:flex;align-items:center;justify-content:center}.sticker-picker-item img{width:58px;height:58px;object-fit:contain}.sticker-tools{display:flex;gap:7px;align-items:center;margin-top:6px}
 .social-mention{color:var(--pink);font-weight:700}
 .social-actions{display:flex;align-items:center;gap:10px;margin-top:6px;flex-wrap:wrap}
 .social-act-btn{border:0;background:transparent;color:var(--muted);padding:2px 4px;border-radius:8px;display:inline-flex;align-items:center;gap:4px;font-size:12px;font-weight:700}
@@ -2055,6 +2055,7 @@ function renderBB(s){
     .replace(/\[quote\]([\s\S]*?)\[\/quote\]/gi,'<blockquote>$1</blockquote>')
     .replace(/\[size=(\d+)\]([\s\S]*?)\[\/size\]/gi,'<span style="font-size:$1px">$2</span>')
     .replace(/\[color=([^\]]+)\]([\s\S]*?)\[\/color\]/gi,'<span style="color:$1">$2</span>')
+    .replace(/\[img\]((?:https?:\/\/)[^\s\[\]]+)\[\/img\]/gi,(_,url)=>`<img class="archiva-inline-image" src="${url}" loading="lazy" alt="Imagem da discussão" onerror="this.style.display='none'">`)
     .replace(/\[hr\]/gi,'<hr style="border:0;border-top:1px solid var(--line);margin:8px 0">')
     .replace(/\[table\]([\s\S]*?)\[\/table\]/gi,'<table>$1</table>').replace(/\[tr\]([\s\S]*?)\[\/tr\]/gi,'<tr>$1</tr>').replace(/\[td\]([\s\S]*?)\[\/td\]/gi,'<td>$1</td>')
     .replace(/\n/g,'<br>');
@@ -2397,7 +2398,7 @@ function renderSocialPostCard(p){
     <div class="${isCommentsOpen?'':'hide'}" style="margin-top:10px;padding-top:10px;border-top:1px solid var(--line)">
       <div class="row" style="gap:6px;margin-bottom:8px">
         <input class="input" id="scInp_${p.id}" placeholder="Escreva um comentário..." style="flex:1">
-        <button type="button" class="btn sm" data-sp-send-c="${p.id}">${ICONS.send}</button>
+        ${stickerButtonHTML(`scInp_${p.id}`)}<button type="button" class="btn sm" data-sp-send-c="${p.id}">${ICONS.send}</button>
       </div>
       ${comments.filter(c=>!c.parentId).sort((a,b)=>tsMillis(a.createdAt)-tsMillis(b.createdAt)).map(c=>renderSocialCommentNode(c,comments,0)).join('') || '<div class="muted small">Nenhum comentário ainda.</div>'}
     </div>
@@ -2427,7 +2428,7 @@ function renderSocialCommentNode(c, comments, depth=0){
         </div>
         <div class="social-comment-replybox ${expandedSocialReply.has('input:'+c.id)?'':'hide'}" id="scReplyBox_${c.id}">
           <input class="input" id="scReplyInp_${c.id}" value="@${safe(nick)} " placeholder="Escreva sua resposta...">
-          <div class="row" style="justify-content:flex-end;margin-top:6px"><button type="button" class="btn sm" data-sp-send-reply="${c.id}" data-reply-nick="${safe(nick)}">Enviar resposta</button></div>
+          ${stickerButtonHTML(`scReplyInp_${c.id}`)}<div class="row" style="justify-content:flex-end;margin-top:6px"><button type="button" class="btn sm" data-sp-send-reply="${c.id}" data-reply-nick="${safe(nick)}">Enviar resposta</button></div>
         </div>
         ${children.length&&open?`<div class="social-replies">${children.map(child=>renderSocialCommentNode(child,comments,depth+1)).join('')}</div>`:''}
       </div>
@@ -2436,6 +2437,7 @@ function renderSocialCommentNode(c, comments, depth=0){
 }
 
 function bindSocialCardEvents(m){
+  bindStickerButtons(m);
   m.querySelectorAll('[data-sp-menu]').forEach(b=>b.onclick=e=>{
     e.stopPropagation();
     const id = b.dataset.spMenu;
@@ -2890,12 +2892,14 @@ function openForumThreadModal(topic, existing = null){
   $('modalRoot').innerHTML=`<div class="modal-back"><div class="modal">
     <h3 style="margin:0 0 12px;font-family:'Space Grotesk'">${isEdit?'Editar discussão':'Nova discussão'}</h3>
     <div class="field"><label>Título:</label><input class="input" id="fthTitle" placeholder="Título da discussão" value="${safe(existing?.title||'')}"></div>
-    <div class="field"><label>Conteúdo:</label>${bbToolbarHTML('fthBody')}<textarea id="fthBody" placeholder="Escreva sua discussão (suporta BBCode)...">${safe(existing?.content||'')}</textarea><div class="bb-preview" id="fthPrev">${renderBB(existing?.content||'')}</div></div>
+    <div class="field"><label>Conteúdo:</label>${bbToolbarHTML('fthBody')}<div class="sticker-tools"><button type="button" class="btn alt sm" id="fthAddImage">＋ Adicionar imagem/GIF</button><span class="small muted">A imagem entra na posição do cursor.</span><input id="fthImageFile" type="file" accept="image/*" style="display:none"></div><textarea id="fthBody" placeholder="Escreva sua discussão (suporta BBCode)...">${safe(existing?.content||'')}</textarea><div class="bb-preview" id="fthPrev">${renderBB(existing?.content||'')}</div></div>
     <div class="row" style="justify-content:flex-end"><button class="btn alt" id="fthCancel">Cancelar</button><button class="btn" id="fthSave">${isEdit?'Salvar':'Publicar discussão'}</button></div>
   </div></div>`;
   const ta = $('fthBody');
   ta.oninput = () => $('fthPrev').innerHTML = renderBB(ta.value);
   document.querySelectorAll('[data-bb="fthBody"] [data-o]').forEach(btn=>btn.onclick=()=>insertBB(ta,btn.dataset.o,btn.dataset.c));
+  $('fthAddImage').onclick=()=>$('fthImageFile').click();
+  $('fthImageFile').onchange=async e=>{const file=e.target.files?.[0];if(!file)return;try{const url=await uploadArchivaImage(file,'social_post');const token=`[img]${url}[/img]`;const end=ta.selectionEnd??ta.value.length;ta.setRangeText(`${end>0&&!ta.value.slice(0,end).endsWith('\n')?'\n':''}${token}\n`,end,end,'end');ta.focus();ta.dispatchEvent(new Event('input'));}catch(err){toast('Não foi possível enviar a imagem: '+err.message);}e.target.value='';};
   $('fthCancel').onclick = () => $('modalRoot').innerHTML='';
   $('fthSave').onclick = async()=>{
     const title = $('fthTitle').value.trim();
@@ -3069,6 +3073,38 @@ function getCommentAvatar(c){
   return u?.profileImage || c.authorImg || 'Backprofile.jpg';
 }
 
+function stickerMarkup(text){
+  return safe(String(text||'')).replace(/\[sticker:(https?:\/\/[^\]\s]+)\]/gi,(_,url)=>`<img class="archiva-sticker" src="${url}" alt="Figurinha" loading="lazy" onerror="this.style.display='none'">`);
+}
+function openStickerPicker(targetId, savedSelection=null){
+  const stickers=Array.isArray(me?.stickers)?me.stickers:[];
+  const recent=stickers.slice().sort((a,b)=>(Number(b.usedAt)||Number(b.createdAt)||0)-(Number(a.usedAt)||Number(a.createdAt)||0));
+  $('modalRoot').innerHTML=`<div class="modal-back"><div class="modal" style="max-height:85vh;overflow:auto"><div class="between"><h3 style="margin:0">Minhas figurinhas</h3><button type="button" class="btn alt sm" id="stickerClose">Fechar</button></div><p class="small muted">As mais recentes aparecem primeiro. Toque em uma para inserir junto ao texto.</p><div class="sticker-picker-grid">${recent.map((st,i)=>`<button type="button" class="sticker-picker-item" data-sticker-use="${i}" title="Usar figurinha"><img src="${safe(st.url)}" alt="Figurinha"></button>`).join('')||'<div class="small muted" style="grid-column:1/-1">Você ainda não tem figurinhas.</div>'}</div><div class="row" style="justify-content:flex-end;margin-top:14px"><label class="btn sm" for="stickerUploadFile">＋ Enviar figurinha</label><input id="stickerUploadFile" type="file" accept="image/*" style="display:none"></div><div class="small muted" style="margin-top:7px">Imagens e GIFs de até 10 MB. A figurinha será ajustada para 54 × 54 px na conversa, sem distorção.</div></div></div>`;
+  $('stickerClose').onclick=()=>$('modalRoot').innerHTML='';
+  $('modalRoot').querySelectorAll('[data-sticker-use]').forEach(btn=>btn.onclick=async()=>{
+    const st=recent[Number(btn.dataset.stickerUse)]; if(!st)return;
+    const target=$(targetId); if(!target)return;
+    const token=`[sticker:${st.url}]`;
+    const a=savedSelection?.start??target.selectionStart??target.value.length,b=savedSelection?.end??target.selectionEnd??target.value.length;target.setRangeText(token,a,b,'end');target.focus();
+    const updated=(Array.isArray(me.stickers)?me.stickers:[]).map(x=>x.url===st.url?{...x,usedAt:Date.now()}:x);
+    me.stickers=updated;
+    $('modalRoot').innerHTML='';
+    try{await updateDoc(doc(db,'profiles',me.id),{stickers:updated});}catch(e){console.warn('Não foi possível atualizar recentes:',e);}
+  });
+  $('stickerUploadFile').onchange=async e=>{
+    const file=e.target.files?.[0];if(!file)return;
+    try{
+      const url=await uploadArchivaImage(file,'social_post');
+      const next=[{url,name:file.name,createdAt:Date.now(),usedAt:Date.now()},...(Array.isArray(me.stickers)?me.stickers:[]).filter(x=>x.url!==url)].slice(0,100);
+      await updateDoc(doc(db,'profiles',me.id),{stickers:next});me.stickers=next;
+      const target=$(targetId);if(target){const token=`[sticker:${url}]`;const a=savedSelection?.start??target.selectionStart??target.value.length,b=savedSelection?.end??target.selectionEnd??target.value.length;target.setRangeText(token,a,b,'end');target.focus();}
+      $('modalRoot').innerHTML='';toast('Figurinha salva em Minhas figurinhas!');
+    }catch(err){toast('Não foi possível enviar a figurinha: '+err.message);}
+  };
+}
+function stickerButtonHTML(targetId){return `<button type="button" class="btn alt sm" data-open-stickers="${targetId}" title="Minhas figurinhas">▧ Figurinhas</button>`;}
+function bindStickerButtons(root=document){root.querySelectorAll('[data-open-stickers]').forEach(b=>b.onclick=()=>{const target=$(b.dataset.openStickers);openStickerPicker(b.dataset.openStickers,target?{start:target.selectionStart??target.value.length,end:target.selectionEnd??target.value.length}:null);});}
+
 function formatCommentTextHTML(c){
   const raw = String(c.text || '');
   const mentionNick = String(c.replyToNick || '').trim();
@@ -3080,10 +3116,10 @@ function formatCommentTextHTML(c){
       const mentionEl = targetUser
         ? `<button type="button" class="social-mention" style="border:0;background:transparent;padding:0" data-open-user="${targetUser.id}">${safe(prefix)}</button>`
         : `<span class="social-mention">${safe(prefix)}</span>`;
-      return `${mentionEl}${safe(rest)}`;
+      return `${mentionEl}${stickerMarkup(rest)}`;
     }
   }
-  return safe(raw);
+  return stickerMarkup(raw);
 }
 
 function collectDescendantReplies(rootId, allThreadComments){
@@ -3173,7 +3209,7 @@ function renderForumThreadPage(m, th){
       <h3 style="margin:0 0 12px;font-family:'Space Grotesk'">Comentários (${rootComments.length})</h3>
       <div class="field">
         <textarea id="newCommentInput" style="min-height:76px" placeholder="Escreva um comentário..."></textarea>
-        <div class="row" style="justify-content:flex-end;margin-top:8px"><button type="button" class="btn sm" id="btnSendComment">${ICONS.send} Comentar</button></div>
+        ${stickerButtonHTML('newCommentInput')}<div class="row" style="justify-content:flex-end;margin-top:8px"><button type="button" class="btn sm" id="btnSendComment">${ICONS.send} Comentar</button></div>
       </div>
 
       ${pageComments.length ? pageComments.map(c=>{
@@ -3196,7 +3232,7 @@ function renderForumThreadPage(m, th){
               </div>
               <div id="replyBox_${c.id}" class="hide" style="margin-top:8px">
                 <input class="input" id="replyInput_${c.id}" placeholder="Escreva sua resposta...">
-                <div class="row" style="justify-content:flex-end;margin-top:6px"><button type="button" class="btn sm" data-c-reply-send="${c.id}" data-reply-nick="${safe(plainNick(allUsers.find(u=>u.id===c.authorId)||findUserByNick(c.author)||{nick:c.author}))}">Enviar resposta</button></div>
+                ${stickerButtonHTML(`replyInput_${c.id}`)}<div class="row" style="justify-content:flex-end;margin-top:6px"><button type="button" class="btn sm" data-c-reply-send="${c.id}" data-reply-nick="${safe(plainNick(allUsers.find(u=>u.id===c.authorId)||findUserByNick(c.author)||{nick:c.author}))}">Enviar resposta</button></div>
               </div>
               ${replies.length ? `<button type="button" class="social-toggle-btn" data-toggle-replies="${c.id}">${isExpanded ? `Ocultar (${replies.length}) respostas` : `Mostrar (${replies.length}) respostas`}</button>` : ''}
               ${replies.length && isExpanded ? `<div class="social-replies">${replies.map(r=>{
@@ -3218,7 +3254,7 @@ function renderForumThreadPage(m, th){
                       </div>
                       <div id="replyBox_${r.id}" class="hide" style="margin-top:8px">
                         <input class="input" id="replyInput_${r.id}" placeholder="Escreva sua resposta...">
-                        <div class="row" style="justify-content:flex-end;margin-top:6px"><button type="button" class="btn sm" data-c-reply-send="${r.id}" data-root-id="${c.id}" data-reply-nick="${safe(rNick)}">Enviar resposta</button></div>
+                        ${stickerButtonHTML(`replyInput_${r.id}`)}<div class="row" style="justify-content:flex-end;margin-top:6px"><button type="button" class="btn sm" data-c-reply-send="${r.id}" data-root-id="${c.id}" data-reply-nick="${safe(rNick)}">Enviar resposta</button></div>
                       </div>
                     </div>
                   </div>
@@ -3237,6 +3273,7 @@ function renderForumThreadPage(m, th){
   if($('btnEditThread')) $('btnEditThread').onclick = () => openForumThreadModal(topic, th);
   if($('btnDelThread')) $('btnDelThread').onclick = () => confirmModal('Apagar discussão',`Deseja apagar "${th.title}"?`,async()=>{ await deleteDoc(doc(db,'forum_threads',th.id)); await recordAction('operational','excluiu uma discussão',null,th.title||''); toast('Discussão apagada.'); await refreshAll(); go('forumTopic'); },'Apagar',true);
 
+  bindStickerButtons(m);
   $('btnLikeThread').onclick = async()=>{
     const nl = iLiked ? likes.filter(id=>id!==me.id) : [...likes, me.id];
     const nd = dislikes.filter(id=>id!==me.id);
