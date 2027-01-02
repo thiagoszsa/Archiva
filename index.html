@@ -257,6 +257,24 @@ main{max-width:1180px;margin:0 auto;padding:20px 18px 96px}
 .reader-author-avatar{width:54px;height:54px;border-radius:50%;object-fit:cover;border:2px solid var(--pink);flex-shrink:0}
 .reader-author-meta{display:flex;flex-direction:column;gap:4px;min-width:0;flex:1}
 
+/* Portal de notícias */
+.news-toolbar{display:flex;gap:9px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
+.news-search{flex:1;min-width:180px}
+.news-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}
+.news-card{overflow:hidden;border:1px solid var(--line);border-radius:16px;background:var(--panel);box-shadow:var(--shadow);display:flex;flex-direction:column;min-width:0}
+.news-card-image{width:100%;height:170px;object-fit:cover;background:var(--panel2)}
+.news-card-body{padding:13px;display:flex;flex-direction:column;gap:8px;flex:1}
+.news-meta{display:flex;gap:7px;align-items:center;flex-wrap:wrap;color:var(--muted);font-size:11px;font-weight:700}
+.news-source{color:var(--pink);font-weight:800}
+.news-card h3{font:700 16px 'Space Grotesk',sans-serif;line-height:1.3;margin:0}
+.news-summary{font-size:13px;line-height:1.5;color:var(--muted)}
+.news-card-actions{display:flex;justify-content:flex-end;margin-top:auto;padding-top:5px}
+.news-empty{padding:28px 14px;text-align:center;color:var(--muted)}
+.news-source-row{display:flex;gap:10px;align-items:center;justify-content:space-between;padding:11px 0;border-bottom:1px solid var(--line)}
+.news-source-row:last-child{border-bottom:0}
+.news-poster-icon{width:18px;height:18px;flex-shrink:0;display:block}
+@media(max-width:600px){.news-grid{grid-template-columns:1fr}.news-card-image{height:190px}}
+
 /* Fórum */
 .forum-topic-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
 @media(max-width:760px){.forum-topic-grid{grid-template-columns:minmax(0,1fr)}}
@@ -1127,6 +1145,7 @@ const ICONS = {
   stamp:'<svg class="ico" viewBox="0 0 24 24"><path d="M5 20h14M12 4a3 3 0 0 1 3 3c0 2-1.5 3-1.5 5h-3C10.5 10 9 9 9 7a3 3 0 0 1 3-3z"/><rect x="5" y="13" width="14" height="4" rx="1"/></svg>',
   book:'<svg class="ico" viewBox="0 0 24 24"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2V5z"/><path d="M6 19h13"/></svg>',
   chat:'<svg class="ico" viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>',
+  news:'<svg class="news-poster-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 7h8M8 11h8M8 15h4"/><path d="M2 6v12"/></svg>',
   share:'<svg class="ico ico-sm" viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/></svg>',
   award:'<svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="8" r="6"/><path d="m15.477 12.89 1.515 8.526a.5.5 0 0 1-.81.47l-3.58-2.687a1 1 0 0 0-1.197 0l-3.586 2.686a.5.5 0 0 1-.81-.469l1.514-8.526"/></svg>',
   medalSvg:'<svg class="ico" viewBox="0 0 24 24" style="color:var(--amber)"><circle cx="12" cy="14" r="6" fill="currentColor" opacity=".18"/><circle cx="12" cy="14" r="6"/><path d="M8.5 3h3l1.5 5h-3zM12.5 3h3l-1.5 5h-2.2z"/></svg>',
@@ -1185,13 +1204,13 @@ const SOCIAL_LEVEL_TITLES = {
 const ROUTE_TO_PAGE = {
   '/home':'home', '/perfil':'myprofile', '/configuracoes':'userSettings',
   '/requerimentos':'req', '/apostilas':'handouts', '/forum':'forum',
-  '/social':'social', '/emblemas':'badges',
+  '/social':'social', '/emblemas':'badges', '/noticias':'news',
   '/painel-si':'si', '/admin':'admin'
 };
 const PAGE_TO_ROUTE = {
   home:'#/home', myprofile:'#/perfil', userSettings:'#/configuracoes',
   req:'#/requerimentos', handouts:'#/apostilas', forum:'#/forum',
-  social:'#/social', badges:'#/emblemas',
+  social:'#/social', badges:'#/emblemas', news:'#/noticias',
   si:'#/painel-si', admin:'#/admin'
 };
 
@@ -1199,6 +1218,8 @@ let authUser = null, me = null, registeringNow = false;
 let allUsers = [], allFigures = [], allRequests = [], allAnnouncements = [], allHandouts = [];
 let allForumTopics = [], allForumThreads = [], allForumComments = [];
 let allSocialPosts = [], allSocialComments = [], allBadges = [], allUserRelationships = [];
+let allNewsArticles = [], allNewsSources = [];
+let newsSearch = '', newsSourceFilter = 'Todas';
 let realtimeUnsubs = [];
 let realtimeRenderQueued = false;
 let siteBanners = { socialBanner: 'Backbanner.jpg', badgesBanner: 'Backbanner.jpg' };
@@ -1796,7 +1817,9 @@ function startRealtimeSync(){
     ['social_posts',v=>allSocialPosts=v.sort((a,b)=>(b.pinned?1:0)-(a.pinned?1:0)||tsMillis(b.pinnedAt)-tsMillis(a.pinnedAt)||tsMillis(b.createdAt)-tsMillis(a.createdAt))],
     ['social_comments',v=>allSocialComments=v.sort((a,b)=>tsMillis(a.createdAt)-tsMillis(b.createdAt))],
     ['badges',v=>allBadges=v.sort((a,b)=>tsMillis(b.createdAt)-tsMillis(a.createdAt))],
-    ['user_relationships',v=>allUserRelationships=v.sort((a,b)=>tsMillis(b.createdAt)-tsMillis(a.createdAt))]
+    ['user_relationships',v=>allUserRelationships=v.sort((a,b)=>tsMillis(b.createdAt)-tsMillis(a.createdAt))],
+    ['news_articles',v=>allNewsArticles=v.filter(x=>x.active!==false).sort((a,b)=>new Date(b.publishedAt||0)-new Date(a.publishedAt||0))],
+    ['news_sources',v=>allNewsSources=v.sort((a,b)=>(a.name||'').localeCompare(b.name||''))]
   ];
   configs.forEach(([name,apply])=>{const unsub=onSnapshot(collection(db,name),snap=>{const rows=snap.docs.map(d=>({id:d.id,...d.data()}));apply(rows);queueRealtimeRender();},err=>console.warn('Realtime '+name,err));realtimeUnsubs.push(unsub);});
 }
@@ -1805,7 +1828,7 @@ function toggleTheme(){ localStorage.setItem('archiva-theme',localStorage.getIte
 
 async function refreshAll(){
   try{
-    const [uS,fS,rS,aS,hS,ftS,fthS,fcS,spS,scS,bS,relS,cfgSnap] = await Promise.all([
+    const [uS,fS,rS,aS,hS,ftS,fthS,fcS,spS,scS,bS,relS,cfgSnap,nS,nsS] = await Promise.all([
       getDocs(collection(db,'profiles')),
       getDocs(collection(db,'figures')),
       getDocs(query(collection(db,'requests'),orderBy('createdAt','desc'))),
@@ -1818,7 +1841,9 @@ async function refreshAll(){
       getDocs(collection(db,'social_comments')).catch(()=>({docs:[]})),
       getDocs(collection(db,'badges')).catch(()=>({docs:[]})),
       getDocs(collection(db,'user_relationships')).catch(()=>({docs:[]})),
-      getDoc(doc(db,'site_config','banners')).catch(()=>null)
+      getDoc(doc(db,'site_config','banners')).catch(()=>null),
+      getDocs(collection(db,'news_articles')).catch(()=>({docs:[]})),
+      getDocs(collection(db,'news_sources')).catch(()=>({docs:[]}))
     ]);
     allUsers = uS.docs.map(d=>({id:d.id,...d.data()}));
     allFigures = fS.docs.map(d=>({id:d.id,...d.data()}));
@@ -1838,6 +1863,8 @@ async function refreshAll(){
     allSocialComments = (scS.docs || []).map(d=>({id:d.id,...d.data()})).sort((a,b)=>tsMillis(a.createdAt)-tsMillis(b.createdAt));
     allBadges = (bS.docs || []).map(d=>({id:d.id,...d.data()})).sort((a,b)=>tsMillis(b.createdAt)-tsMillis(a.createdAt));
     allUserRelationships = (relS.docs || []).map(d=>({id:d.id,...d.data()})).sort((a,b)=>tsMillis(b.createdAt)-tsMillis(a.createdAt));
+    allNewsArticles = (nS.docs || []).map(d=>({id:d.id,...d.data()})).filter(x=>x.active!==false).sort((a,b)=>new Date(b.publishedAt||0)-new Date(a.publishedAt||0));
+    allNewsSources = (nsS.docs || []).map(d=>({id:d.id,...d.data()})).sort((a,b)=>(a.name||'').localeCompare(b.name||''));
     if(cfgSnap?.exists()){
       const cd = cfgSnap.data();
       siteBanners = {
@@ -1981,7 +2008,8 @@ function renderDrawer(){
     <button class="nav ${reqMenuOpen?'open':''}" id="toggleReqMenu">${ICONS.clipboard}<span>Requerimentos</span><span class="chev">${ICONS.chevron}</span></button>
     <div class="sub-nav ${reqMenuOpen?'':'hide'}">${REQ_TYPES.map(t=>`<button class="nav ${currentPage==='req'&&currentReqType===t?'on':''}" data-req="${t}">${REQ_ICONS[t]}<span>${t}</span></button>`).join('')}</div>
     <button class="nav ${(currentPage==='handouts'||currentPage==='handout')?'on':''}" data-go="handouts">${ICONS.book}<span>Apostilas</span></button>
-    <button class="nav ${['forum','forumTopic','forumThread'].includes(currentPage)?'on':''}" data-go="forum">${ICONS.chat}<span>Fórum</span></button>`;
+    <button class="nav ${['forum','forumTopic','forumThread'].includes(currentPage)?'on':''}" data-go="forum">${ICONS.chat}<span>Fórum</span></button>
+    <button class="nav ${currentPage==='news'?'on':''}" data-go="news">${ICONS.news}<span>Notícias</span></button>`;
   if(r>=1) html += `<button class="nav ${currentPage==='si'?'on':''}" data-go="si">${ICONS.shield}<span>Painel do SI</span></button>`;
   if(r>=3) html += `<button class="nav ${currentPage==='admin'?'on':''}" data-go="admin">${ICONS.gear}<span>Painel do Admin</span></button>`;
   $('drawerNav').innerHTML = html;
@@ -2135,12 +2163,58 @@ function render(){
   else if(currentPage==='forum') renderForumPage(m);
   else if(currentPage==='forumTopic'){ const t=allForumTopics.find(x=>x.id===viewingForumTopic); if(!t){ go('forum'); return; } renderForumTopicPage(m,t); }
   else if(currentPage==='forumThread'){ const th=allForumThreads.find(x=>x.id===viewingForumThread); if(!th){ go('forum'); return; } renderForumThreadPage(m,th); }
+  else if(currentPage==='news') renderNewsPage(m);
   else if(currentPage==='social') renderSocialPage(m);
   else if(currentPage==='badges') renderBadgesPage(m);
   else if(currentPage==='si') renderSIPanel(m);
   else if(currentPage==='admin') renderAdminPanel(m);
   if($('btnGoBack')) $('btnGoBack').onclick = () => { if(currentPage==='handout') go('handouts'); else if(history.length > 1) history.back(); else go('home'); };
   bindGlobalNickLinks();
+}
+
+/* ==================== NOTÍCIAS ==================== */
+function newsDate(value){
+  if(!value)return 'Data não informada';
+  const d=new Date(value);
+  return Number.isNaN(d.getTime())?'Data não informada':d.toLocaleString('pt-BR',{dateStyle:'short',timeStyle:'short'});
+}
+function renderNewsPage(m){
+  const sources=['Todas',...new Set(allNewsArticles.map(a=>a.sourceName).filter(Boolean))];
+  const filtered=allNewsArticles.filter(a=>{
+    const q=newsSearch.trim().toLowerCase();
+    const matchesSource=newsSourceFilter==='Todas'||a.sourceName===newsSourceFilter;
+    const matchesText=!q||[a.title,a.summary,a.sourceName,a.category].some(v=>String(v||'').toLowerCase().includes(q));
+    return matchesSource&&matchesText;
+  });
+  m.innerHTML=`${backBarHTML()}
+    <section class="card" style="margin-bottom:14px">
+      <div class="between" style="gap:12px;flex-wrap:wrap"><div><div class="small muted" style="font-weight:800;letter-spacing:.08em;text-transform:uppercase">ARCHIVA • Atualização automática</div><h2 style="font:800 25px 'Space Grotesk';margin:3px 0 4px">Notícias</h2><div class="small muted">Manchetes de veículos selecionados, com acesso à publicação original.</div></div><div class="stat-card" style="min-width:105px;padding:10px 14px"><div class="stat-num">${allNewsArticles.length}</div><div class="stat-sub">notícias disponíveis</div></div></div>
+    </section>
+    <div class="news-toolbar"><input class="input news-search" id="newsSearchInput" placeholder="Pesquisar notícias..." value="${safe(newsSearch)}"><select class="input" id="newsSourceFilter" style="min-width:145px;max-width:100%">${sources.map(x=>`<option value="${safe(x)}" ${newsSourceFilter===x?'selected':''}>${safe(x)}</option>`).join('')}</select></div>
+    ${filtered.length?`<div class="news-grid">${filtered.map(a=>`<article class="news-card">${a.imageUrl?`<img class="news-card-image" src="${safe(a.imageUrl)}" alt="" loading="lazy" onerror="this.style.display='none'">`:''}<div class="news-card-body"><div class="news-meta"><span class="news-source">${safe(a.sourceName||'Fonte')}</span><span>•</span><span>${newsDate(a.publishedAt)}</span>${a.category?`<span class="pill">${safe(a.category)}</span>`:''}</div><h3>${safe(a.title||'Sem título')}</h3>${a.summary?`<div class="news-summary">${safe(a.summary)}</div>`:''}<div class="news-card-actions"><a class="btn sm" href="${safe(a.articleUrl||'#')}" target="_blank" rel="noopener noreferrer">Ler no veículo ${ICONS.link}</a></div></div></article>`).join('')}</div>`:`<section class="card news-empty">${allNewsArticles.length?'Nenhuma notícia corresponde à sua pesquisa.':'Ainda não há notícias importadas. A próxima execução automática atualizará o portal.'}</section>`}
+    <div class="small muted" style="text-align:center;margin:16px 0">A ARCHIVA apresenta manchetes e resumos breves. A leitura integral acontece no site de cada veículo.</div>${footerHTML()}`;
+  $('newsSearchInput').oninput=e=>{newsSearch=e.target.value;const pos=e.target.selectionStart;renderNewsPage(m);const el=$('newsSearchInput');el.focus();el.setSelectionRange(pos,pos);};
+  $('newsSourceFilter').onchange=e=>{newsSourceFilter=e.target.value;renderNewsPage(m);};
+}
+
+function newsSourceDefaults(){return [
+  {id:'cnn-brasil',name:'CNN Brasil',url:'https://www.cnnbrasil.com.br/feed/',category:'Geral',active:true},
+  {id:'uol',name:'UOL',url:'https://rss.uol.com.br/feed/noticias.xml',category:'Geral',active:true},
+  {id:'g1',name:'G1',url:'https://g1.globo.com/rss/g1/',category:'Geral',active:true},
+  {id:'bbc-news-brasil',name:'BBC News Brasil',url:'https://feeds.bbci.co.uk/portuguese/rss.xml',category:'Mundo',active:true}
+];}
+function newsSourceId(value){return String(value||'fonte').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,60)||'fonte';}
+function renderAdminNewsSources(m){
+  if(rankOf(me)<3){m.innerHTML='<section class="card">Acesso restrito.</section>';return;}
+  const rows=allNewsSources.length?allNewsSources:newsSourceDefaults();
+  m.innerHTML=`${backBarHTML()}<section class="card"><div class="between" style="gap:10px;flex-wrap:wrap"><div><h2 style="font:800 22px 'Space Grotesk';margin:0">Fontes de notícias</h2><div class="small muted">Ative, desative ou adicione feeds RSS usados pelo portal.</div></div><button class="btn alt sm" id="backNewsAdmin">Voltar ao painel</button></div><p class="small muted" style="margin:12px 0 0">As quatro fontes iniciais são CNN Brasil, UOL, G1 e BBC News Brasil. A configuração será lida pelo importador na próxima execução.</p></section>
+  <section class="card"><div class="between"><h3 style="margin:0">Fontes cadastradas</h3>${!allNewsSources.length?'<button class="btn sm" id="saveNewsDefaults">Cadastrar as quatro fontes iniciais</button>':''}</div>${rows.map(src=>`<div class="news-source-row"><div style="min-width:0;flex:1"><b>${safe(src.name)}</b><div class="small muted" style="overflow-wrap:anywhere">${safe(src.url)}</div><div class="small muted">Categoria: ${safe(src.category||'Geral')}</div></div><div class="row"><span class="pill ${src.active?'green':'red'}">${src.active?'Ativa':'Inativa'}</span>${allNewsSources.length?`<button class="btn alt sm" data-news-toggle="${src.id}" data-next-active="${src.active?'false':'true'}">${src.active?'Desativar':'Ativar'}</button><button class="icon-btn" data-news-delete="${src.id}" title="Excluir fonte">${ICONS.trash}</button>`:''}</div></div>`).join('')}</section>
+  <section class="card"><h3 style="margin:0 0 12px">Adicionar nova fonte RSS</h3><div class="field"><label>Nome do veículo</label><input class="input" id="newsSourceName" placeholder="Ex.: Agência Brasil"></div><div class="field"><label>Endereço do feed RSS (HTTPS)</label><input class="input" id="newsSourceUrl" type="url" placeholder="https://exemplo.com/feed/"></div><div class="field"><label>Categoria</label><select class="input" id="newsSourceCategory"><option>Geral</option><option>Brasil</option><option>Política</option><option>Mundo</option><option>Economia</option><option>Tecnologia</option><option>Cultura</option><option>Esportes</option></select></div><div class="row" style="justify-content:flex-end"><button class="btn" id="addNewsSource">Adicionar fonte</button></div></section>${footerHTML()}`;
+  $('backNewsAdmin').onclick=()=>{adminSubPage='main';render();};
+  $('saveNewsDefaults')?.addEventListener('click',async()=>{try{for(const src of newsSourceDefaults()){const {id,...data}=src;await setDoc(doc(db,'news_sources',id),{...data,updatedAt:serverTimestamp(),updatedBy:me.id});}toast('Fontes iniciais cadastradas!');await refreshAll();render();}catch(e){toast('Erro ao cadastrar fontes: '+(e.code||e.message));}});
+  m.querySelectorAll('[data-news-toggle]').forEach(btn=>btn.onclick=async()=>{try{await updateDoc(doc(db,'news_sources',btn.dataset.newsToggle),{active:btn.dataset.nextActive==='true',updatedAt:serverTimestamp(),updatedBy:me.id});toast('Fonte atualizada.');await refreshAll();render();}catch(e){toast('Não foi possível alterar a fonte: '+(e.code||e.message));}});
+  m.querySelectorAll('[data-news-delete]').forEach(btn=>btn.onclick=()=>confirmModal('Excluir fonte','Deseja remover esta fonte RSS?',async()=>{try{await deleteDoc(doc(db,'news_sources',btn.dataset.newsDelete));toast('Fonte removida.');await refreshAll();render();}catch(e){toast('Não foi possível remover: '+(e.code||e.message));}},'Excluir',true));
+  $('addNewsSource').onclick=async()=>{const name=$('newsSourceName').value.trim(),url=$('newsSourceUrl').value.trim(),category=$('newsSourceCategory').value;if(!name||!url)return toast('Informe o nome e o endereço RSS.');let parsed;try{parsed=new URL(url);}catch(_){return toast('Endereço RSS inválido.');}if(parsed.protocol!=='https:')return toast('Por segurança, informe um endereço HTTPS.');const id=newsSourceId(name);try{await setDoc(doc(db,'news_sources',id),{name,url,category,active:true,updatedAt:serverTimestamp(),updatedBy:me.id},{merge:true});toast('Fonte adicionada!');await refreshAll();render();}catch(e){toast('Não foi possível adicionar a fonte: '+(e.code||e.message));}};
 }
 
 /* ==================== SOCIAL ==================== */
@@ -3555,6 +3629,7 @@ function renderHome(m){
           <div class="shortcut-grid">
             <button type="button" class="shortcut-btn" data-go="handouts"><span class="shortcut-ico">${ICONS.book}</span><span>Apostilas</span></button>
             <button type="button" class="shortcut-btn" data-go="forum"><span class="shortcut-ico">${ICONS.chat}</span><span>Fórum</span></button>
+            <button type="button" class="shortcut-btn" data-go="news"><span class="shortcut-ico">${ICONS.news}</span><span>Notícias</span></button>
             <button type="button" class="shortcut-btn" data-go="social"><span class="shortcut-ico">${ICONS.share}</span><span>Social</span></button>
             <button type="button" class="shortcut-btn" data-go="badges"><span class="shortcut-ico">${ICONS.award}</span><span>Emblemas</span></button>
           </div>
@@ -4042,13 +4117,14 @@ function renderAdminPanel(m){
   if(adminSubPage==='profile') return renderAdminProfileCustomization(m);
   if(adminSubPage==='accounts') return renderAdminAccounts(m);
   if(adminSubPage==='history') return renderAdminActionHistory(m);
+  if(adminSubPage==='news') return renderAdminNewsSources(m);
   const pendingUsers=allUsers.filter(u=>!u.approved), activeUsers=allUsers.filter(u=>u.approved);
   const ipFlagsCount=activeUsers.filter(u=>u.vpnSuspect||(Array.isArray(u.ipHistory)&&u.ipHistory.some(h=>classifyIpEntry(h,activeUsers,u.id).isVpn))).length;
   m.innerHTML=`
     ${backBarHTML()}
     <div class="stats-grid" style="grid-template-columns:repeat(3,minmax(0,1fr))"><div class="stat-card"><div class="stat-top"><div class="stat-ico">${ICONS.users}</div><span>Aprovações pendentes</span></div><div class="stat-num">${pendingUsers.length}</div></div><div class="stat-card"><div class="stat-top"><div class="stat-ico">${ICONS.shield}</div><span>Contas ativas</span></div><div class="stat-num">${activeUsers.length}</div></div><div class="stat-card"><div class="stat-top"><div class="stat-ico">${ICONS.warn}</div><span>Alertas de VPN / IP</span></div><div class="stat-num">${ipFlagsCount}</div></div></div>
     <section class="card"><div class="between" style="gap:10px;flex-wrap:wrap"><div><h3 style="margin:0;font-family:'Space Grotesk'">Personalização de perfil</h3><div class="small muted">Gerencie níveis e aparência dos chips de todos os usuários.</div></div><div class="row"><button class="btn" id="openAdminProfileCustomization">Abrir personalização</button></div></div></section>
-    <section class="card"><h3 style="margin:0 0 10px;font-family:'Space Grotesk'">Gerenciamento</h3><div class="row" style="flex-wrap:wrap"><button class="btn" id="openAdminAccounts">Gerenciar contas</button><button class="btn alt" id="openAdminHistory">Histórico de ações</button></div></section>
+    <section class="card"><h3 style="margin:0 0 10px;font-family:'Space Grotesk'">Gerenciamento</h3><div class="row" style="flex-wrap:wrap"><button class="btn" id="openAdminAccounts">Gerenciar contas</button><button class="btn alt" id="openAdminHistory">Histórico de ações</button><button class="btn alt" id="openAdminNewsSources">Fontes de notícias</button></div></section>
     <section class="card"><h3 style="margin:0 0 12px;font-family:'Space Grotesk'">Contas aguardando aprovação</h3>${pendingUsers.length?pendingUsers.map(u=>`<div class="entry-card" style="box-shadow:none"><div class="between"><div><b>${safe(u.nick)}</b> <span class="small muted">(${safe(u.email)})</span><div class="small muted">Cadastro: ${fmtDate(u.createdAt)}</div><div class="small muted">IP: ${safe(u.ip||'—')} • ${safe(u.provider||'—')} • ${safe(u.location||'—')} • ${safe(u.device||'—')}</div></div><div class="row"><button class="btn green sm" data-app-u="${u.id}">Aprovar</button></div></div></div>`).join(''):'<div class="muted small">Nenhuma conta pendente.</div>'}</section>
     <section class="card"><h3 style="margin:0 0 12px;font-family:'Space Grotesk'">Gerenciamento de usuários e telemetria</h3><input class="input" id="ipUserSearch" placeholder="Pesquisar nick de usuário..." value="${safe(ipUserSearch)}" style="margin-bottom:10px"><div class="table-wrap"><table class="data"><thead><tr><th>Usuário</th><th>Rede / IP</th><th>Dispositivo</th><th>VPN / IP</th><th>Status</th><th>Ações</th></tr></thead><tbody>${activeUsers.filter(u=>!ipUserSearch||displayNick(u).toLowerCase().includes(ipUserSearch.toLowerCase())).map(u=>{
       const r=rankOf(u), locked=isFounder01(u)&&!isFounder01(me);
@@ -4065,6 +4141,7 @@ function renderAdminPanel(m){
   $('openAdminProfileCustomization').onclick=()=>{adminSubPage='profile';render();};
   $('openAdminAccounts').onclick=()=>{adminSubPage='accounts';render();};
   $('openAdminHistory').onclick=()=>{adminSubPage='history';render();};
+  $('openAdminNewsSources').onclick=()=>{adminSubPage='news';render();};
 }
 
 function renderAdminProfileCustomization(m){
