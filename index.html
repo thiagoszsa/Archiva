@@ -1261,7 +1261,7 @@ const reviewedLineHTML = r => {
   const parts = stamp.split(' ');
   const date = parts[0] || '';
   const time = parts[1] || '';
-  return `<footer class="req-reviewed-footer"><span>Analisado por <b>${safe(r.reviewedBy)}</b></span>${date?`<span> • ${safe(date)}</span>`:''}${time?`<span> • ${safe(time)}</span>`:''}</footer>`;
+  return `<footer class="req-reviewed-footer"><span>Analisado por <b>${safe(r.reviewedById)}</b></span>${date?`<span> • ${safe(date)}</span>`:''}${time?`<span> • ${safe(time)}</span>`:''}</footer>`;
 };
 const heroDateStr = () => { const dias=['DOM','SEG','TER','QUA','QUI','SEX','SÁB'], meses=['Jan','Fev','Mar','Abr','Mai','Jun','Jul','Ago','Set','Out','Nov','Dez'], d=new Date(), p=n=>String(n).padStart(2,'0'); return `${dias[d.getDay()]}, ${p(d.getDate())} ${meses[d.getMonth()]} ${d.getFullYear()} • ${p(d.getHours())}:${p(d.getMinutes())}`; };
 const fmtActiveTime = mins => {
@@ -3384,7 +3384,7 @@ function renderHandoutsPage(m){
             <button type="button" class="icon-btn" data-h-del="${h.id}" title="Apagar">${ICONS.trash}</button>
           </div>`:''}
           <div class="handout-foot">
-            <span class="small muted">Por ${safe(h.author||'—')} • ${ICONS.thumbUp} ${likesCount}</span>
+            <span class="small muted">Por ${safe(h.authorId||'—')} • ${ICONS.thumbUp} ${likesCount}</span>
             <button type="button" class="btn alt sm" data-h-open="${h.id}">Ler Apostila →</button>
           </div>
         </article>`;
