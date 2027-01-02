@@ -1063,7 +1063,7 @@ table.data td{line-height:1.35;overflow-wrap:anywhere}
 
   <div id="drawerBack" class="drawer-back hide"></div>
   <aside id="drawer" class="drawer">
-    <div class="drawer-head"><img src="Logo.png" alt="" onerror="this.style.display='none'"><div><div class="brand-name" style="display:block">ARCHIVA</div><div class="small muted">Arquivo Público</div></div></div>
+    <div class="drawer-head"><img src="Logo.png" alt="" onerror="this.style.display='none'"><div><div class="brand-name" style="display:block">ARCHIVA</div><div class="small muted">Menu Lateral</div></div></div>
     <div class="drawer-body" id="drawerNav"></div>
     <div class="drawer-foot"><button class="nav" id="btnLogout" style="color:var(--red)"></button></div>
   </aside>
@@ -2633,7 +2633,7 @@ function renderBadgesPage(m){
         <img src="${safe(bannerSrc)}" alt="Banner Emblemas" onerror="this.onerror=null;this.src='Backbanner.jpg'">
         <div class="handout-banner-overlay">
           <div><div style="display:flex;align-items:center;gap:8px;font:800 22px 'Space Grotesk',sans-serif;color:#fff">${ICONS.award} Catálogo de Emblemas</div>
-          <div class="small" style="color:rgba(243,238,252,0.85);margin-top:3px">Resgate gratuito (1 por conta) • Resolução padrão 1024×1024.</div></div>
+          <div class="small" style="color:rgba(243,238,252,0.85);margin-top:3px">Os emblemas resgatados serão exibidos no seu perfil.</div></div>
           <div class="row">${canManage?`<button class="btn alt sm" id="btnEditBadgesBanner">${ICONS.edit} Alterar banner</button><button class="btn sm" id="btnAddBadge">${ICONS.plus} Adicionar emblema</button>`:''}</div>
         </div>
       </div>
@@ -2897,7 +2897,7 @@ function renderForumPage(m){
         <div class="handout-banner-overlay">
           <div>
             <div style="display:flex;align-items:center;gap:8px;font:800 22px 'Space Grotesk',sans-serif;color:#fff">${ICONS.chat} Fórum • Tópicos & Debates</div>
-            <div class="small" style="color:rgba(243,238,252,0.85);margin-top:3px">Qualquer membro pode criar tópicos e iniciar discussões.</div>
+            <div class="small" style="color:rgba(243,238,252,0.85);margin-top:3px">Crie o tópico e a discussão que quiser.</div>
           </div>
           <button class="btn" id="btnNewForumTopic">${ICONS.plus} Novo Tópico</button>
         </div>
@@ -3352,7 +3352,7 @@ function renderHandoutsPage(m){
         <div class="handout-banner-overlay">
           <div>
             <div style="display:flex;align-items:center;gap:8px;font:800 22px 'Space Grotesk',sans-serif;color:#fff">${ICONS.book} Apostilas • Resumos & Estudos</div>
-            <div class="small" style="color:rgba(243,238,252,0.85);margin-top:3px">Resumos, materiais de estudo e diretrizes oficiais do ARCHIVA.</div>
+            <div class="small" style="color:rgba(243,238,252,0.85);margin-top:3px">Resumos e materiais de estudo.</div>
           </div>
           ${canManage?`<button class="btn" id="btnNewHandout">${ICONS.plus} Nova Apostila</button>`:''}
         </div>
@@ -3946,7 +3946,7 @@ async function renderAdminActionHistory(m){
 
 function renderAdminAccounts(m){
   const users=allUsers.filter(u=>u.approved).sort((a,b)=>displayNick(a).localeCompare(displayNick(b),'pt-BR'));
-  m.innerHTML=`${backBarHTML()}<section class="card"><div class="between"><div><h2 style="margin:0;font-family:'Space Grotesk'">Gerenciar contas</h2><div class="small muted">Consulta de contas cadastradas.</div></div><button class="btn alt sm" id="backAdminMain">Voltar</button></div><div class="notice" style="margin-top:12px">A alteração de senha ou do e-mail de login de outra pessoa exige privilégios do Firebase Authentication (Admin SDK). As regras do Firestore não concedem esses privilégios. Para evitar contas com nick e login divergentes, essas alterações não serão simuladas nesta versão.</div></section><section class="card"><h3>Usuários cadastrados</h3>${users.map(u=>`<div class="between" style="padding:9px 0;border-bottom:1px solid var(--line)"><div>${nickChipHTML(displayNick(u))}<div class="small muted">${safe(u.email||'Login interno não informado')}</div></div><span class="pill green">Ativo</span></div>`).join('')}</section>${footerHTML()}`;
+  m.innerHTML=`${backBarHTML()}<section class="card"><div class="between"><div><h2 style="margin:0;font-family:'Space Grotesk'">Gerenciar contas</h2><div class="small muted">Consulta de contas cadastradas.</div></div><button class="btn alt sm" id="backAdminMain">Voltar</button></div><div class="notice" style="margin-top:12px">Painel em aprimoramento.</div></section><section class="card"><h3>Usuários cadastrados</h3>${users.map(u=>`<div class="between" style="padding:9px 0;border-bottom:1px solid var(--line)"><div>${nickChipHTML(displayNick(u))}<div class="small muted">${safe(u.email||'Login interno não informado')}</div></div><span class="pill green">Ativo</span></div>`).join('')}</section>${footerHTML()}`;
   $('backAdminMain').onclick=()=>{adminSubPage='main';render();};
 }
 
