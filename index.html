@@ -1709,6 +1709,42 @@ function showPushBanner(notif){
 }
 
 function toast(msg){ const el=$('toast'); el.textContent=msg; el.classList.remove('hide'); clearTimeout(window._tt); window._tt=setTimeout(()=>el.classList.add('hide'),3800); }
+
+// Uploads oficiais da ARCHIVA: autorização assinada pelo Cloudflare Worker + ImageKit.
+const ARCHIVA_IMAGE_WORKER = 'https://archiva-image-authc00c.thiago-szsa.workers.dev';
+async function uploadArchivaImage(file, purpose){
+  if(!file) return '';
+  if(!(file instanceof File) || !file.type.startsWith('image/')) throw new Error('Selecione um arquivo de imagem válido.');
+  if(file.size > 10 * 1024 * 1024) throw new Error('A imagem deve ter no máximo 10 MB.');
+  if(!authUser) throw new Error('Sua sessão expirou. Entre novamente na ARCHIVA.');
+  const idToken = await authUser.getIdToken();
+  const authResponse = await fetch(ARCHIVA_IMAGE_WORKER, {
+    method:'POST',
+    headers:{'Authorization':`Bearer ${idToken}`,'Content-Type':'application/json'},
+    body:JSON.stringify({purpose})
+  });
+  const authData = await authResponse.json().catch(()=>({error:'Resposta inválida do serviço de imagens.'}));
+  if(!authResponse.ok) throw new Error(authData.error || `Falha na autorização (${authResponse.status}).`);
+  if(!authData.token || !authData.signature || !authData.publicKey || !authData.expire) throw new Error('O serviço de imagens não forneceu uma autorização completa.');
+  const form = new FormData();
+  form.append('file',file);
+  form.append('fileName',`${purpose}_${Date.now()}_${file.name.replace(/[^a-zA-Z0-9._-]/g,'_')}`);
+  form.append('publicKey',authData.publicKey);
+  form.append('signature',authData.signature);
+  form.append('token',authData.token);
+  form.append('expire',String(authData.expire));
+  form.append('folder',`/archiva/${({profile_image:'profiles',cover_image:'covers',forum_topic_banner:'forum-topics',social_post:'social',announcement:'announcements',emblem:'emblems'})[purpose]}`);
+  const uploadResponse = await fetch('https://upload.imagekit.io/api/v1/files/upload',{method:'POST',body:form});
+  const uploaded = await uploadResponse.json().catch(()=>({message:'Resposta inválida do ImageKit.'}));
+  if(!uploadResponse.ok || !uploaded.url) throw new Error(uploaded.message || uploaded.help || `Falha no envio da imagem (${uploadResponse.status}).`);
+  return uploaded.url;
+}
+function bindImagePreview(inputId, previewId){
+  const input=$(inputId), preview=$(previewId);
+  if(!input || !preview) return;
+  input.onchange=()=>{const file=input.files?.[0];if(!file)return;const url=URL.createObjectURL(file);preview.src=url;preview.style.display='block';};
+}
+
 function confirmModal(title,body,onConfirm,confirmText='Confirmar',danger=false){
   $('modalRoot').innerHTML=`<div class="modal-back"><div class="modal"><h3 style="margin:0 0 8px;font-family:'Space Grotesk'">${safe(title)}</h3><p class="muted" style="margin:0 0 18px;font-size:13.5px">${safe(body)}</p><div class="row" style="justify-content:flex-end"><button class="btn alt" id="mCancel">Cancelar</button><button class="btn ${danger?'red':''}" id="mOk">${safe(confirmText)}</button></div></div></div>`;
   $('mCancel').onclick=()=>$('modalRoot').innerHTML='';
@@ -2179,7 +2215,7 @@ function renderSocialPage(m){
       <div class="field">
         <label>Qual é a boa, ${safe(plainNick(me))}?</label>
         <textarea id="socialPostInput" style="min-height:82px" placeholder="Escreva uma postagem para o mural..."></textarea>
-        <div class="field" style="margin:8px 0 0"><label>Categoria da publicação</label><select class="input" id="socialPostCategory"><option value="Geral">💬 Geral</option><option value="Discussão">🗣️ Discussão</option><option value="Pergunta">❓ Pergunta</option><option value="Conquista">🏆 Conquista</option><option value="Aviso">📢 Aviso</option><option value="Recomendação">💡 Recomendação</option></select></div>
+        <div class="field" style="margin:8px 0 0"><label>Imagem da publicação (opcional)</label><input class="input" id="socialPostImageFile" type="file" accept="image/*"><img id="socialPostImagePreview" style="display:none;max-width:100%;max-height:220px;object-fit:contain;border-radius:12px;margin-top:8px"></div><div class="field" style="margin:8px 0 0"><label>Categoria da publicação</label><select class="input" id="socialPostCategory"><option value="Geral">💬 Geral</option><option value="Discussão">🗣️ Discussão</option><option value="Pergunta">❓ Pergunta</option><option value="Conquista">🏆 Conquista</option><option value="Aviso">📢 Aviso</option><option value="Recomendação">💡 Recomendação</option></select></div>
         <div class="social-composer-tools"><button type="button" class="btn alt sm" id="btnAddPoll">＋ Criar enquete</button><button type="button" class="btn alt sm" id="btnAddQuiz">✦ Criar quiz</button><button type="button" class="btn alt sm" id="btnSocialRelationship">♡ Solicitar vínculo</button></div><div id="socialPollComposer"></div><div id="socialQuizComposer"></div>
         <div class="row" style="justify-content:flex-end;margin-top:8px">
           <button class="btn sm" id="btnPublishSocial">${ICONS.send} Publicar</button>
@@ -2202,6 +2238,7 @@ function renderSocialPage(m){
     ${footerHTML()}`;
 
   if($('btnEditSocialBanner')) $('btnEditSocialBanner').onclick = () => openBannerEditorModal('social');
+  bindImagePreview('socialPostImageFile','socialPostImagePreview');
   $('btnPublishSocial').onclick = async()=>{
     const text = $('socialPostInput').value.trim();
     let poll = null;
@@ -2210,7 +2247,10 @@ function renderSocialPage(m){
     const quiz = $('socialQuizComposer')?.querySelector('[data-quiz-ready]') ? window.__archivaQuizDraft : null;
     if(!text && !poll && !quiz) return toast('Escreva algo ou adicione uma enquete ou quiz.');
     try {
+      const socialImageFile=$('socialPostImageFile')?.files?.[0];
+      const socialImage=socialImageFile?await uploadArchivaImage(socialImageFile,'social_post'):'';
       const docRef = await addDoc(collection(db,'social_posts'), {
+        ...(socialImage?{image:socialImage}:{}),
         text,
         category: $('socialPostCategory')?.value || 'Geral',
         isShare: false,
@@ -2343,7 +2383,7 @@ function renderSocialPostCard(p){
         <div class="social-share-label">${ICONS.share} Publicação original de ${nickChipForUserId(orig.authorId,orig.author||'—')} • ${safe(orig.date||'')}</div>
         <div class="social-text" style="margin-top:0">${safe(orig.text||'')}</div>
       </div>
-    ` : `<div class="social-text">${safe(p.text||'')}</div>`}
+    ` : `<div class="social-text">${safe(p.text||'')}</div>${p.image?`<img src="${safe(p.image)}" alt="Imagem da publicação" style="display:block;max-width:100%;max-height:420px;object-fit:contain;border-radius:12px;margin-top:10px">`:''}`}
 
     ${p.poll?`<div class="social-poll-box social-poll-table"><b class="social-poll-question">${safe(p.poll.question||'Enquete')}</b><div class="social-poll-rows">${Object.entries(p.poll.options||[]).map(([i,opt])=>{const votes=p.pollVotes||{},count=Object.values(votes).filter(v=>Number(v)===Number(i)).length,total=Object.keys(votes).length,chosen=String(votes[me.id])===String(i);return `<button type="button" class="social-poll-option" data-poll-vote="${p.id}" data-poll-opt="${i}" ${votes[me.id]!==undefined?'disabled':''}><span class="social-poll-radio">${chosen?'◉':'○'}</span><span class="social-poll-label">${safe(opt)}</span><span class="social-poll-result">${total?Math.round(count/total*100):0}% <small>${count}</small></span></button>`;}).join('')}</div><div class="small muted" style="margin-top:7px">${Object.keys(p.pollVotes||{}).length} voto(s)${p.pollVotes?.[me.id]!==undefined?' • Seu voto foi registrado':''}</div></div>`:''}
     ${p.quiz?(()=>{const qz=p.quiz,answers=(p.quizResponses||{})[me.id],done=Array.isArray(answers),score=done?qz.questions.reduce((n,q,i)=>n+(Number(answers[i])===Number(q.correctIndex)?1:0),0):0;return `<div class="social-poll-box social-quiz-box"><div class="row" style="gap:7px"><span style="font-size:20px">✦</span><b>${safe(qz.title||'Quiz')}</b></div>${qz.description?`<div class="small muted" style="margin:5px 0 10px">${safe(qz.description)}</div>`:''}${done?`<div class="quiz-result"><b>Você acertou ${score} de ${qz.questions.length}!</b><div class="small muted">Sua participação foi registrada.</div></div>${qz.questions.map((q,i)=>`<div style="margin-top:10px"><b>${i+1}. ${safe(q.question)}</b><div class="small" style="margin-top:4px">Sua resposta: ${safe(q.options[Number(answers[i])]||'—')} ${Number(answers[i])===Number(q.correctIndex)?'✓':'•'}<br>Resposta correta: <b>${safe(q.options[Number(q.correctIndex)]||'—')}</b></div></div>`).join('')}`:`<form class="social-quiz-form" data-quiz-form="${p.id}">${qz.questions.map((q,i)=>`<div class="quiz-question"><b>${i+1}. ${safe(q.question)}</b>${q.options.map((opt,j)=>`<label class="social-poll-option"><input type="radio" name="quiz_${p.id}_${i}" value="${j}"><span>${safe(opt)}</span></label>`).join('')}</div>`).join('')}<button type="button" class="btn sm" data-quiz-submit="${p.id}" style="margin-top:10px">Enviar respostas</button></form>`}<div class="small muted" style="margin-top:8px">${Object.keys(p.quizResponses||{}).length} participante(s) • ${qz.questions.length} pergunta(s)</div></div>`;})():''}
@@ -2583,7 +2623,7 @@ function openBadgeModal(existing = null){
   $('modalRoot').innerHTML=`<div class="modal-back"><div class="modal">
     <h3 style="margin:0 0 12px;font-family:'Space Grotesk'">${isEdit?'Editar emblema':'Adicionar emblema'}</h3>
     <div class="field"><label>Nome do emblema (opcional):</label><input class="input" id="bName" value="${safe(existing?.name||'')}" placeholder="Ex: Pioneiro ARCHIVA"></div>
-    <div class="field"><label>Imagem (arquivo no GitHub ou URL — 1024x1024):</label><input class="input" id="bImg" value="${safe(existing?.image||'')}" placeholder="Ex: emblema_pioneiro.png"></div>
+    <div class="field"><label>Imagem (arquivo no GitHub ou URL — 1024x1024):</label><input class="input" id="bImg" value="${safe(existing?.image||'')}" placeholder="Ex: emblema_pioneiro.png"><label style="display:block;margin-top:7px">Ou enviar do dispositivo:</label><input class="input" id="bImgFile" type="file" accept="image/*"><img id="bImgPreview" src="${safe(existing?.image||'Logo.png')}" style="display:none;width:100px;height:100px;object-fit:contain;margin-top:8px"></div>
     <div class="field"><label>Preço (0 = gratuito):</label><input class="input" id="bPrice" type="number" min="0" value="${Number(existing?.price ?? 0)}"></div>
     <div class="field"><label>Categoria (opcional):</label><select class="input" id="bCategory"><option value="">Sem categoria</option>${BADGE_CATEGORIES.filter(c=>c!=='Todas').map(c=>`<option value="${safe(c)}" ${(existing?.category||'')===c?'selected':''}>${safe(c)}</option>`).join('')}</select></div>
     <div class="field"><label>Disponibilidade:</label><select id="bAvail">
@@ -2592,15 +2632,17 @@ function openBadgeModal(existing = null){
     </select></div>
     <div class="row" style="justify-content:flex-end"><button class="btn alt" id="bCancel">Cancelar</button><button class="btn" id="bSave">${isEdit?'Salvar alterações':'Adicionar emblema'}</button></div>
   </div></div>`;
+  bindImagePreview('bImgFile','bImgPreview');
   $('bCancel').onclick=()=>$('modalRoot').innerHTML='';
   $('bSave').onclick=async()=>{
     const name = $('bName').value.trim();
-    const image = $('bImg').value.trim() || 'Logo.png';
+    const imageFile=$('bImgFile')?.files?.[0];
     const price = Math.max(0, Number($('bPrice').value || 0));
     const status = $('bAvail').value;
     const category = $('bCategory').value || '';
-    const payload = { name, image, price, status, category, updatedAt:serverTimestamp() };
     try {
+      const image=imageFile?await uploadArchivaImage(imageFile,'emblem'):($('bImg').value.trim()||'Logo.png');
+      const payload = { name, image, price, status, category, updatedAt:serverTimestamp() };
       if(isEdit){
         await updateDoc(doc(db,'badges',existing.id), payload);
         toast('Emblema atualizado!');
@@ -2805,18 +2847,20 @@ function openForumTopicModal(existing = null){
     <div class="field"><label>Nome do tópico:</label><input class="input" id="ftName" placeholder="Ex: Debates da Semana" value="${safe(existing?.name||'')}"></div>
     <div class="field"><label>Categoria:</label><select id="ftCat">${FORUM_CATEGORIES.map(c=>`<option ${existing?.category===c?'selected':''}>${c}</option>`).join('')}</select></div>
     <div class="field"><label>Descrição:</label><textarea id="ftDesc" style="min-height:76px" placeholder="Sobre o que é este tópico...">${safe(existing?.description||'')}</textarea></div>
-    <div class="field"><label>Banner (padrão: Backbanner.jpg):</label><input class="input" id="ftBanner" placeholder="Backbanner.jpg ou URL" value="${safe(existing?.bannerImage||'')}"></div>
+    <div class="field"><label>Banner (URL/GitHub, opcional):</label><input class="input" id="ftBanner" placeholder="Backbanner.jpg ou URL" value="${safe(existing?.bannerImage||'')}"><label style="display:block;margin-top:7px">Ou enviar do dispositivo:</label><input class="input" id="ftBannerFile" type="file" accept="image/*"><img id="ftBannerPreview" style="display:none;width:100%;max-height:130px;object-fit:cover;border-radius:10px;margin-top:8px"></div>
     <div class="row" style="justify-content:flex-end"><button class="btn alt" id="ftCancel">Cancelar</button><button class="btn" id="ftSave">${isEdit?'Salvar':'Criar tópico'}</button></div>
   </div></div>`;
+  bindImagePreview('ftBannerFile','ftBannerPreview');
   $('ftCancel').onclick = () => $('modalRoot').innerHTML='';
   $('ftSave').onclick = async()=>{
     const name = $('ftName').value.trim();
     const category = $('ftCat').value;
     const description = $('ftDesc').value.trim();
-    const bannerImage = $('ftBanner').value.trim() || 'Backbanner.jpg';
+    const bannerFile=$('ftBannerFile')?.files?.[0];
     if(!name || !description) return toast('Preencha o nome e a descrição do tópico.');
-    const payload = { name, category, description, bannerImage, updatedAt: serverTimestamp() };
     try{
+      const bannerImage=bannerFile?await uploadArchivaImage(bannerFile,'forum_topic_banner'):($('ftBanner').value.trim()||'Backbanner.jpg');
+      const payload = { name, category, description, bannerImage, updatedAt: serverTimestamp() };
       if(isEdit){
         await updateDoc(doc(db,'forum_topics',existing.id), payload);
         toast('Tópico atualizado!');
@@ -3481,8 +3525,8 @@ function renderHome(m){
         <section class="card" style="margin-bottom:0"><h3 style="margin:0 0 10px;font-family:'Space Grotesk'">Movimentações recentes</h3>${recentMoves.length?recentMoves.map(r=>{ const sym=['Promoção','Cadastro'].includes(r.type)?'+':(['Rebaixamento','Advertência','Banimento'].includes(r.type)?'−':'•'); const col=sym==='+'?'var(--green)':sym==='−'?'var(--red)':'var(--blue)'; const isUserSubject=['Promoção','Advertência','Rebaixamento','Banimento'].includes(r.type); const subjHtml = isUserSubject ? nickChipHTML(r.subject) : figureHTML(r.subject); return `<div style="padding:8px 0;border-bottom:1px solid var(--line);font-size:13.5px"><b style="color:${col};font-size:16px;margin-right:6px">${sym}</b>${subjHtml} — <span class="muted">${safe(r.type.toLowerCase())}</span></div>`; }).join(''):'<div class="muted small">Nenhuma movimentação recente.</div>'}</section>
       </div>
       <div>
-        ${rankOf(me)>=3?`<section class="card"><h3 style="margin:0 0 10px;font-family:'Space Grotesk';display:flex;align-items:center;gap:6px">${ICONS.megaphone} Publicar comunicado oficial</h3><div class="field"><input class="input" id="annTitle" placeholder="Insira seu título aqui"></div>${bbToolbarHTML('annBody')}<div class="field"><textarea id="annBody" placeholder="Insira o conteúdo aqui (suporta BBCode)"></textarea></div><div class="bb-preview" id="annPrev"><span class="muted small">Pré-visualização...</span></div><div class="row" style="justify-content:flex-end;margin-top:10px"><button class="btn" id="btnPubAnn">${ICONS.send} Publicar</button></div></section>`:''}
-        <section class="card"><h3 style="margin:0 0 10px;font-family:'Space Grotesk'">Comunicados oficiais</h3>${allAnnouncements.length?allAnnouncements.map(a=>`<div class="entry-card" style="box-shadow:none;margin-bottom:10px;${a.pinned?'border-color:var(--pink)':''}"><div class="between" style="margin-bottom:6px"><div><b>${safe(a.title)}</b>${a.pinned?'<span class="pill solid-pink" style="margin-left:6px">📌 Fixado</span>':''}</div>${rankOf(me)>=3?`<div class="row"><button class="btn alt sm" data-ann-pin="${a.id}">${a.pinned?'Desafixar':'Fixar'}</button><button class="icon-btn" data-edit-ann="${a.id}">${ICONS.edit}</button><button class="icon-btn" data-del-ann="${a.id}">${ICONS.trash}</button></div>`:''}</div><div class="bb-preview" style="border:0;background:transparent;padding:0">${renderBB(a.body||'')}</div><div class="small muted" style="margin-top:8px">Postado por ${nickChipForUserId(a.authorId,a.author||'—')} • ${fmtDate(a.createdAt)}</div></div>`).join(''):'<div class="muted small">Nenhum comunicado publicado ainda.</div>'}</section>
+        ${rankOf(me)>=3?`<section class="card"><h3 style="margin:0 0 10px;font-family:'Space Grotesk';display:flex;align-items:center;gap:6px">${ICONS.megaphone} Publicar comunicado oficial</h3><div class="field"><input class="input" id="annTitle" placeholder="Insira seu título aqui"></div>${bbToolbarHTML('annBody')}<div class="field"><textarea id="annBody" placeholder="Insira o conteúdo aqui (suporta BBCode)"></textarea></div><div class="field"><label>Imagem do comunicado (opcional)</label><input class="input" id="annImageFile" type="file" accept="image/*"><img id="annImagePreview" style="display:none;max-width:100%;max-height:220px;object-fit:contain;border-radius:12px;margin-top:8px"></div><div class="bb-preview" id="annPrev"><span class="muted small">Pré-visualização...</span></div><div class="row" style="justify-content:flex-end;margin-top:10px"><button class="btn" id="btnPubAnn">${ICONS.send} Publicar</button></div></section>`:''}
+        <section class="card"><h3 style="margin:0 0 10px;font-family:'Space Grotesk'">Comunicados oficiais</h3>${allAnnouncements.length?allAnnouncements.map(a=>`<div class="entry-card" style="box-shadow:none;margin-bottom:10px;${a.pinned?'border-color:var(--pink)':''}"><div class="between" style="margin-bottom:6px"><div><b>${safe(a.title)}</b>${a.pinned?'<span class="pill solid-pink" style="margin-left:6px">📌 Fixado</span>':''}</div>${rankOf(me)>=3?`<div class="row"><button class="btn alt sm" data-ann-pin="${a.id}">${a.pinned?'Desafixar':'Fixar'}</button><button class="icon-btn" data-edit-ann="${a.id}">${ICONS.edit}</button><button class="icon-btn" data-del-ann="${a.id}">${ICONS.trash}</button></div>`:''}</div><div class="bb-preview" style="border:0;background:transparent;padding:0">${renderBB(a.body||'')}</div>${a.image?`<img src="${safe(a.image)}" alt="Imagem do comunicado" style="display:block;max-width:100%;max-height:420px;object-fit:contain;border-radius:12px;margin-top:10px">`:''}<div class="small muted" style="margin-top:8px">Postado por ${nickChipForUserId(a.authorId,a.author||'—')} • ${fmtDate(a.createdAt)}</div></div>`).join(''):'<div class="muted small">Nenhum comunicado publicado ainda.</div>'}</section>
 
       </div>
     </div>
@@ -3501,6 +3545,7 @@ function renderHome(m){
     showSocialSlide(socialCarouselIndex);socialCarouselTimer=setInterval(()=>showSocialSlide(socialCarouselIndex+1),5000);
   }else if(latestSocial.length===1){socialCarouselIndex=0;}
   const annBody=$('annBody');
+  bindImagePreview('annImageFile','annImagePreview');
   if(annBody){
     annBody.oninput=()=>$('annPrev').innerHTML=renderBB(annBody.value);
     document.querySelectorAll('[data-bb="annBody"] [data-o]').forEach(btn=>btn.onclick=()=>insertBB(annBody,btn.dataset.o,btn.dataset.c));
@@ -3508,7 +3553,9 @@ function renderHome(m){
       const title=$('annTitle').value.trim(),body=annBody.value.trim();
       if(!title||!body) return toast('Preencha título e conteúdo.');
       try{
-        const docRef = await addDoc(collection(db,'announcements'),{title,body,author:displayNick(me),authorId:me.id,createdAt:serverTimestamp()});
+        const annFile=$('annImageFile')?.files?.[0];
+        const image=annFile?await uploadArchivaImage(annFile,'announcement'):'';
+        const docRef = await addDoc(collection(db,'announcements'),{title,body,...(image?{image}:{}),author:displayNick(me),authorId:me.id,createdAt:serverTimestamp()});
         await notifyAllApprovedAnnouncement(docRef.id, title);
         toast('Comunicado publicado!'); await refreshAll(); render();
       }catch(e){ toast('Erro: '+e.message); }
@@ -3666,8 +3713,9 @@ function renderUserProfile(m,u,isSelf){
 }
 
 function renderUserSettings(m){
-  m.innerHTML=`${backBarHTML()}<section class="card"><div class="between" style="margin-bottom:14px"><h2 style="margin:0;font-family:'Space Grotesk'">Configurações do Perfil</h2><button class="btn alt sm" id="backMyProf">Voltar</button></div><div class="field"><label>Nick:</label><input class="input" id="setNick" maxlength="24" value="${safe(displayNick(me))}" autocomplete="nickname"><div class="small muted">Sem espaços ou @. O nick precisa estar disponível.</div></div><div class="field"><label>Biografia:</label><textarea id="setBio">${safe(me.bio||'')}</textarea></div><div class="field"><label>Data de nascimento:</label><input class="input" id="setBirth" type="date" value="${safe(me.birthDate||'')}"></div><div class="field"><label>Foto de capa:</label><input class="input" id="setCover" value="${safe(me.coverImage||'')}"></div><div class="field"><label>Foto de perfil:</label><input class="input" id="setAvatar" value="${safe(me.profileImage||'')}"></div>${rankOf(me)>=3?`<div class="field"><label><input type="checkbox" id="setAdminBadge" ${me.adminBadgeEnabled?'checked':''}> Ativar identificador de admin (👑 ao lado do nick)</label></div>`:''}<hr style="border:0;border-top:1px solid var(--line);margin:18px 0"><div class="field"><label>Mudar senha (opcional):</label><input class="input" id="setPass" type="password" placeholder="Nova senha"><div class="small muted">O Firebase pode solicitar novo login se a sessão estiver antiga.</div></div><div class="field"><label>Confirmar nova senha:</label><input class="input" id="setPass2" type="password" placeholder="Confirme a nova senha"></div><button class="btn" id="btnSaveUserSet">Salvar alterações</button></section>${footerHTML()}`;
+  m.innerHTML=`${backBarHTML()}<section class="card"><div class="between" style="margin-bottom:14px"><h2 style="margin:0;font-family:'Space Grotesk'">Configurações do Perfil</h2><button class="btn alt sm" id="backMyProf">Voltar</button></div><div class="field"><label>Nick:</label><input class="input" id="setNick" maxlength="24" value="${safe(displayNick(me))}" autocomplete="nickname"><div class="small muted">Sem espaços ou @. O nick precisa estar disponível.</div></div><div class="field"><label>Biografia:</label><textarea id="setBio">${safe(me.bio||'')}</textarea></div><div class="field"><label>Data de nascimento:</label><input class="input" id="setBirth" type="date" value="${safe(me.birthDate||'')}"></div><div class="field"><label>Foto de capa (URL/GitHub, opcional):</label><input class="input" id="setCover" value="${safe(me.coverImage||'')}"><label style="display:block;margin-top:7px">Ou enviar do dispositivo:</label><input class="input" id="setCoverFile" type="file" accept="image/*"><img id="setCoverPreview" src="${safe(me.coverImage||'Backbanner.jpg')}" style="display:none;width:100%;max-height:110px;object-fit:cover;border-radius:10px;margin-top:8px"></div><div class="field"><label>Foto de perfil (URL/GitHub, opcional):</label><input class="input" id="setAvatar" value="${safe(me.profileImage||'')}"><label style="display:block;margin-top:7px">Ou enviar do dispositivo:</label><input class="input" id="setAvatarFile" type="file" accept="image/*"><img id="setAvatarPreview" src="${safe(me.profileImage||'Backprofile.jpg')}" style="display:none;width:76px;height:76px;object-fit:cover;border-radius:50%;margin-top:8px"></div>${rankOf(me)>=3?`<div class="field"><label><input type="checkbox" id="setAdminBadge" ${me.adminBadgeEnabled?'checked':''}> Ativar identificador de admin (👑 ao lado do nick)</label></div>`:''}<hr style="border:0;border-top:1px solid var(--line);margin:18px 0"><div class="field"><label>Mudar senha (opcional):</label><input class="input" id="setPass" type="password" placeholder="Nova senha"><div class="small muted">O Firebase pode solicitar novo login se a sessão estiver antiga.</div></div><div class="field"><label>Confirmar nova senha:</label><input class="input" id="setPass2" type="password" placeholder="Confirme a nova senha"></div><button class="btn" id="btnSaveUserSet">Salvar alterações</button></section>${footerHTML()}`;
   $('backMyProf').onclick=()=>go('myprofile');
+  bindImagePreview('setCoverFile','setCoverPreview'); bindImagePreview('setAvatarFile','setAvatarPreview');
   $('btnSaveUserSet').onclick=async()=>{
     const p1=$('setPass').value,p2=$('setPass2').value;
     const nextNick=$('setNick').value.trim();
@@ -3697,7 +3745,10 @@ function renderUserSettings(m){
           throw err;
         }
       }
-      await updateDoc(doc(db,'profiles',me.id),{bio:$('setBio').value.trim(),birthDate:$('setBirth').value,coverImage:$('setCover').value.trim()||'Backbanner.jpg',profileImage:$('setAvatar').value.trim()||'Backprofile.jpg',...(rankOf(me)>=3?{adminBadgeEnabled:$('setAdminBadge')?.checked===true}:{})});
+      const coverFile=$('setCoverFile').files?.[0], avatarFile=$('setAvatarFile').files?.[0];
+      const coverImage=coverFile?await uploadArchivaImage(coverFile,'cover_image'):($('setCover').value.trim()||'Backbanner.jpg');
+      const profileImage=avatarFile?await uploadArchivaImage(avatarFile,'profile_image'):($('setAvatar').value.trim()||'Backprofile.jpg');
+      await updateDoc(doc(db,'profiles',me.id),{bio:$('setBio').value.trim(),birthDate:$('setBirth').value,coverImage,profileImage,...(rankOf(me)>=3?{adminBadgeEnabled:$('setAdminBadge')?.checked===true}:{})});
       if(p1||p2) await updatePassword(authUser,p1);
       toast('Configurações salvas!'); await refreshAll(); go('myprofile');
     }catch(e){ toast('Erro: '+(e.message||e.code)); }
@@ -4095,38 +4146,6 @@ onAuthStateChanged(auth,async user=>{
   if(!profile){ await signOut(auth); setAuthMsg('authMsg','Perfil não encontrado no Firestore.'); return; }
   if(!profile.approved){ await signOut(auth); setAuthMsg('authMsg','Sua conta ainda aguarda aprovação de um administrador.'); return; }
   me=profile;
-  // Teste temporário da autorização ImageKit: disponível somente para a conta fundadora.
-  if(user.uid===FOUNDER_UID && !document.getElementById('imageKitAuthTestBtn')){
-    const testBtn=document.createElement('button');
-    testBtn.id='imageKitAuthTestBtn';
-    testBtn.type='button';
-    testBtn.textContent='Testar conexão de imagens';
-    testBtn.style.cssText='position:fixed;right:14px;bottom:76px;z-index:9999;padding:11px 15px;border:0;border-radius:12px;background:#7c3aed;color:#fff;font-weight:700;box-shadow:0 5px 18px #0003;cursor:pointer';
-    testBtn.addEventListener('click',async()=>{
-      testBtn.disabled=true;
-      testBtn.textContent='Testando…';
-      try{
-        const idToken=await user.getIdToken(true);
-        const response=await fetch('https://archiva-image-authc00c.thiago-szsa.workers.dev',{
-          method:'POST',
-          headers:{'Authorization':`Bearer ${idToken}`,'Content-Type':'application/json'},
-          body:JSON.stringify({purpose:'emblem'})
-        });
-        const result=await response.json().catch(()=>({error:'Resposta inválida do serviço.'}));
-        if(!response.ok) throw new Error(result.error||`Falha HTTP ${response.status}`);
-        if(!result.token||!result.signature||!result.publicKey||!result.expire) throw new Error('O serviço respondeu, mas os dados de autorização estão incompletos.');
-        toast('Conexão aprovada! ImageKit autorizou o teste da ARCHIVA.');
-        testBtn.textContent='Conexão aprovada ✓';
-        testBtn.style.background='#15803d';
-      }catch(error){
-        toast('Teste não concluído: '+(error.message||'erro desconhecido'));
-        testBtn.textContent='Tentar conexão novamente';
-      }finally{
-        testBtn.disabled=false;
-      }
-    });
-    document.body.appendChild(testBtn);
-  }
   seenNotifCount=(me.notifications||[]).length;
   $('authView').classList.add('hide'); $('app').classList.remove('hide');
   const route=parseHashRoute();
